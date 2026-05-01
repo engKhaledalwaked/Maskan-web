@@ -1,0 +1,5 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 1000 1000" role="img" aria-hidden="true">
+  <g fill-rule="evenodd" clip-rule="evenodd" shape-rendering="geometricPrecision">
+<path fill="none" stroke="#5C85C5" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" d="M500 170 L570 170 L595 260 C630 270 660 285 690 305 L780 275 L825 335 L770 415 C780 450 780 550 770 585 L825 665 L780 725 L690 695 C660 715 630 730 595 740 L570 830 L500 830 L430 830 L405 740 C370 730 340 715 310 695 L220 725 L175 665 L230 585 C220 550 220 450 230 415 L175 335 L220 275 L310 305 C340 285 370 270 405 260 L430 170 Z" xmlns="http://www.w3.org/2000/svg" /><circle cx="500" cy="500" r="135" fill="#1E1E1E" stroke="#D7E6FF" stroke-width="58" xmlns="http://www.w3.org/2000/svg" />
+  </g>
+</svg>

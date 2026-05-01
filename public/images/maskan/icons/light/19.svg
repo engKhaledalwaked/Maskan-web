@@ -1,0 +1,5 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 1000 1000" role="img" aria-hidden="true">
+  <g fill-rule="evenodd" clip-rule="evenodd" shape-rendering="geometricPrecision">
+<circle cx="500" cy="500" r="330" fill="none" stroke="#0B2B56" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" /><circle cx="500" cy="390" r="115" fill="#5C85C5" xmlns="http://www.w3.org/2000/svg" /><path d="M280 730 C330 610 405 570 500 570 C595 570 670 610 720 730 Z" fill="#5C85C5" xmlns="http://www.w3.org/2000/svg" />
+  </g>
+</svg>

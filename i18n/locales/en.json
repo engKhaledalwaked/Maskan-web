@@ -1,0 +1,121 @@
+{
+  "app": {
+    "name": "Maskan",
+    "tagline": "Your destination to find the perfect home in Jordan"
+  },
+  "nav": {
+    "home": "Home",
+    "favorites": "Favorites",
+    "account": "My Account",
+    "login": "Login",
+    "logout": "Logout"
+  },
+  "welcome": {
+    "title": "Find Your Perfect Home",
+    "subtitle": "One platform that brings together all available rental properties in Jordan. Save your time and effort, start your journey now.",
+    "cta_tenant": "Start Your Journey with Maskan",
+    "cta_host": "Are you a property owner? Register here",
+    "features_title": "Why Maskan?",
+    "feature_1_title": "Easy & Fast Search",
+    "feature_1_desc": "Browse hundreds of properties and compare prices and locations effortlessly",
+    "feature_2_title": "Safe & Reliable",
+    "feature_2_desc": "All properties and owners are verified and documented",
+    "feature_3_title": "All Categories in One Place",
+    "feature_3_desc": "Residential, tourist, and student apartments — everything you need in one place"
+  },
+  "categories": {
+    "tourist": "Tourist Apartments & Rooms",
+    "student": "Student Housing",
+    "residential": "Residential Apartments"
+  },
+  "auth": {
+    "login_title": "Login",
+    "register_title": "Create Account",
+    "phone": "Phone Number",
+    "email": "Email",
+    "password": "Password",
+    "confirm_password": "Confirm Password",
+    "first_name": "First Name",
+    "last_name": "Last Name",
+    "forgot_password": "Forgot password?",
+    "login_btn": "Login",
+    "register_btn": "Create Account",
+    "create_account": "Create New Account",
+    "have_account": "Already have an account?",
+    "no_account": "Don't have an account?",
+    "login_with_phone": "Phone Number",
+    "login_with_email": "Email",
+    "email_optional": "Email (Optional)",
+    "agree_terms": "I agree to the",
+    "terms_conditions": "Terms & Conditions",
+    "account_type": "Account Type",
+    "type_student": "Looking for student housing",
+    "type_tourist": "Looking for tourist apartments",
+    "type_residential": "Looking for residential apartments",
+    "otp_title": "Verification Code",
+    "otp_sent": "A verification code has been sent to",
+    "otp_enter": "Enter verification code",
+    "otp_resend": "Resend code",
+    "otp_verify": "Verify",
+    "host_register_title": "Property Owner Registration",
+    "id_front": "ID Photo — Front Side",
+    "id_back": "ID Photo — Back Side",
+    "upload_image": "Choose Image"
+  },
+  "password_rules": {
+    "min_length": "At least 8 characters",
+    "uppercase": "At least one uppercase letter",
+    "lowercase": "At least one lowercase letter",
+    "number": "At least one number",
+    "symbol": "At least one symbol"
+  },
+  "property": {
+    "per_month": "/month",
+    "per_day": "/day",
+    "per_week": "/week",
+    "per_year": "/year",
+    "save": "Save",
+    "book_now": "Book Now",
+    "details": "Details",
+    "location": "Location",
+    "price": "Price",
+    "filters": "Filter",
+    "no_results": "No results found",
+    "suggestions": "Suggestions for you"
+  },
+  "favorites_page": {
+    "title": "Favorites",
+    "empty": "No saved properties",
+    "empty_desc": "Start browsing properties and save what you like here"
+  },
+  "account_page": {
+    "title": "My Account",
+    "settings": "Settings",
+    "theme": "Theme",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "language": "Language",
+    "account_settings": "Account Settings",
+    "account_info": "Account Info",
+    "change_password": "Change Password",
+    "current_password": "Current Password",
+    "new_password": "New Password",
+    "confirm_new_password": "Confirm New Password",
+    "add_email_prompt": "Add your email for extra security",
+    "edit_profile": "Edit Profile",
+    "change_photo": "Change Photo"
+  },
+  "settings": {
+    "title": "Settings"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "success": "Operation successful",
+    "back": "Back"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "app": {
+    "name": "مسكن",
+    "tagline": "وجهتك الأولى للعثور على مسكنك المثالي في الأردن"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "favorites": "المفضلة",
+    "account": "حسابي",
+    "login": "تسجيل الدخول",
+    "logout": "تسجيل الخروج"
+  },
+  "welcome": {
+    "title": "ابحث عن مسكنك المثالي",
+    "subtitle": "منصة واحدة تجمع لك كل الشقق والعقارات المتاحة للإيجار في الأردن. وفّر وقتك وجهدك، وابدأ رحلتك الآن.",
+    "cta_tenant": "ابدأ رحلتك مع مسكن",
+    "cta_host": "هل أنت صاحب عقار؟ سجّل من هنا",
+    "features_title": "لماذا مسكن؟",
+    "feature_1_title": "بحث سهل وسريع",
+    "feature_1_desc": "تصفّح مئات العقارات وقارن بين الأسعار والمواقع بكل سهولة",
+    "feature_2_title": "أمان وموثوقية",
+    "feature_2_desc": "جميع العقارات والملاك موثّقين ومتحقق منهم",
+    "feature_3_title": "كل الفئات في مكان واحد",
+    "feature_3_desc": "شقق سكنية، سياحية، وطلابية — كل ما تحتاجه في مكان واحد"
+  },
+  "categories": {
+    "tourist": "شقق وغرف سياحية",
+    "student": "سكنات طلابية",
+    "residential": "شقق سكنية"
+  },
+  "auth": {
+    "login_title": "تسجيل الدخول",
+    "register_title": "إنشاء حساب",
+    "phone": "رقم الهاتف",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة السر",
+    "confirm_password": "تأكيد كلمة السر",
+    "first_name": "الاسم الأول",
+    "last_name": "الاسم الأخير",
+    "forgot_password": "نسيت كلمة السر؟",
+    "login_btn": "تسجيل الدخول",
+    "register_btn": "إنشاء الحساب",
+    "create_account": "إنشاء حساب جديد",
+    "have_account": "لديك حساب بالفعل؟",
+    "no_account": "ليس لديك حساب؟",
+    "login_with_phone": "رقم الهاتف",
+    "login_with_email": "البريد الإلكتروني",
+    "email_optional": "البريد الإلكتروني (اختياري)",
+    "agree_terms": "أوافق على",
+    "terms_conditions": "الشروط والأحكام",
+    "account_type": "نوع الحساب",
+    "type_student": "أبحث عن شقق طلابية",
+    "type_tourist": "أبحث عن شقق سياحية",
+    "type_residential": "أبحث عن شقق سكنية",
+    "otp_title": "رمز التحقق",
+    "otp_sent": "تم إرسال رمز التحقق إلى",
+    "otp_enter": "أدخل رمز التحقق",
+    "otp_resend": "إعادة إرسال الرمز",
+    "otp_verify": "تحقق",
+    "host_register_title": "تسجيل حساب مالك عقار",
+    "id_front": "صورة الهوية — الوجه الأمامي",
+    "id_back": "صورة الهوية — الوجه الخلفي",
+    "upload_image": "اختر صورة"
+  },
+  "password_rules": {
+    "min_length": "8 أحرف على الأقل",
+    "uppercase": "حرف كبير واحد على الأقل",
+    "lowercase": "حرف صغير واحد على الأقل",
+    "number": "رقم واحد على الأقل",
+    "symbol": "رمز واحد على الأقل"
+  },
+  "property": {
+    "per_month": "/شهرياً",
+    "per_day": "/يومياً",
+    "per_week": "/أسبوعياً",
+    "per_year": "/سنوياً",
+    "save": "حفظ",
+    "book_now": "احجز الآن",
+    "details": "التفاصيل",
+    "location": "الموقع",
+    "price": "السعر",
+    "filters": "فلتر",
+    "no_results": "لا توجد نتائج",
+    "suggestions": "مقترحات لك"
+  },
+  "favorites_page": {
+    "title": "المفضلة",
+    "empty": "لا توجد عقارات محفوظة",
+    "empty_desc": "ابدأ بتصفح العقارات واحفظ ما يعجبك هنا"
+  },
+  "account_page": {
+    "title": "حسابي",
+    "settings": "الإعدادات",
+    "theme": "المظهر",
+    "theme_light": "فاتح",
+    "theme_dark": "داكن",
+    "language": "اللغة",
+    "account_settings": "إعدادات الحساب",
+    "account_info": "معلومات الحساب",
+    "change_password": "تغيير كلمة السر",
+    "current_password": "كلمة السر الحالية",
+    "new_password": "كلمة السر الجديدة",
+    "confirm_new_password": "تأكيد كلمة السر الجديدة",
+    "add_email_prompt": "أضف بريدك الإلكتروني لمزيد من الأمان",
+    "edit_profile": "تعديل الملف الشخصي",
+    "change_photo": "تغيير الصورة"
+  },
+  "settings": {
+    "title": "الإعدادات"
+  },
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "confirm": "تأكيد",
+    "close": "إغلاق",
+    "loading": "جاري التحميل...",
+    "error": "حدث خطأ",
+    "success": "تمت العملية بنجاح",
+    "back": "رجوع"
+  }
+}
