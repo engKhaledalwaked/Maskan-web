@@ -5,7 +5,7 @@
 
       <div class="auth-logo">
         <span class="auth-logo-icon">
-          <MaskanIcon name="owner" size="52px" />
+          <BrandLogo size="56px" />
         </span>
         <span class="auth-logo-text">{{ $t('app.name') }}</span>
       </div>
@@ -113,6 +113,17 @@
         </p>
       </form>
     </div>
+
+    <OtpModal
+      v-model="otpModalOpen"
+      :identifier="otpIdentifier"
+      :channel="otpChannel"
+      purpose="registration"
+      :title="otpChannel === 'phone' ? $t('otp.title_phone') : $t('otp.title_email')"
+      :dismissible="!loading"
+      @verified="onOtpVerified"
+      @cancel="onOtpCancelled"
+    />
   </div>
 </template>
 
@@ -124,6 +135,7 @@ definePageMeta({
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
+const { requestOtp } = useAuth()
 
 useHead({ title: () => `${t('auth.host_register_title')} — ${t('app.name')}` })
 
@@ -141,6 +153,14 @@ const idBackFile = ref<File | null>(null)
 const idFrontInput = ref<HTMLInputElement>()
 const idBackInput = ref<HTMLInputElement>()
 const backArrow = computed(() => locale.value === 'ar' ? '→' : '←')
+
+const otpModalOpen = ref(false)
+const otpChannel = ref<'phone' | 'email'>('phone')
+const otpIdentifier = ref('')
+
+function fullPhone() {
+  return `+962${form.phone.replace(/^0/, '')}`
+}
 
 const passwordRules = computed(() => [
   { key: 'min_length', valid: form.password.length >= 8 },
@@ -184,9 +204,39 @@ const handleFileUpload = (e: Event, cb: (url: string, file: File) => void) => {
 
 const handleRegister = async () => {
   if (!canSubmit.value) return
+  apiError.value = ''
+  await sendOtpAndOpen('phone', fullPhone())
+}
+
+async function sendOtpAndOpen(channel: 'phone' | 'email', identifier: string) {
+  loading.value = true
+  const result = await requestOtp(identifier, channel, 'registration')
+  loading.value = false
+  if (!result.success) {
+    apiError.value = result.error || t('otp.send_failed')
+    return
+  }
+  otpChannel.value = channel
+  otpIdentifier.value = identifier
+  otpModalOpen.value = true
+}
+
+async function onOtpVerified() {
+  otpModalOpen.value = false
+  if (otpChannel.value === 'phone' && form.email) {
+    await sendOtpAndOpen('email', form.email)
+    return
+  }
+  await submitHostRequest()
+}
+
+function onOtpCancelled() {
+  otpModalOpen.value = false
+}
+
+async function submitHostRequest() {
   loading.value = true
   apiError.value = ''
-
   try {
     const formData = new FormData()
     formData.append('firstName', form.firstName)

@@ -3,15 +3,25 @@
     <div class="container-md">
       <!-- Profile Header -->
       <div class="profile-header" id="profile-header">
-        <div class="avatar-wrapper" @click="changeAvatar">
+        <div class="avatar-wrapper" @click="triggerAvatarPicker">
           <div class="avatar">
             <img v-if="user.avatar" :src="user.avatar" alt="avatar" class="avatar-img" />
             <span v-else class="avatar-placeholder">{{ user.initials }}</span>
+            <div v-if="isUploadingAvatar" class="avatar-uploading">
+              <span>...</span>
+            </div>
           </div>
           <span class="avatar-edit">
             <MaskanIcon name="image" size="20px" />
           </span>
         </div>
+        <input
+          ref="avatarInput"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          class="hidden-input"
+          @change="onAvatarSelected"
+        />
         <div class="profile-name-edit">
           <input
             v-if="editingName"
@@ -37,14 +47,16 @@
         <!-- Theme -->
         <div class="setting-row">
           <span class="setting-label">
-            <MaskanIcon name="theme" size="24px" />
+            <ThemeModeIcon size="26px" />
             {{ $t('account_page.theme') }}
           </span>
           <div class="toggle-group toggle-sm">
             <button class="toggle-btn" :class="{ active: theme === 'light' }" @click="setAndPersistTheme('light')">
+              <ThemeModeIcon mode="light" size="20px" />
               {{ $t('account_page.theme_light') }}
             </button>
             <button class="toggle-btn" :class="{ active: theme === 'dark' }" @click="setAndPersistTheme('dark')">
+              <ThemeModeIcon mode="dark" size="20px" />
               {{ $t('account_page.theme_dark') }}
             </button>
           </div>
@@ -99,18 +111,70 @@
           <button class="modal-close" @click="showAccountInfo = false">✕</button>
           <h2 class="modal-title">{{ $t('account_page.account_info') }}</h2>
 
+          <!-- Phone -->
           <div class="info-row">
             <label class="form-label">{{ $t('auth.phone') }}</label>
-            <div class="info-value" dir="ltr">+962{{ user.phone || '—' }}</div>
+            <div v-if="!editingPhone" class="info-value-row">
+              <span class="info-value" dir="ltr">+962{{ user.phone || '—' }}</span>
+              <button v-if="user.email" type="button" class="btn-link" @click="startEditPhone">
+                {{ $t('common.edit') }}
+              </button>
+              <span v-else class="info-hint">{{ $t('account_actions.email_change_requires_phone') }}</span>
+            </div>
+            <div v-else class="info-edit-stack">
+              <p class="info-helper">{{ $t('account_actions.change_phone_otp_intro') }}</p>
+              <input
+                v-model="newPhone"
+                type="tel"
+                class="form-input"
+                dir="ltr"
+                placeholder="7XXXXXXXX"
+                maxlength="9"
+              />
+              <div class="info-edit-actions">
+                <button type="button" class="btn btn-ghost" @click="cancelEditPhone">{{ $t('common.cancel') }}</button>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  :disabled="!isNewPhoneValid || actionLoading"
+                  @click="startPhoneChangeOtp"
+                >
+                  {{ actionLoading ? $t('common.saving') : $t('common.save') }}
+                </button>
+              </div>
+            </div>
           </div>
 
+          <!-- Email -->
           <div class="info-row">
             <label class="form-label">{{ $t('auth.email') }}</label>
-            <div v-if="user.email" class="info-value" dir="ltr">{{ user.email }}</div>
-            <div v-else class="info-prompt">
-              <p>{{ $t('account_page.add_email_prompt') }}</p>
-              <input v-model="newEmail" type="email" class="form-input" dir="ltr" placeholder="example@mail.com" />
-              <button class="btn btn-primary btn-block" style="margin-top: 0.5rem" :disabled="isLoading" @click="saveEmail">{{ isLoading ? $t('common.saving') : $t('common.save') }}</button>
+            <div v-if="user.email && !editingEmail" class="info-value-row">
+              <span class="info-value" dir="ltr">{{ user.email }}</span>
+              <button type="button" class="btn-link" @click="startEditEmail">
+                {{ $t('common.edit') }}
+              </button>
+            </div>
+            <div v-else class="info-edit-stack">
+              <p v-if="!user.email" class="info-helper">{{ $t('account_page.add_email_prompt') }}</p>
+              <p v-else class="info-helper">{{ $t('account_actions.change_email_otp_intro') }}</p>
+              <input
+                v-model="newEmail"
+                type="email"
+                class="form-input"
+                dir="ltr"
+                placeholder="example@mail.com"
+              />
+              <div class="info-edit-actions">
+                <button v-if="editingEmail" type="button" class="btn btn-ghost" @click="cancelEditEmail">{{ $t('common.cancel') }}</button>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  :disabled="!isNewEmailValid || actionLoading"
+                  @click="startEmailChangeOtp"
+                >
+                  {{ actionLoading ? $t('common.saving') : $t('common.save') }}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -119,10 +183,12 @@
 
     <!-- Change Password Modal -->
     <Teleport to="body">
-      <div v-if="showChangePassword" class="modal-overlay" @click.self="showChangePassword = false">
+      <div v-if="showChangePassword" class="modal-overlay" @click.self="closeChangePassword">
         <div class="modal-content">
-          <button class="modal-close" @click="showChangePassword = false">✕</button>
+          <button class="modal-close" @click="closeChangePassword">✕</button>
           <h2 class="modal-title">{{ $t('account_page.change_password') }}</h2>
+
+          <p class="info-helper">{{ $t('account_actions.change_password_otp_intro') }}</p>
 
           <div class="form-group">
             <label class="form-label">{{ $t('account_page.current_password') }}</label>
@@ -136,10 +202,31 @@
             <label class="form-label">{{ $t('account_page.confirm_new_password') }}</label>
             <input type="password" class="form-input" v-model="pwForm.confirm" />
           </div>
-          <button class="btn btn-primary btn-block">{{ $t('common.confirm') }}</button>
+
+          <div v-if="pwError" class="status-message error">{{ pwError }}</div>
+
+          <button
+            class="btn btn-primary btn-block"
+            :disabled="!isPwFormValid || actionLoading"
+            @click="startPasswordChangeOtp"
+          >
+            {{ actionLoading ? $t('common.saving') : $t('common.confirm') }}
+          </button>
         </div>
       </div>
     </Teleport>
+
+    <!-- OTP Modal (shared for password / phone / email change) -->
+    <OtpModal
+      v-model="otpOpen"
+      :identifier="otpIdentifier"
+      :channel="otpChannel"
+      :purpose="otpPurpose"
+      :title="otpTitle"
+      :dismissible="!actionLoading"
+      @verified="onOtpVerified"
+      @cancel="onOtpCancelled"
+    />
   </div>
 </template>
 
@@ -151,7 +238,17 @@ definePageMeta({
 
 const { locale, setLocale, t } = useI18n()
 const { theme, setTheme } = useTheme()
-const { user: authUser, isLoading, loadStoredSession, updateProfile, logout } = useAuth()
+const {
+  user: authUser,
+  isLoading,
+  loadStoredSession,
+  updateProfile,
+  logout,
+  requestOtp,
+  changePasswordWithOtp,
+  changePhoneWithOtp,
+  changeEmailWithOtp,
+} = useAuth()
 
 useHead({ title: () => `${t('account_page.title')} — ${t('app.name')}` })
 
@@ -164,12 +261,43 @@ const user = reactive({
 })
 
 const editingName = ref(false)
+const avatarInput = ref<HTMLInputElement>()
+const isUploadingAvatar = ref(false)
 const showAccountInfo = ref(false)
 const showChangePassword = ref(false)
 const newEmail = ref('')
+const newPhone = ref('')
+const editingPhone = ref(false)
+const editingEmail = ref(false)
 const pwForm = reactive({ current: '', newPw: '', confirm: '' })
+const pwError = ref('')
 const statusMessage = ref('')
 const statusIsError = ref(false)
+const actionLoading = ref(false)
+
+const otpOpen = ref(false)
+const otpChannel = ref<'phone' | 'email'>('phone')
+const otpIdentifier = ref('')
+const otpPurpose = ref<'password_change' | 'phone_change' | 'email_change'>('password_change')
+const pendingAction = ref<'password' | 'phone' | 'email' | null>(null)
+
+const otpTitle = computed(() => {
+  if (otpPurpose.value === 'password_change') return t('account_page.change_password')
+  if (otpPurpose.value === 'phone_change') return t('account_actions.change_phone_success')
+  return t('account_actions.change_email_success')
+})
+
+const isNewPhoneValid = computed(() => /^[0-9]{9}$/.test(newPhone.value))
+const isNewEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail.value))
+const isPwFormValid = computed(() =>
+  pwForm.current.length >= 8 &&
+  pwForm.newPw.length >= 8 &&
+  pwForm.newPw === pwForm.confirm &&
+  /[a-z]/.test(pwForm.newPw) &&
+  /[A-Z]/.test(pwForm.newPw) &&
+  /\d/.test(pwForm.newPw) &&
+  /[^A-Za-z0-9]/.test(pwForm.newPw),
+)
 
 onMounted(async () => {
   const profile = await loadStoredSession()
@@ -206,8 +334,40 @@ const switchLang = (lang: string) => {
   updateProfile({ preferredLanguage: lang as 'ar' | 'en' })
 }
 
-const changeAvatar = () => {
-  showStatus(t('account_page.upload_avatar_later'), true)
+const { uploadAvatar } = useStorageUpload()
+
+function triggerAvatarPicker() {
+  if (isUploadingAvatar.value) return
+  avatarInput.value?.click()
+}
+
+async function onAvatarSelected(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (!file) return
+  if (!authUser.value?.id) {
+    showStatus(t('account_page.profile_error'), true)
+    return
+  }
+
+  isUploadingAvatar.value = true
+  try {
+    const upload = await uploadAvatar(file, authUser.value.id)
+    if (!upload.success || !upload.url) {
+      showStatus(upload.error || t('account_page.profile_error'), true)
+      return
+    }
+
+    const result = await updateProfile({ avatar: upload.url })
+    if (result.success) {
+      user.avatar = upload.url
+      showStatus(t('account_page.profile_saved'), false)
+    } else {
+      showStatus(result.error || t('account_page.profile_error'), true)
+    }
+  } finally {
+    isUploadingAvatar.value = false
+    if (avatarInput.value) avatarInput.value.value = ''
+  }
 }
 
 async function saveName() {
@@ -220,9 +380,145 @@ async function saveName() {
   showStatus(result.success ? t('account_page.profile_saved') : t('account_page.profile_error'), !result.success)
 }
 
-async function saveEmail() {
-  const result = await updateProfile({ email: newEmail.value })
-  showStatus(result.success ? t('account_page.profile_saved') : t('account_page.profile_error'), !result.success)
+function startEditPhone() {
+  if (!user.email) {
+    showStatus(t('account_actions.phone_change_requires_email'), true)
+    return
+  }
+  newPhone.value = user.phone || ''
+  editingPhone.value = true
+}
+
+function cancelEditPhone() {
+  editingPhone.value = false
+  newPhone.value = user.phone || ''
+}
+
+function startEditEmail() {
+  newEmail.value = user.email || ''
+  editingEmail.value = true
+}
+
+function cancelEditEmail() {
+  editingEmail.value = false
+  newEmail.value = user.email || ''
+}
+
+function closeChangePassword() {
+  if (actionLoading.value) return
+  showChangePassword.value = false
+  pwForm.current = ''
+  pwForm.newPw = ''
+  pwForm.confirm = ''
+  pwError.value = ''
+}
+
+async function startPasswordChangeOtp() {
+  if (!isPwFormValid.value || actionLoading.value) return
+  pwError.value = ''
+  const target = user.phone ? `+962${user.phone}` : user.email
+  if (!target) {
+    pwError.value = t('account_actions.email_change_requires_phone')
+    return
+  }
+  const channel: 'phone' | 'email' = user.phone ? 'phone' : 'email'
+
+  actionLoading.value = true
+  const result = await requestOtp(target, channel, 'password_change')
+  actionLoading.value = false
+  if (!result.success) {
+    pwError.value = result.error || t('otp.send_failed')
+    return
+  }
+
+  otpChannel.value = channel
+  otpIdentifier.value = target
+  otpPurpose.value = 'password_change'
+  pendingAction.value = 'password'
+  otpOpen.value = true
+}
+
+async function startPhoneChangeOtp() {
+  if (!isNewPhoneValid.value || !user.email || actionLoading.value) return
+  actionLoading.value = true
+  const result = await requestOtp(user.email, 'email', 'phone_change')
+  actionLoading.value = false
+  if (!result.success) {
+    showStatus(result.error || t('otp.send_failed'), true)
+    return
+  }
+  otpChannel.value = 'email'
+  otpIdentifier.value = user.email
+  otpPurpose.value = 'phone_change'
+  pendingAction.value = 'phone'
+  otpOpen.value = true
+}
+
+async function startEmailChangeOtp() {
+  if (!isNewEmailValid.value || !user.phone || actionLoading.value) return
+  const target = `+962${user.phone}`
+  actionLoading.value = true
+  const result = await requestOtp(target, 'phone', 'email_change')
+  actionLoading.value = false
+  if (!result.success) {
+    showStatus(result.error || t('otp.send_failed'), true)
+    return
+  }
+  otpChannel.value = 'phone'
+  otpIdentifier.value = target
+  otpPurpose.value = 'email_change'
+  pendingAction.value = 'email'
+  otpOpen.value = true
+}
+
+async function onOtpVerified(payload: { code: string }) {
+  otpOpen.value = false
+  actionLoading.value = true
+
+  if (pendingAction.value === 'password') {
+    const result = await changePasswordWithOtp({
+      currentPassword: pwForm.current,
+      newPassword: pwForm.newPw,
+      code: payload.code,
+    })
+    actionLoading.value = false
+    if (result.success) {
+      showStatus(t('account_actions.change_password_success'), false)
+      closeChangePassword()
+    } else {
+      pwError.value = result.error || t('account_page.profile_error')
+    }
+  } else if (pendingAction.value === 'phone') {
+    const result = await changePhoneWithOtp({ newPhone: newPhone.value, code: payload.code })
+    actionLoading.value = false
+    if (result.success) {
+      showStatus(t('account_actions.change_phone_success'), false)
+      editingPhone.value = false
+      syncUser()
+    } else {
+      showStatus(result.error || t('account_page.profile_error'), true)
+    }
+  } else if (pendingAction.value === 'email') {
+    const result = await changeEmailWithOtp({ newEmail: newEmail.value, code: payload.code })
+    actionLoading.value = false
+    if (result.success) {
+      showStatus(t('account_actions.change_email_success'), false)
+      editingEmail.value = false
+      syncUser()
+    } else {
+      showStatus(result.error || t('account_page.profile_error'), true)
+    }
+  } else {
+    actionLoading.value = false
+  }
+
+  pendingAction.value = null
+}
+
+function onOtpCancelled() {
+  otpOpen.value = false
+  actionLoading.value = false
+  pendingAction.value = null
 }
 
 function setAndPersistTheme(nextTheme: 'light' | 'dark') {
@@ -289,6 +585,22 @@ const handleLogout = async () => {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.avatar-uploading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--fs-lg);
+}
+
+.hidden-input {
+  display: none;
 }
 
 .avatar-placeholder {
@@ -394,6 +706,10 @@ const handleLogout = async () => {
 }
 
 .toggle-sm .toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   padding: 0.4rem 0.8rem;
   font-size: var(--fs-xs);
 }
@@ -464,5 +780,48 @@ const handleLogout = async () => {
   font-size: var(--fs-sm);
   color: var(--color-cta);
   margin-bottom: var(--space-sm);
+}
+
+.info-value-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: 0.75rem 1rem;
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+}
+
+.info-edit-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.info-helper {
+  font-size: var(--fs-xs);
+  color: var(--color-text-tertiary);
+  margin: 0;
+}
+
+.info-edit-actions {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+}
+
+.info-hint {
+  font-size: var(--fs-xs);
+  color: var(--color-text-tertiary);
+}
+
+.btn-link {
+  background: transparent;
+  border: none;
+  color: var(--color-cta);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  padding: 0;
 }
 </style>

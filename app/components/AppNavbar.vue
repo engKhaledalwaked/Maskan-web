@@ -2,7 +2,7 @@
   <nav class="navbar" id="main-navbar">
     <div class="navbar-brand">
       <NuxtLink :to="localePath('/')" class="navbar-logo" id="logo-link">
-        <MaskanIcon name="home" mode="dark" size="34px" />
+        <BrandLogo size="38px" />
         <span>{{ $t('app.name') }}</span>
       </NuxtLink>
     </div>
@@ -16,6 +16,11 @@
       <li>
         <NuxtLink :to="localePath('/favorites')" class="navbar-link" active-class="active" id="nav-favorites">
           {{ $t('nav.favorites') }}
+        </NuxtLink>
+      </li>
+      <li>
+        <NuxtLink :to="localePath('/bookings')" class="navbar-link" active-class="active" id="nav-bookings">
+          {{ $t('booking.my_bookings') }}
         </NuxtLink>
       </li>
       <li>
@@ -44,11 +49,20 @@
         :aria-label="$t('common.toggle_theme')"
         id="theme-toggle"
       >
-        <MaskanIcon name="theme" mode="dark" size="24px" />
+        <ThemeModeIcon size="30px" />
       </button>
 
+      <!-- Notifications -->
+      <NotificationBell v-if="isAuthenticated" />
+
+
       <!-- Auth Button -->
-      <NuxtLink :to="localePath('/auth/login')" class="btn btn-primary btn-nav" id="nav-login-btn">
+      <NuxtLink
+        v-if="!isAuthenticated"
+        :to="localePath('/auth/login')"
+        class="btn btn-primary btn-nav"
+        id="nav-login-btn"
+      >
         {{ $t('nav.login') }}
       </NuxtLink>
 
@@ -76,6 +90,10 @@
           <MaskanIcon name="heart" mode="dark" size="28px" />
           {{ $t('nav.favorites') }}
         </NuxtLink>
+        <NuxtLink :to="localePath('/bookings')" class="mobile-menu-link" @click="mobileMenuOpen = false">
+          <MaskanIcon name="calendar" mode="dark" size="28px" />
+          {{ $t('booking.my_bookings') }}
+        </NuxtLink>
         <NuxtLink :to="localePath('/account')" class="mobile-menu-link" @click="mobileMenuOpen = false">
           <MaskanIcon name="account" mode="dark" size="28px" />
           {{ $t('nav.account') }}
@@ -89,6 +107,7 @@
 const { locale, setLocale, t } = useI18n()
 const localePath = useLocalePath()
 const { toggleTheme } = useTheme()
+const { isAuthenticated } = useAuth()
 const mobileMenuOpen = ref(false)
 const route = useRoute()
 

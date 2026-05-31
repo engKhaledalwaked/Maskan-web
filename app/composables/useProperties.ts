@@ -4,7 +4,7 @@ export function useProperties() {
   const router = useRouter()
   const route = useRoute()
   const localePath = useLocalePath()
-  const { isAuthenticated, loadStoredSession, getAuthHeaders } = useAuth()
+  const { isAuthenticated, loadStoredSession, getAuthHeaders, ensureValidToken } = useAuth()
 
   const properties = ref<Property[]>([])
   const isLoading = ref(false)
@@ -33,6 +33,7 @@ export function useProperties() {
     error.value = null
 
     try {
+      await ensureValidToken()
       const response = await $fetch<ApiResponse<{
         properties: Property[]
         total: number
@@ -41,7 +42,7 @@ export function useProperties() {
         totalPages: number
         fallback?: boolean
       }>>('/api/properties', {
-        headers: getAuthHeaders(),
+        headers: await getAuthHeaders(),
         query: {
           category: filters?.category,
           city: filters?.city,
@@ -79,8 +80,9 @@ export function useProperties() {
     error.value = null
 
     try {
+      await ensureValidToken()
       const response = await $fetch<ApiResponse<{ property: Property, fallback?: boolean }>>(`/api/properties/${id}`, {
-        headers: getAuthHeaders(),
+        headers: await getAuthHeaders(),
       })
 
       if (!response.success || !response.data?.property) {
@@ -119,9 +121,10 @@ export function useProperties() {
     }
 
     try {
+      await ensureValidToken()
       const response = await $fetch<ApiResponse<{ saved: boolean }>>(`/api/favorites/${propertyId}`, {
         method: previousState ? 'DELETE' : 'POST',
-        headers: getAuthHeaders(),
+        headers: await getAuthHeaders(),
       })
 
       if (!response.success) {
@@ -161,8 +164,9 @@ export function useProperties() {
     }
 
     try {
+      await ensureValidToken()
       const response = await $fetch<ApiResponse<{ properties: Property[] }>>('/api/favorites', {
-        headers: getAuthHeaders(),
+        headers: await getAuthHeaders(),
       })
 
       if (!response.success || !response.data) {

@@ -5,7 +5,7 @@
 
       <div class="auth-logo">
         <span class="auth-logo-icon">
-          <MaskanIcon name="owner" size="52px" />
+          <BrandLogo size="56px" />
         </span>
         <span class="auth-logo-text">{{ $t('app.name') }}</span>
       </div>

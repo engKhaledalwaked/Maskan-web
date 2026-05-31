@@ -10,6 +10,10 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
   ],
 
+  components: [
+    { path: '~/components', pathPrefix: false },
+  ],
+
   css: ['~/assets/css/main.css'],
 
   app: {
@@ -35,14 +39,16 @@ export default defineNuxtConfig({
           rel: 'stylesheet',
           href: 'https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap'
         },
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/png', href: '/maskan-logo.png' },
+        { rel: 'apple-touch-icon', href: '/maskan-logo.png' },
       ],
     },
     pageTransition: { name: 'page', mode: 'out-in' },
   },
 
   i18n: {
-    langDir: '../app/locales',
+    restructureDir: '.',
+    langDir: 'app/locales',
     locales: [
       { code: 'ar', name: 'العربية', dir: 'rtl', file: 'ar.json' },
       { code: 'en', name: 'English', dir: 'ltr', file: 'en.json' },
@@ -61,7 +67,13 @@ export default defineNuxtConfig({
     supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY || SUPABASE_PROJECT.publishableKey,
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY || SUPABASE_PROJECT.anonPublicKey,
     supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
-    public: {},
+    myfatoorahApiKey: process.env.MYFATOORAH_API_KEY || '',
+    myfatoorahBaseUrl: process.env.MYFATOORAH_BASE_URL || 'https://apitest.myfatoorah.com',
+    public: {
+      supabaseUrl: process.env.SUPABASE_URL || SUPABASE_PROJECT.url,
+      supabaseAnonKey: process.env.SUPABASE_ANON_KEY || SUPABASE_PROJECT.anonPublicKey,
+      siteUrl: process.env.PUBLIC_SITE_URL || 'http://localhost:3000',
+    },
   },
 
   routeRules: {

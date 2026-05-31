@@ -38,9 +38,10 @@
         {{ locationText }}
       </p>
       <div class="property-card-meta">
-        <span v-if="property.rating" class="property-card-rating">
+        <span class="property-card-rating" :class="{ 'is-empty': !property.rating }">
           <MaskanIcon name="review" size="16px" />
-          {{ property.rating.toFixed(1) }}
+          <template v-if="property.rating">{{ property.rating.toFixed(1) }}</template>
+          <template v-else>{{ $t('reviews.no_ratings') }}</template>
         </span>
         <span class="property-card-availability" :class="`is-${property.availability || 'unknown'}`">
           {{ $t(`property.${property.availability || 'unknown'}`) }}

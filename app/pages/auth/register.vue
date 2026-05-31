@@ -5,7 +5,7 @@
 
       <div class="auth-logo">
         <span class="auth-logo-icon">
-          <MaskanIcon name="home" size="52px" />
+          <BrandLogo size="56px" />
         </span>
         <span class="auth-logo-text">{{ $t('app.name') }}</span>
       </div>
@@ -92,8 +92,8 @@
 
         <!-- Submit -->
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="register-submit"
-                :disabled="!canSubmit || isLoading">
-          {{ isLoading ? $t('common.loading') : $t('auth.register_btn') }}
+                :disabled="!canSubmit || isLoading || isSendingOtp">
+          {{ submitLabel }}
         </button>
 
         <p class="auth-switch">
@@ -115,6 +115,17 @@
         </div>
       </div>
     </Teleport>
+
+    <OtpModal
+      v-model="otpModalOpen"
+      :identifier="otpIdentifier"
+      :channel="otpChannel"
+      purpose="registration"
+      :title="otpChannel === 'phone' ? $t('otp.title_phone') : $t('otp.title_email')"
+      :dismissible="!isLoading"
+      @verified="onOtpVerified"
+      @cancel="onOtpCancelled"
+    />
   </div>
 </template>
 
@@ -126,7 +137,7 @@ definePageMeta({
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
-const { register, isLoading, error: authError } = useAuth()
+const { register, requestOtp, isLoading, error: authError } = useAuth()
 
 useHead({ title: () => `${t('auth.register_title')} — ${t('app.name')}` })
 
@@ -136,6 +147,13 @@ const form = reactive({
 })
 
 const showTerms = ref(false)
+const isSendingOtp = ref(false)
+const otpModalOpen = ref(false)
+const otpChannel = ref<'phone' | 'email'>('phone')
+const otpIdentifier = ref('')
+const verifiedTargets = reactive<{ phone: boolean; email: boolean }>({ phone: false, email: false })
+const localError = ref('')
+
 const backArrow = computed(() => locale.value === 'ar' ? '→' : '←')
 
 const accountTypes = [
@@ -159,8 +177,57 @@ const canSubmit = computed(() =>
   form.interests.length > 0 && form.agreeTerms
 )
 
+const submitLabel = computed(() => {
+  if (isSendingOtp.value) return t('otp.resending')
+  if (isLoading.value) return t('common.loading')
+  return t('auth.register_btn')
+})
+
+function fullPhone() {
+  return `+962${form.phone.replace(/^0/, '')}`
+}
+
 const handleRegister = async () => {
   if (!canSubmit.value) return
+  localError.value = ''
+  verifiedTargets.phone = false
+  verifiedTargets.email = false
+  await sendOtpAndOpen('phone', fullPhone())
+}
+
+async function sendOtpAndOpen(channel: 'phone' | 'email', identifier: string) {
+  isSendingOtp.value = true
+  const result = await requestOtp(identifier, channel, 'registration')
+  isSendingOtp.value = false
+  if (!result.success) {
+    localError.value = result.error || t('otp.send_failed')
+    return
+  }
+  otpChannel.value = channel
+  otpIdentifier.value = identifier
+  otpModalOpen.value = true
+}
+
+async function onOtpVerified() {
+  otpModalOpen.value = false
+  if (otpChannel.value === 'phone') {
+    verifiedTargets.phone = true
+    if (form.email) {
+      await sendOtpAndOpen('email', form.email)
+      return
+    }
+  } else {
+    verifiedTargets.email = true
+  }
+
+  await finalizeRegistration()
+}
+
+function onOtpCancelled() {
+  otpModalOpen.value = false
+}
+
+async function finalizeRegistration() {
   await register({
     firstName: form.firstName,
     lastName: form.lastName,
@@ -222,14 +289,7 @@ const handleRegister = async () => {
 .auth-switch { text-align: center; font-size: var(--fs-sm); color: var(--color-text-secondary); margin-top: var(--space-lg); }
 .auth-switch a { color: var(--color-cta); font-weight: 600; }
 
-/* OTP */
 .modal-title { font-size: var(--fs-xl); font-weight: 700; text-align: center; margin-bottom: var(--space-sm); color: var(--color-text-primary); }
-.modal-desc { text-align: center; color: var(--color-text-secondary); font-size: var(--fs-sm); margin-bottom: var(--space-xl); }
-.otp-inputs { display: flex; gap: var(--space-sm); justify-content: center; margin-bottom: var(--space-xl); }
-.otp-input { width: 48px; height: 56px; text-align: center; font-size: var(--fs-xl); font-weight: 700; border: 2px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-primary); transition: border-color var(--transition-fast); }
-.otp-input:focus { outline: none; border-color: var(--color-primary); }
-.otp-resend { margin-top: var(--space-sm); color: var(--color-text-secondary); font-size: var(--fs-sm); }
-
 .terms-modal { max-height: 80vh; overflow-y: auto; }
 .terms-body { margin-top: var(--space-lg); color: var(--color-text-secondary); line-height: 1.8; font-size: var(--fs-sm); }
 .terms-body p { margin-bottom: var(--space-md); }
@@ -238,14 +298,6 @@ const handleRegister = async () => {
   .form-row {
     grid-template-columns: 1fr;
     gap: 0;
-  }
-
-  .otp-inputs {
-    gap: 0.35rem;
-  }
-
-  .otp-input {
-    width: 42px;
   }
 }
 </style>

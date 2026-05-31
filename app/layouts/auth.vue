@@ -4,7 +4,7 @@
       <div class="auth-card">
         <div class="auth-logo">
           <NuxtLink :to="localePath('/')" class="auth-logo-link">
-            <MaskanIcon name="home" size="34px" />
+            <BrandLogo size="38px" />
             <span>{{ $t('app.name') }}</span>
           </NuxtLink>
         </div>

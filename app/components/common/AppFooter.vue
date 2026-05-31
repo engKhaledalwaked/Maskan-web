@@ -3,7 +3,7 @@
     <div class="container app-footer__inner">
       <div class="app-footer__brand">
         <NuxtLink :to="localePath('/')" class="app-footer__logo">
-          <MaskanIcon name="home" mode="dark" size="34px" />
+          <BrandLogo size="38px" />
           <span>{{ $t('app.name') }}</span>
         </NuxtLink>
         <p class="app-footer__tagline">{{ $t('app.tagline') }}</p>

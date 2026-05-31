@@ -152,12 +152,18 @@ definePageMeta({
 const router = useRouter()
 const localePath = useLocalePath()
 const { t, locale } = useI18n()
-const { getAuthHeaders } = useAuth()
+const { getAuthHeaders, user: authUser, loadStoredSession } = useAuth()
+const { uploadPropertyImages } = useStorageUpload()
+
+onMounted(async () => {
+  if (!authUser.value) await loadStoredSession()
+})
 
 useHead({ title: () => t('owner.property_form.page_title') })
 
 const imageInput = ref<HTMLInputElement>()
 const imagePreviews = ref<string[]>([])
+const imageFiles = ref<File[]>([])
 const errors = reactive<Record<string, string>>({})
 const apiError = ref('')
 const successMessage = ref('')
@@ -234,7 +240,7 @@ function handleImages(event: Event) {
   errors.images = ''
   const files = Array.from((event.target as HTMLInputElement).files || [])
   const images = files.filter((file) => file.type.startsWith('image/'))
-  const tooLarge = images.find((file) => file.size > 5 * 1024 * 1024)
+  const tooLarge = images.find((file) => file.size > 15 * 1024 * 1024)
 
   if (tooLarge) {
     errors.images = t('owner.property_form.image_too_large')
@@ -242,7 +248,8 @@ function handleImages(event: Event) {
   }
 
   imagePreviews.value = []
-  images.slice(0, 6).forEach((file) => {
+  imageFiles.value = images.slice(0, 6)
+  imageFiles.value.forEach((file) => {
     const reader = new FileReader()
     reader.onload = () => {
       imagePreviews.value.push(reader.result as string)
@@ -275,12 +282,28 @@ async function submitProperty() {
   isSaving.value = true
 
   try {
+    let uploadedUrls: string[] = []
+    if (imageFiles.value.length > 0) {
+      if (!authUser.value?.id) {
+        apiError.value = t('owner.property_form.create_failed')
+        return
+      }
+
+      const results = await uploadPropertyImages(imageFiles.value, authUser.value.id)
+      const failed = results.find((r) => !r.success)
+      if (failed) {
+        apiError.value = failed.error || t('owner.property_form.image_upload_failed')
+        return
+      }
+      uploadedUrls = results.map((r) => r.url!).filter(Boolean)
+    }
+
     const response = await $fetch<any>('/api/owner/properties', {
       method: 'POST',
-      headers: getAuthHeaders(),
+      headers: await getAuthHeaders(),
       body: {
         ...form,
-        images: [],
+        images: uploadedUrls,
       },
     })
 

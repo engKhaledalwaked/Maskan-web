@@ -2,7 +2,7 @@
   <div class="owner-layout">
     <header class="owner-topbar">
       <NuxtLink :to="localePath('/owner')" class="owner-logo">
-        <MaskanIcon name="owner" mode="dark" size="34px" />
+        <BrandLogo size="36px" />
         <span>{{ $t('owner.layout.brand') }}</span>
       </NuxtLink>
 
@@ -13,12 +13,22 @@
         <NuxtLink :to="localePath('/owner/manage')" class="owner-nav-link" active-class="active">
           {{ $t('owner.layout.manage') }}
         </NuxtLink>
+        <NuxtLink :to="localePath('/owner/bookings')" class="owner-nav-link" active-class="active">
+          {{ $t('booking.incoming_bookings') }}
+        </NuxtLink>
+        <NuxtLink :to="localePath('/owner/subscription')" class="owner-nav-link" active-class="active">
+          {{ $t('subscription.title') }}
+        </NuxtLink>
+        <NuxtLink :to="localePath('/owner/billing')" class="owner-nav-link" active-class="active">
+          {{ $t('billing.title') }}
+        </NuxtLink>
         <NuxtLink :to="localePath('/owner/account')" class="owner-nav-link" active-class="active">
           {{ $t('nav.account') }}
         </NuxtLink>
       </nav>
 
       <div class="owner-actions">
+        <NotificationBell />
         <NuxtLink :to="localePath('/owner/properties/new')" class="btn btn-primary owner-add-btn">
           <MaskanIcon name="addHome" mode="light" size="20px" />
           {{ $t('owner.layout.add_property') }}
@@ -27,7 +37,7 @@
           {{ locale === 'ar' ? 'EN' : 'ع' }}
         </button>
         <button class="owner-icon-btn" type="button" @click="toggleTheme" :aria-label="$t('owner.layout.toggle_theme')">
-          <MaskanIcon name="theme" mode="dark" size="22px" />
+          <ThemeModeIcon size="28px" />
         </button>
       </div>
     </header>

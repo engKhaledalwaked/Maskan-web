@@ -16,11 +16,10 @@
       </div>
 
       <div v-else class="manage-list">
-        <NuxtLink
+        <article
           v-for="property in properties"
           :key="property.id"
-          :to="localePath(`/owner/${property.id}`)"
-          class="manage-item manage-item-link"
+          class="manage-item"
         >
           <img :src="property.image" :alt="property.name" />
           <div class="manage-content">
@@ -39,11 +38,21 @@
               <span>{{ property.occupiedUnits }} {{ $t('owner.home.occupied_short') }}</span>
               <span>{{ property.rating.toFixed(1) }} {{ $t('owner.manage.rating') }}</span>
             </div>
-            <div class="manage-cta">
-              <span class="view-details-btn">{{ $t('owner.manage.view_details') }} ←</span>
+            <div class="manage-actions">
+              <NuxtLink :to="localePath(`/owner/${property.id}`)" class="view-details-btn">
+                {{ $t('owner.manage.view_details') }} ←
+              </NuxtLink>
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                @click="openBoost(property)"
+              >
+                <MaskanIcon name="stats" size="16px" />
+                {{ $t('boost.title') }}
+              </button>
             </div>
           </div>
-        </NuxtLink>
+        </article>
       </div>
 
       <div v-if="!isLoading && !properties.length" class="empty-owner">
@@ -52,6 +61,8 @@
         <p>{{ $t('owner.manage.empty_desc') }}</p>
       </div>
     </div>
+
+    <BoostModal v-model="boostOpen" :building="boostBuilding" />
 
     <Teleport to="body">
       <div v-if="showIntro" class="modal-overlay" @click.self="closeIntro">
@@ -82,6 +93,13 @@ useHead({ title: () => t('owner.manage.page_title') })
 const properties = ref<any[]>([])
 const isLoading = ref(true)
 const showIntro = ref(false)
+const boostOpen = ref(false)
+const boostBuilding = ref<any>(null)
+
+function openBoost(property: any) {
+  boostBuilding.value = { id: property.id, name_ar: property.name }
+  boostOpen.value = true
+}
 
 onMounted(async () => {
   showIntro.value = localStorage.getItem('maskan_owner_manage_intro_seen') !== 'yes'
@@ -92,7 +110,7 @@ async function fetchOwnerProperties() {
   isLoading.value = true
   try {
     const response = await $fetch<any>('/api/owner/properties', {
-      headers: getAuthHeaders(),
+      headers: await getAuthHeaders(),
     })
     properties.value = response.success ? response.data.properties : []
   } finally {
@@ -153,8 +171,17 @@ function closeIntro() {
   color: var(--color-text-primary);
 }
 
-.manage-cta {
+.manage-actions {
   margin-top: var(--space-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.btn-sm {
+  padding: 0.4rem 0.8rem;
+  font-size: var(--fs-xs);
 }
 
 .view-details-btn {

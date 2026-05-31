@@ -79,9 +79,12 @@
             <span class="detail-badge" :class="`is-${property.availability || 'unknown'}`">
               {{ $t(`property.${property.availability || 'unknown'}`) }}
             </span>
-            <span v-if="property.rating" class="detail-badge">
+            <span class="detail-badge">
               <MaskanIcon name="review" size="18px" />
-              {{ property.rating.toFixed(1) }} · {{ property.reviewCount || 0 }} {{ $t('property.reviews') }}
+              <template v-if="property.rating">
+                {{ property.rating.toFixed(1) }} · {{ property.reviewCount || 0 }} {{ $t('property.reviews') }}
+              </template>
+              <template v-else>{{ $t('reviews.no_ratings') }}</template>
             </span>
           </div>
 
@@ -123,6 +126,8 @@
             </div>
           </div>
 
+          <BookingPanel :property="property" @booked="onBooked" />
+
           <div class="detail-cta">
             <a v-if="phoneHref" class="btn btn-primary" :href="phoneHref">
               <MaskanIcon name="phone" mode="dark" size="20px" />
@@ -142,6 +147,9 @@
         </div>
         <h2 class="empty-title">{{ $t('property.no_results') }}</h2>
       </div>
+
+      <ReviewList v-if="property" ref="reviewListRef" :property-id="property.id" />
+      <ReviewForm v-if="property" :property-id="property.id" @submitted="onReviewSubmitted" />
     </div>
   </div>
 </template>
@@ -229,6 +237,17 @@ function rentalTypeLabel(type: string) {
     yearly: t('property.per_year').replace('/', ''),
   }
   return map[type] || type
+}
+
+function onBooked(_bookingId: string) {
+  // Reload to reflect the new locked/occupied state
+  loadProperty()
+}
+
+const reviewListRef = ref<any>(null)
+function onReviewSubmitted() {
+  reviewListRef.value?.refresh?.()
+  loadProperty()
 }
 
 function amenityLabel(amenity: string) {

@@ -23,12 +23,18 @@
         <h2>{{ $t('account_page.settings') }}</h2>
         <div class="setting-row">
           <span>
-            <MaskanIcon name="theme" size="22px" />
+            <ThemeModeIcon size="26px" />
             {{ $t('account_page.theme') }}
           </span>
           <div class="toggle-group small-toggle">
-            <button class="toggle-btn" type="button" :class="{ active: theme === 'light' }" @click="setAndPersistTheme('light')">{{ $t('account_page.theme_light') }}</button>
-            <button class="toggle-btn" type="button" :class="{ active: theme === 'dark' }" @click="setAndPersistTheme('dark')">{{ $t('account_page.theme_dark') }}</button>
+            <button class="toggle-btn" type="button" :class="{ active: theme === 'light' }" @click="setAndPersistTheme('light')">
+              <ThemeModeIcon mode="light" size="20px" />
+              {{ $t('account_page.theme_light') }}
+            </button>
+            <button class="toggle-btn" type="button" :class="{ active: theme === 'dark' }" @click="setAndPersistTheme('dark')">
+              <ThemeModeIcon mode="dark" size="20px" />
+              {{ $t('account_page.theme_dark') }}
+            </button>
           </div>
         </div>
         <div class="setting-row">
@@ -294,6 +300,13 @@ function setAndPersistTheme(nextTheme: 'light' | 'dark') {
 
 .small-toggle {
   max-width: 230px;
+}
+
+.small-toggle .toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
 }
 
 .add-property-link {

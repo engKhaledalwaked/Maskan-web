@@ -45,6 +45,21 @@ export function getSupabaseClient(event: any) {
   )
 }
 
+// Fresh, non-persistent client used for token refresh. We must NOT reuse the
+// shared anonymous singleton here: refreshSession() mutates the client's
+// internal auth state, which would leak one user's session into requests from
+// other users that share that singleton.
+export function getSupabaseRefreshClient() {
+  const { supabaseUrl, supabaseKey } = getSupabaseSettings()
+
+  return createClient(supabaseUrl, supabaseKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  })
+}
+
 export function getSupabaseServiceClient() {
   const config = useRuntimeConfig()
   const supabaseUrl = (config.supabaseUrl as string) || SUPABASE_PROJECT.url

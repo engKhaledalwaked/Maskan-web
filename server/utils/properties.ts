@@ -260,6 +260,12 @@ export function mapBuildingToProperty(building: Record<string, any>) {
     images: imageList.length ? imageList : [fallbackImage],
     contactPhone: building.contact_phone || '',
     rentalTypes: getRentalTypes(displayUnit),
+    prices: {
+      daily: displayUnit.price_daily ? Number(displayUnit.price_daily) : null,
+      weekly: displayUnit.price_weekly ? Number(displayUnit.price_weekly) : null,
+      monthly: displayUnit.price_monthly ? Number(displayUnit.price_monthly) : null,
+      yearly: displayUnit.price_yearly ? Number(displayUnit.price_yearly) : null,
+    },
     availability: getAvailability(displayUnit),
     bedrooms: displayUnit.bedrooms,
     bathrooms: displayUnit.bathrooms,

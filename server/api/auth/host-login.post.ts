@@ -1,4 +1,4 @@
-import { getSupabaseClient } from '../../utils/supabase'
+import { getSupabaseRefreshClient } from '../../utils/supabase'
 import {
   successResponse,
   errorResponse,
@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
     return validationErrorResponse(errors)
   }
 
-  const supabase = getSupabaseClient(event)
+  const supabase = getSupabaseRefreshClient()
 
   const loginPayload = body.email
     ? { email: body.email, password: body.password }

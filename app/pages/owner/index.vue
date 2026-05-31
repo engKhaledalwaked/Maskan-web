@@ -90,7 +90,7 @@ async function fetchOwnerProperties() {
   isLoading.value = true
   try {
     const response = await $fetch<any>('/api/owner/properties', {
-      headers: getAuthHeaders(),
+      headers: await getAuthHeaders(),
     })
     properties.value = response.success ? response.data.properties : []
   } finally {

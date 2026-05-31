@@ -4,7 +4,7 @@
     <nav class="welcome-nav" id="welcome-navbar">
       <div class="container welcome-nav-inner">
         <span class="welcome-nav-logo">
-          <MaskanIcon name="home" mode="dark" size="34px" />
+          <BrandLogo size="38px" />
           {{ $t('app.name') }}
         </span>
         <div class="welcome-nav-actions">
@@ -22,7 +22,7 @@
             :aria-label="$t('common.toggle_theme')"
             id="welcome-theme-toggle"
           >
-            <MaskanIcon name="theme" mode="dark" size="24px" />
+            <ThemeModeIcon size="30px" />
           </button>
         </div>
       </div>
@@ -99,7 +99,7 @@
     <footer class="welcome-footer" id="footer">
       <div class="container welcome-footer-inner">
         <span class="welcome-footer-logo">
-          <MaskanIcon name="home" size="32px" />
+          <BrandLogo size="32px" />
           {{ $t('app.name') }}
         </span>
         <span class="welcome-footer-copy">© {{ new Date().getFullYear() }} {{ $t('app.name') }}</span>

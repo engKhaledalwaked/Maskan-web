@@ -13,42 +13,153 @@ interface LoginOptions {
   redirectTo?: string
 }
 
+// Client-only: a single shared refresh timer and an in-flight refresh promise so
+// concurrent callers reuse one network request instead of firing many.
+let refreshTimer: ReturnType<typeof setTimeout> | null = null
+let refreshPromise: Promise<boolean> | null = null
+
+function decodeTokenExp(token: string): number | null {
+  try {
+    const payload = token.split('.')[1]
+    if (!payload) return null
+    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const decoded = typeof atob === 'function'
+      ? atob(normalized)
+      : Buffer.from(normalized, 'base64').toString('binary')
+    const json = JSON.parse(decoded)
+    return typeof json.exp === 'number' ? json.exp : null
+  } catch {
+    return null
+  }
+}
+
 export function useAuth() {
   const router = useRouter()
   const route = useRoute()
   const localePath = useLocalePath()
 
+  // Keep the browser cookie longer than Supabase's session controls so token
+  // refresh, inactivity timeout, and explicit logout decide when auth ends.
+  const COOKIE_MAX_AGE = 60 * 60 * 24 * 365 // 1 year
+  const cookieOptions = {
+    maxAge: COOKIE_MAX_AGE,
+    path: '/',
+    sameSite: 'lax' as const,
+    secure: !import.meta.dev,
+  }
+
+  const accessTokenCookie = useCookie<string | null>('maskan_access_token', cookieOptions)
+  const refreshTokenCookie = useCookie<string | null>('maskan_refresh_token', cookieOptions)
+
   const user = useState<User | null>('auth_user', () => null)
-  const accessToken = useState<string | null>('auth_access_token', () => null)
+  const accessToken = useState<string | null>('auth_access_token', () => accessTokenCookie.value || null)
   const isAuthenticated = computed(() => !!user.value)
   const isLoading = ref(false)
   const error = ref<string | null>(null)
 
   function readStoredToken() {
-    if (!import.meta.client) return null
-    return localStorage.getItem('maskan_access_token')
+    return accessTokenCookie.value || null
   }
 
   function persistSession(session?: AuthPayload['session']) {
     const token = session?.access_token || null
     accessToken.value = token
-
-    if (!import.meta.client) return
+    accessTokenCookie.value = token
 
     if (token) {
-      localStorage.setItem('maskan_access_token', token)
       if (session?.refresh_token) {
-        localStorage.setItem('maskan_refresh_token', session.refresh_token)
+        refreshTokenCookie.value = session.refresh_token
       }
+      scheduleTokenRefresh()
       return
     }
 
-    localStorage.removeItem('maskan_access_token')
-    localStorage.removeItem('maskan_refresh_token')
+    refreshTokenCookie.value = null
+    scheduleTokenRefresh()
   }
 
-  function getAuthHeaders() {
+  // Refreshes the access token using the stored refresh token. Returns false and
+  // clears the session when no refresh token exists or the refresh is rejected
+  // (e.g. the refresh token was revoked or expired after 30 days).
+  async function refreshSession(): Promise<boolean> {
+    const refreshToken = refreshTokenCookie.value
+    if (!refreshToken) {
+      persistSession(null)
+      user.value = null
+      return false
+    }
+
+    if (refreshPromise) return refreshPromise
+
+    refreshPromise = (async () => {
+      try {
+        const response = await $fetch<ApiResponse<AuthPayload>>('/api/auth/refresh', {
+          method: 'POST',
+          body: { refresh_token: refreshToken },
+        })
+
+        if (!response.success || !response.data?.session?.access_token) {
+          persistSession(null)
+          user.value = null
+          return false
+        }
+
+        persistSession(response.data.session)
+        return true
+      } catch {
+        return false
+      } finally {
+        refreshPromise = null
+      }
+    })()
+
+    return refreshPromise
+  }
+
+  // Returns a usable access token, refreshing first if it is expired or within
+  // 60s of expiring. On the server we use the request token as-is.
+  async function ensureValidToken(): Promise<string | null> {
     const token = accessToken.value || readStoredToken()
+    if (!token) return null
+    if (!import.meta.client) return token
+
+    const exp = decodeTokenExp(token)
+    if (exp === null) return token
+
+    const now = Math.floor(Date.now() / 1000)
+    if (exp - now > 60) return token
+
+    const refreshed = await refreshSession()
+    return refreshed ? accessToken.value : null
+  }
+
+  // Schedules a background refresh ~60s before the current token expires. Note
+  // that browsers throttle timers in background tabs, so this is backed up by a
+  // visibility/focus refresh in the session-refresh plugin.
+  function scheduleTokenRefresh() {
+    if (!import.meta.client) return
+
+    if (refreshTimer) {
+      clearTimeout(refreshTimer)
+      refreshTimer = null
+    }
+
+    const token = accessToken.value
+    if (!token) return
+
+    const exp = decodeTokenExp(token)
+    if (exp === null) return
+
+    const now = Math.floor(Date.now() / 1000)
+    const delaySeconds = Math.max(exp - now - 60, 5)
+    refreshTimer = setTimeout(() => {
+      // refreshSession() persists the new session, which reschedules the timer.
+      refreshSession()
+    }, delaySeconds * 1000)
+  }
+
+  async function getAuthHeaders() {
+    const token = await ensureValidToken()
     return token ? { Authorization: `Bearer ${token}` } : undefined
   }
 
@@ -120,7 +231,7 @@ export function useAuth() {
     try {
       await $fetch('/api/auth/logout', {
         method: 'POST',
-        headers: getAuthHeaders(),
+        headers: await getAuthHeaders(),
       })
       persistSession(null)
       user.value = null
@@ -131,7 +242,7 @@ export function useAuth() {
   }
 
   async function fetchProfile() {
-    const headers = getAuthHeaders()
+    const headers = await getAuthHeaders()
     if (!headers) {
       user.value = null
       return null
@@ -157,7 +268,7 @@ export function useAuth() {
     try {
       const response = await $fetch<ApiResponse<{ user: User }>>('/api/users/me', {
         method: 'PATCH',
-        headers: getAuthHeaders(),
+        headers: await getAuthHeaders(),
         body: payload,
       })
 
@@ -186,8 +297,113 @@ export function useAuth() {
       return null
     }
 
+    // Refresh up front so a tab reopened after the token expired recovers
+    // instead of firing requests with a dead token.
+    await ensureValidToken()
+
+    if (!accessToken.value) {
+      user.value = null
+      return null
+    }
+
+    scheduleTokenRefresh()
+
     if (user.value) return user.value
     return await fetchProfile()
+  }
+
+  type OtpChannel = 'phone' | 'email'
+  type OtpPurpose = 'registration' | 'password_change' | 'phone_change' | 'email_change'
+
+  async function requestOtp(identifier: string, channel: OtpChannel, purpose: OtpPurpose) {
+    try {
+      const response = await $fetch<ApiResponse<{ expiresAt: string; target: string }>>(
+        '/api/auth/otp/send',
+        {
+          method: 'POST',
+          body: { identifier, channel, purpose },
+          headers: await getAuthHeaders(),
+        },
+      )
+      if (!response.success) {
+        return { success: false, error: response.error?.message || 'تعذّر إرسال رمز التحقق' }
+      }
+      return { success: true, ...response.data }
+    } catch {
+      return { success: false, error: 'تعذّر إرسال رمز التحقق' }
+    }
+  }
+
+  async function changePasswordWithOtp(payload: {
+    currentPassword: string
+    newPassword: string
+    code: string
+  }) {
+    isLoading.value = true
+    error.value = null
+    try {
+      const response = await $fetch<ApiResponse<{ user: User }>>('/api/auth/change-password', {
+        method: 'POST',
+        headers: await getAuthHeaders(),
+        body: payload,
+      })
+      if (!response.success) {
+        error.value = response.error?.message || 'تعذّر تغيير كلمة المرور'
+        return { success: false, error: error.value }
+      }
+      return { success: true }
+    } catch {
+      error.value = 'تعذّر تغيير كلمة المرور'
+      return { success: false, error: error.value }
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function changePhoneWithOtp(payload: { newPhone: string; code: string }) {
+    isLoading.value = true
+    error.value = null
+    try {
+      const response = await $fetch<ApiResponse<{ user: User }>>('/api/auth/change-phone', {
+        method: 'POST',
+        headers: await getAuthHeaders(),
+        body: payload,
+      })
+      if (!response.success || !response.data?.user) {
+        error.value = response.error?.message || 'تعذّر تغيير رقم الهاتف'
+        return { success: false, error: error.value }
+      }
+      user.value = response.data.user
+      return { success: true, user: user.value }
+    } catch {
+      error.value = 'تعذّر تغيير رقم الهاتف'
+      return { success: false, error: error.value }
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function changeEmailWithOtp(payload: { newEmail: string; code: string }) {
+    isLoading.value = true
+    error.value = null
+    try {
+      const response = await $fetch<ApiResponse<{ user: User }>>('/api/auth/change-email', {
+        method: 'POST',
+        headers: await getAuthHeaders(),
+        body: payload,
+      })
+      if (!response.success || !response.data?.user) {
+        error.value = response.error?.message || 'تعذّر تغيير البريد الإلكتروني'
+        return { success: false, error: error.value }
+      }
+      user.value = response.data.user
+      return { success: true, user: user.value }
+    } catch {
+      error.value = 'تعذّر تغيير البريد الإلكتروني'
+      return { success: false, error: error.value }
+    } finally {
+      isLoading.value = false
+    }
   }
 
   function resolvePostAuthPath() {
@@ -214,5 +430,12 @@ export function useAuth() {
     updateProfile,
     loadStoredSession,
     getAuthHeaders,
+    ensureValidToken,
+    refreshSession,
+    scheduleTokenRefresh,
+    requestOtp,
+    changePasswordWithOtp,
+    changePhoneWithOtp,
+    changeEmailWithOtp,
   }
 }

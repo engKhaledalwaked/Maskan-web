@@ -1,4 +1,5 @@
-import { getSupabaseClient } from '../../utils/supabase'
+import { getSupabaseRefreshClient } from '../../utils/supabase'
+import { consumeVerifiedOtp } from '../../utils/otp'
 import {
   successResponse,
   errorResponse,
@@ -30,10 +31,39 @@ export default defineEventHandler(async (event) => {
     return validationErrorResponse(errors)
   }
 
-  const supabase = getSupabaseClient(event)
+  // Confirm OTP for the phone number was verified.
+  const phoneE164 = normalizeJordanPhone(String(body.phone))
+  const phoneVerified = await consumeVerifiedOtp({
+    identifier: phoneE164,
+    channel: 'phone',
+    purpose: 'registration',
+  })
+  if (!phoneVerified) {
+    return errorResponse(
+      'OTP_REQUIRED',
+      'يجب التحقق من رقم الهاتف عبر رمز التحقق قبل إنشاء الحساب',
+    )
+  }
+
+  // If email was provided, require an OTP for it too.
+  if (body.email) {
+    const emailVerified = await consumeVerifiedOtp({
+      identifier: String(body.email),
+      channel: 'email',
+      purpose: 'registration',
+    })
+    if (!emailVerified) {
+      return errorResponse(
+        'OTP_REQUIRED',
+        'يجب التحقق من البريد الإلكتروني عبر رمز التحقق قبل إنشاء الحساب',
+      )
+    }
+  }
+
+  const supabase = getSupabaseRefreshClient()
 
   const { data, error } = await supabase.auth.signUp({
-    phone: normalizeJordanPhone(String(body.phone)),
+    phone: phoneE164,
     password: body.password,
     options: {
       data: {

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { getSupabaseServiceClient } from '../utils/supabase'
+import { consumeVerifiedOtp } from '../utils/otp'
 import {
   errorResponse,
   successResponse,
@@ -46,6 +47,33 @@ export default defineEventHandler(async (event) => {
 
   if (Object.keys(errors).length) {
     return validationErrorResponse(errors)
+  }
+
+  // Confirm OTP for the phone number was verified.
+  const phoneVerified = await consumeVerifiedOtp({
+    identifier: phone,
+    channel: 'phone',
+    purpose: 'registration',
+  })
+  if (!phoneVerified) {
+    return errorResponse(
+      'OTP_REQUIRED',
+      'يجب التحقق من رقم الهاتف عبر رمز التحقق قبل إرسال الطلب',
+    )
+  }
+
+  if (email) {
+    const emailVerified = await consumeVerifiedOtp({
+      identifier: email,
+      channel: 'email',
+      purpose: 'registration',
+    })
+    if (!emailVerified) {
+      return errorResponse(
+        'OTP_REQUIRED',
+        'يجب التحقق من البريد الإلكتروني عبر رمز التحقق قبل إرسال الطلب',
+      )
+    }
   }
 
   let supabase

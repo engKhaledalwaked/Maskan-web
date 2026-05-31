@@ -597,6 +597,12 @@ input, select, textarea {
   font-weight: 700;
 }
 
+.property-card-rating.is-empty {
+  color: var(--color-text-tertiary);
+  font-weight: 600;
+  font-size: var(--fs-xs);
+}
+
 .property-card-availability {
   border-radius: var(--radius-full);
   background: var(--color-bg);
