@@ -1,3 +1,0 @@
-<template>
-  <CommonAppFooter />
-</template>

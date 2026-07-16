@@ -7,6 +7,7 @@ export interface User {
   avatar?: string | null
   role: UserRole
   verified: boolean
+  hasIdDocuments?: boolean
   createdAt: string
 }
 

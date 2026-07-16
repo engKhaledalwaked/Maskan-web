@@ -35,6 +35,7 @@ export type PropertyAvailability = 'available' | 'occupied' | 'maintenance' | 'l
 export interface PropertyFilters {
   category?: PropertyCategory
   city?: string
+  rentalType?: RentalType
   minPrice?: number
   maxPrice?: number
   bedrooms?: number

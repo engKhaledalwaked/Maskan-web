@@ -35,6 +35,13 @@ export default defineEventHandler(async (event) => {
     errors.preferredTheme = ['المظهر غير مدعوم']
   }
 
+  // ID document paths must live in the user's own folder of the private bucket.
+  const idFrontPath = typeof body.idFrontPath === 'string' ? body.idFrontPath : undefined
+  const idBackPath = typeof body.idBackPath === 'string' ? body.idBackPath : undefined
+  const ownsPath = (path: string) => path.startsWith(`${user.id}/`)
+  if (idFrontPath !== undefined && !ownsPath(idFrontPath)) errors.idFrontPath = ['مسار صورة الهوية غير صالح']
+  if (idBackPath !== undefined && !ownsPath(idBackPath)) errors.idBackPath = ['مسار صورة الهوية غير صالح']
+
   if (Object.keys(errors).length) {
     return validationErrorResponse(errors)
   }
@@ -46,6 +53,11 @@ export default defineEventHandler(async (event) => {
   if (typeof body.avatar === 'string') profilePatch.avatar_url = body.avatar
   if (preferredLanguage) profilePatch.preferred_language = preferredLanguage
   if (preferredTheme) profilePatch.preferred_theme = preferredTheme
+  if (idFrontPath !== undefined) profilePatch.id_front_path = idFrontPath
+  if (idBackPath !== undefined) profilePatch.id_back_path = idBackPath
+  if (idFrontPath !== undefined || idBackPath !== undefined) {
+    profilePatch.id_uploaded_at = new Date().toISOString()
+  }
 
   if (!Object.keys(profilePatch).length) {
     return successResponse({ user: mapUser(user, null) })
@@ -98,6 +110,7 @@ function mapUser(user: any, profile: any) {
     avatar: profile?.avatar_url || metadata.avatar_url || null,
     role: profile?.role || metadata.role || 'tenant',
     verified: Boolean(profile?.is_verified || user.email_confirmed_at || user.phone_confirmed_at),
+    hasIdDocuments: Boolean(profile?.id_front_path && profile?.id_back_path),
     createdAt: profile?.created_at || user.created_at,
   }
 }

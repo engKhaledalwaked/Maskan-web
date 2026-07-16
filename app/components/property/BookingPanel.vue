@@ -53,6 +53,20 @@
 
       <p class="booking-note">{{ $t('booking.note') }}</p>
     </template>
+
+    <Teleport to="body">
+      <div v-if="showIdRequired" class="idreq-overlay" @click.self="showIdRequired = false">
+        <div class="idreq-modal">
+          <span class="idreq-icon"><MaskanIcon name="shield" size="40px" /></span>
+          <h3 class="idreq-title">{{ $t('id_docs.required_title') }}</h3>
+          <p class="idreq-desc">{{ $t('id_docs.required_desc') }}</p>
+          <div class="idreq-actions">
+            <button type="button" class="btn btn-ghost" @click="showIdRequired = false">{{ $t('common.cancel') }}</button>
+            <button type="button" class="btn btn-primary" @click="goVerify">{{ $t('id_docs.add') }}</button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </aside>
 </template>
 
@@ -72,7 +86,14 @@ const router = useRouter()
 const localePath = useLocalePath()
 const { t } = useI18n()
 const { formatPrice } = useUtils()
-const { getAuthHeaders, isAuthenticated } = useAuth()
+const { getAuthHeaders, isAuthenticated, user, loadStoredSession } = useAuth()
+
+const showIdRequired = ref(false)
+
+function goVerify() {
+  showIdRequired.value = false
+  router.push({ path: localePath('/account'), query: { verify: 'id' } })
+}
 
 const todayIso = new Date().toISOString().slice(0, 10)
 const tomorrowIso = new Date(Date.now() + 86400_000).toISOString().slice(0, 10)
@@ -141,7 +162,16 @@ async function submit() {
   successMessage.value = ''
 
   if (!isAuthenticated.value) {
+    await loadStoredSession()
+  }
+  if (!isAuthenticated.value) {
     await router.push(localePath('/auth/login'))
+    return
+  }
+
+  // Gate: must have national ID (front + back) on file before booking.
+  if (!user.value?.hasIdDocuments) {
+    showIdRequired.value = true
     return
   }
 
@@ -159,11 +189,17 @@ async function submit() {
     })
 
     if (!response.success) {
+      // Server-side gate (in case the client status was stale).
+      if (response.error?.code === 'ID_REQUIRED') {
+        showIdRequired.value = true
+        return
+      }
       errorMessage.value = response.error?.message || t('booking.failed')
       return
     }
 
-    successMessage.value = t('booking.success')
+    const bookingCode = response.data?.bookingCode
+    successMessage.value = bookingCode ? `${t('booking.success')} (#${bookingCode})` : t('booking.success')
     emit('booked', response.data?.bookingId)
     setTimeout(() => router.push(localePath('/bookings')), 1200)
   } catch (err: any) {
@@ -302,5 +338,58 @@ async function submit() {
   .booking-dates {
     grid-template-columns: 1fr;
   }
+}
+
+.idreq-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 1000;
+}
+
+.idreq-modal {
+  width: 100%;
+  max-width: 380px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.idreq-icon {
+  color: var(--color-cta);
+}
+
+.idreq-title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.idreq-desc {
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  margin: 0 0 var(--space-sm);
+}
+
+.idreq-actions {
+  display: flex;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.idreq-actions .btn {
+  flex: 1;
 }
 </style>

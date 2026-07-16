@@ -8,6 +8,9 @@
           {{ $t('app.name') }}
         </span>
         <div class="welcome-nav-actions">
+          <NuxtLink :to="localePath(isAuthenticated ? '/home' : '/auth/login')" class="welcome-login-link">
+            {{ isAuthenticated ? $t('nav.home') : $t('nav.login') }}
+          </NuxtLink>
           <button
             class="btn-ghost welcome-nav-btn"
             @click="toggleLocale"
@@ -42,7 +45,7 @@
           <h1 class="hero-title" id="hero-title">{{ $t('welcome.title') }}</h1>
           <p class="hero-subtitle" id="hero-subtitle">{{ $t('welcome.subtitle') }}</p>
           <div class="hero-actions">
-            <NuxtLink :to="localePath('/auth/login')" class="btn btn-primary btn-lg" id="cta-tenant">
+            <NuxtLink :to="localePath('/home')" class="btn btn-primary btn-lg" id="cta-tenant">
               {{ $t('welcome.cta_tenant') }}
             </NuxtLink>
             <NuxtLink :to="localePath('/auth/host-login')" class="btn btn-secondary btn-lg hero-btn-secondary" id="cta-host">
@@ -77,7 +80,7 @@
         <h2 class="features-title">{{ $t('welcome.feature_3_title') }}</h2>
         <div class="categories-row">
           <NuxtLink class="category-card" v-for="cat in categories" :key="cat.key"
-               :to="localePath('/auth/login')">
+               :to="localePath(`/properties/${cat.key}`)">
             <img
               :src="cat.image"
               :alt="$t(cat.label)"
@@ -116,6 +119,7 @@ definePageMeta({
 const { locale, setLocale, t } = useI18n()
 const localePath = useLocalePath()
 const { toggleTheme } = useTheme()
+const { isAuthenticated } = useAuth()
 const mounted = ref(false)
 
 useHead({
@@ -198,9 +202,13 @@ onMounted(() => {
 }
 
 .welcome-nav-actions {
+  align-items: center;
   display: flex;
   gap: var(--space-sm);
 }
+
+.welcome-login-link { color: #fff; font-size: var(--fs-sm); font-weight: 800; padding: 0.45rem 0.75rem; border-radius: var(--radius-full); background: rgba(255,255,255,0.1); }
+.welcome-login-link:hover { color: #fff; background: rgba(255,255,255,0.2); }
 
 .welcome-nav-btn {
   width: 40px;
@@ -338,6 +346,8 @@ onMounted(() => {
   .welcome-nav-actions {
     gap: 0.35rem;
   }
+
+  .welcome-login-link { padding-inline: 0.6rem; font-size: var(--fs-xs); }
 
   .welcome-nav-logo {
     font-size: var(--fs-lg);

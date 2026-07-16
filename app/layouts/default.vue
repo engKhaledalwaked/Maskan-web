@@ -4,12 +4,20 @@
     <main class="main-content">
       <slot />
     </main>
-    <AppFooter />
+    <CommonAppFooter />
 
     <nav class="default-bottom-nav" :aria-label="$t('nav.tenant_navigation')">
-      <NuxtLink :to="localePath('/home')" class="default-bottom-link" active-class="active">
+      <NuxtLink :to="localePath('/home')" class="default-bottom-link" :class="{ active: isHomeActive }">
         <MaskanIcon name="home" size="24px" />
         <span>{{ $t('nav.home') }}</span>
+      </NuxtLink>
+      <NuxtLink :to="`${localePath('/home')}#categories`" class="default-bottom-link" :class="{ active: isBrowseActive }">
+        <MaskanIcon name="search" size="24px" />
+        <span>{{ $t('nav.browse') }}</span>
+      </NuxtLink>
+      <NuxtLink :to="localePath('/bookings')" class="default-bottom-link" active-class="active">
+        <MaskanIcon name="calendar" size="24px" />
+        <span>{{ $t('booking.my_bookings') }}</span>
       </NuxtLink>
       <NuxtLink :to="localePath('/favorites')" class="default-bottom-link" active-class="active">
         <MaskanIcon name="heart" size="24px" />
@@ -26,6 +34,9 @@
 <script setup lang="ts">
 const { locale } = useI18n()
 const localePath = useLocalePath()
+const route = useRoute()
+const isBrowseActive = computed(() => route.path.includes('/properties/') || route.hash === '#categories')
+const isHomeActive = computed(() => route.path.endsWith('/home') && !route.hash)
 
 useHead({
   htmlAttrs: {
@@ -67,7 +78,7 @@ useHead({
     bottom: var(--space-md);
     z-index: 1000;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: var(--space-xs);
     padding: var(--space-xs);
     background: var(--color-surface);
@@ -83,8 +94,9 @@ useHead({
     place-items: center;
     gap: 2px;
     color: var(--color-text-secondary);
-    font-size: var(--fs-xs);
+    font-size: 0.68rem;
     font-weight: 800;
+    text-align: center;
   }
 
   .default-bottom-link.active {

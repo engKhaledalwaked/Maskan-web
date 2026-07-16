@@ -13,10 +13,20 @@ interface LoginOptions {
   redirectTo?: string
 }
 
-// Client-only: a single shared refresh timer and an in-flight refresh promise so
-// concurrent callers reuse one network request instead of firing many.
+// The refresh timer and in-flight promise are shared only by browser callers.
+// Server-rendered requests must keep their refresh work isolated per request so
+// one visitor's session can never be reused by another visitor.
 let refreshTimer: ReturnType<typeof setTimeout> | null = null
 let refreshPromise: Promise<boolean> | null = null
+
+function isSafeInternalPath(value: string) {
+  return value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')
+}
+
+function isOwnerPath(value: string) {
+  const pathname = value.split(/[?#]/, 1)[0].replace(/^\/(ar|en)(?=\/|$)/, '')
+  return pathname === '/owner' || pathname.startsWith('/owner/')
+}
 
 function decodeTokenExp(token: string): number | null {
   try {
@@ -89,9 +99,7 @@ export function useAuth() {
       return false
     }
 
-    if (refreshPromise) return refreshPromise
-
-    refreshPromise = (async () => {
+    const performRefresh = async (): Promise<boolean> => {
       try {
         const response = await $fetch<ApiResponse<AuthPayload>>('/api/auth/refresh', {
           method: 'POST',
@@ -107,21 +115,29 @@ export function useAuth() {
         persistSession(response.data.session)
         return true
       } catch {
+        persistSession(null)
+        user.value = null
         return false
-      } finally {
-        refreshPromise = null
       }
-    })()
+    }
 
+    // The browser can coalesce simultaneous refreshes. Do not use this module
+    // state during SSR: it is shared by concurrent requests on the server.
+    if (!import.meta.client) return performRefresh()
+
+    if (refreshPromise) return refreshPromise
+    refreshPromise = performRefresh().finally(() => {
+      refreshPromise = null
+    })
     return refreshPromise
   }
 
   // Returns a usable access token, refreshing first if it is expired or within
-  // 60s of expiring. On the server we use the request token as-is.
+  // 60s of expiring. This also runs during SSR so direct protected-route visits
+  // can recover from an expired access token using the request's refresh cookie.
   async function ensureValidToken(): Promise<string | null> {
     const token = accessToken.value || readStoredToken()
     if (!token) return null
-    if (!import.meta.client) return token
 
     const exp = decodeTokenExp(token)
     if (exp === null) return token
@@ -261,6 +277,8 @@ export function useAuth() {
   async function updateProfile(payload: Partial<Pick<User, 'firstName' | 'lastName' | 'email' | 'avatar'>> & {
     preferredLanguage?: 'ar' | 'en'
     preferredTheme?: 'light' | 'dark'
+    idFrontPath?: string
+    idBackPath?: string
   }) {
     isLoading.value = true
     error.value = null
@@ -410,11 +428,16 @@ export function useAuth() {
     const redirect = route.query.redirect || route.query.returnTo
     const value = Array.isArray(redirect) ? redirect[0] : redirect
 
-    if (typeof value === 'string' && value.startsWith('/') && !value.startsWith('//')) {
-      return value
+    if (typeof value === 'string' && isSafeInternalPath(value)) {
+      // A host may only be returned to its own protected area. This preserves a
+      // requested /owner/* deep link without letting a query parameter steer a
+      // host session into an unrelated flow.
+      if (user.value?.role !== 'host' || isOwnerPath(value)) {
+        return value
+      }
     }
 
-    return localePath('/home')
+    return localePath(user.value?.role === 'host' ? '/owner' : '/home')
   }
 
   return {

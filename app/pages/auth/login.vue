@@ -124,6 +124,8 @@
 <script setup lang="ts">
 definePageMeta({
   layout: false,
+  pageTransition: false,
+  layoutTransition: false,
   middleware: 'guest',
 })
 

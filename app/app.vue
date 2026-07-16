@@ -1,7 +1,7 @@
 <template>
   <div id="maskan-app">
     <NuxtLayout>
-      <NuxtPage />
+      <NuxtPage :page-key="route => route.path" />
     </NuxtLayout>
   </div>
 </template>

@@ -32,6 +32,8 @@
             </button>
           </div>
 
+          <p class="boost-separate-hint"><MaskanIcon name="shield" size="16px" /> {{ $t('subscription.boost_not_included_desc') }}</p>
+
           <p v-if="errorMessage" class="status-message error">{{ errorMessage }}</p>
 
           <button
@@ -187,6 +189,7 @@ watch(
 }
 .boost-option small { color: var(--color-text-tertiary); font-size: var(--fs-xs); }
 .boost-option.active small { color: var(--color-cta); }
+.boost-separate-hint { display: flex; align-items: flex-start; gap: var(--space-xs); margin: 0 0 var(--space-md); padding: var(--space-sm); border-radius: var(--radius-sm); color: var(--color-text-secondary); background: var(--color-bg); font-size: var(--fs-xs); }
 
 .status-message {
   margin: var(--space-sm) 0;

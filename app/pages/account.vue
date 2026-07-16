@@ -34,6 +34,13 @@
             {{ user.name }} <MaskanIcon name="editHome" size="18px" />
           </h2>
         </div>
+        <div class="profile-badges">
+          <span class="profile-role-badge"><MaskanIcon name="account" size="16px" /> {{ $t('account_page.tenant_role') }}</span>
+          <span class="profile-verification-badge" :class="hasId ? 'is-verified' : 'is-missing'">
+            <MaskanIcon :name="hasId ? 'check' : 'shield'" size="16px" />
+            {{ hasId ? $t('account_page.identity_verified') : $t('account_page.identity_incomplete') }}
+          </span>
+        </div>
       </div>
 
       <!-- Settings Section -->
@@ -95,6 +102,26 @@
             {{ $t('account_page.change_password') }}
           </span>
           <span class="chevron">‹</span>
+        </div>
+      </div>
+
+      <!-- ID Verification -->
+      <div class="settings-section" id="id-verification">
+        <h3 class="section-label">{{ $t('id_docs.section_title') }}</h3>
+
+        <div v-if="!hasId" class="id-warning">
+          <MaskanIcon name="shield" size="22px" />
+          <span>{{ $t('id_docs.required_warning') }}</span>
+        </div>
+
+        <div class="setting-card" role="button" tabindex="0" @click="showIdModal = true" @keydown.enter.prevent="showIdModal = true" id="id-docs-btn">
+          <span class="setting-card-label">
+            <MaskanIcon name="account" size="24px" />
+            {{ hasId ? $t('id_docs.manage') : $t('id_docs.add') }}
+          </span>
+          <span class="id-status" :class="hasId ? 'ok' : 'missing'">
+            {{ hasId ? $t('id_docs.status_done') : $t('id_docs.status_missing') }}
+          </span>
         </div>
       </div>
 
@@ -216,6 +243,9 @@
       </div>
     </Teleport>
 
+    <!-- ID Verification Modal -->
+    <IdVerificationModal v-model="showIdModal" @verified="onIdVerified" />
+
     <!-- OTP Modal (shared for password / phone / email change) -->
     <OtpModal
       v-model="otpOpen"
@@ -237,6 +267,7 @@ definePageMeta({
 })
 
 const { locale, setLocale, t } = useI18n()
+const route = useRoute()
 const { theme, setTheme } = useTheme()
 const {
   user: authUser,
@@ -261,6 +292,8 @@ const user = reactive({
 })
 
 const editingName = ref(false)
+const showIdModal = ref(false)
+const hasId = computed(() => !!authUser.value?.hasIdDocuments)
 const avatarInput = ref<HTMLInputElement>()
 const isUploadingAvatar = ref(false)
 const showAccountInfo = ref(false)
@@ -302,7 +335,12 @@ const isPwFormValid = computed(() =>
 onMounted(async () => {
   const profile = await loadStoredSession()
   syncUser(profile)
+  if (route.query.verify === 'id') showIdModal.value = true
 })
+
+function onIdVerified() {
+  showStatus(t('id_docs.saved'), false)
+}
 
 watch(authUser, (profile) => syncUser(profile), { immediate: true })
 
@@ -562,6 +600,11 @@ const handleLogout = async () => {
   align-items: center;
   padding: var(--space-xl) 0;
   gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .avatar-wrapper {
@@ -651,8 +694,19 @@ const handleLogout = async () => {
   padding: 4px 0;
 }
 
+.profile-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs); }
+.profile-role-badge,
+.profile-verification-badge { display: inline-flex; align-items: center; gap: 4px; padding: 0.3rem 0.65rem; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 800; }
+.profile-role-badge { color: var(--color-primary); background: var(--color-bg); }
+.profile-verification-badge.is-verified { color: var(--color-success); background: rgba(16,185,129,0.12); }
+.profile-verification-badge.is-missing { color: var(--color-warning); background: rgba(245,158,11,0.12); }
+
 .settings-section {
   margin-bottom: var(--space-xl);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
 }
 
 .section-label {
@@ -823,5 +877,36 @@ const handleLogout = async () => {
   cursor: pointer;
   font-size: var(--fs-sm);
   padding: 0;
+}
+
+.id-warning {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--color-warning);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-sm);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.id-status {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+}
+
+.id-status.ok {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--color-success);
+}
+
+.id-status.missing {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--color-warning);
 }
 </style>

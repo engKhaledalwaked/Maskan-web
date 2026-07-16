@@ -59,6 +59,8 @@
               class="property-card-fav detail-fav"
               :class="{ saved: property.saved }"
               type="button"
+              :aria-pressed="property.saved"
+              :aria-label="property.saved ? $t('property.remove_from_favorites') : $t('property.add_to_favorites')"
               @click="handleFavorite"
             >
               <MaskanIcon name="heart" size="22px" />
@@ -95,15 +97,15 @@
           <div class="detail-stats">
             <div class="detail-stat">
               <MaskanIcon name="bed" size="24px" />
-              <span>{{ property.bedrooms || '-' }}</span>
+              <span><strong>{{ property.bedrooms || '-' }}</strong><small>{{ $t('property.bedrooms') }}</small></span>
             </div>
             <div class="detail-stat">
-              <MaskanIcon name="building" size="24px" />
-              <span>{{ property.bathrooms || '-' }}</span>
+              <MaskanIcon name="home" size="24px" />
+              <span><strong>{{ property.bathrooms || '-' }}</strong><small>{{ $t('property.bathrooms') }}</small></span>
             </div>
             <div class="detail-stat">
               <MaskanIcon name="stats" size="24px" />
-              <span>{{ property.area || '-' }} {{ $t('property.area_unit') }}</span>
+              <span><strong>{{ property.area || '-' }}</strong><small>{{ $t('property.area_unit') }}</small></span>
             </div>
           </div>
 
@@ -126,7 +128,9 @@
             </div>
           </div>
 
-          <BookingPanel :property="property" @booked="onBooked" />
+          <div ref="bookingSection" class="booking-section">
+            <BookingPanel :property="property" @booked="onBooked" />
+          </div>
 
           <div class="detail-cta">
             <a v-if="phoneHref" class="btn btn-primary" :href="phoneHref">
@@ -151,6 +155,16 @@
       <ReviewList v-if="property" ref="reviewListRef" :property-id="property.id" />
       <ReviewForm v-if="property" :property-id="property.id" @submitted="onReviewSubmitted" />
     </div>
+
+    <div v-if="property && property.availability === 'available'" class="mobile-booking-bar">
+      <div>
+        <small>{{ $t('property.price') }}</small>
+        <strong>{{ formatPrice(property.price) }} <span>{{ $t(priceLabelKey) }}</span></strong>
+      </div>
+      <button type="button" class="btn btn-primary" @click="scrollToBooking">
+        {{ $t('booking.book_now') }}
+      </button>
+    </div>
   </div>
 </template>
 
@@ -171,6 +185,7 @@ const { fetchPropertyById, toggleFavorite, isLoading, error, usingFallback } = u
 const id = computed(() => String(route.params.id || ''))
 const property = ref<Property | null>(import.meta.dev ? getDemoPropertyById(id.value) : null)
 const selectedImage = ref(property.value?.images?.[0] || '')
+const bookingSection = ref<HTMLElement | null>(null)
 
 useHead({
   title: () => property.value ? `${property.value.name} — ${t('app.name')}` : t('app.name'),
@@ -201,6 +216,7 @@ async function loadProperty() {
   const result = await fetchPropertyById(id.value)
   property.value = result || (import.meta.dev ? getDemoPropertyById(id.value) : null)
   selectedImage.value = property.value?.images?.[0] || mainImage.value
+  rememberProperty(property.value)
 }
 
 async function handleFavorite() {
@@ -258,6 +274,21 @@ function amenityLabel(amenity: string) {
     elevator: t('property.amenity_elevator'),
   }
   return labels[amenity] || amenity
+}
+
+function scrollToBooking() {
+  bookingSection.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+function rememberProperty(value: Property | null) {
+  if (!import.meta.client || !value) return
+  try {
+    const stored = JSON.parse(localStorage.getItem('maskan_recent_properties') || '[]')
+    const recent = Array.isArray(stored) ? stored.filter((item: Property) => item.id !== value.id) : []
+    localStorage.setItem('maskan_recent_properties', JSON.stringify([value, ...recent].slice(0, 4)))
+  } catch {
+    localStorage.setItem('maskan_recent_properties', JSON.stringify([value]))
+  }
 }
 </script>
 
@@ -424,6 +455,14 @@ function amenityLabel(amenity: string) {
   font-weight: 700;
 }
 
+.detail-stat > span {
+  display: grid;
+  line-height: 1.25;
+}
+
+.detail-stat strong { font-size: var(--fs-md); }
+.detail-stat small { color: var(--color-text-secondary); font-size: var(--fs-xs); font-weight: 600; }
+
 .detail-section {
   margin-top: var(--space-xl);
 }
@@ -457,10 +496,10 @@ function amenityLabel(amenity: string) {
   grid-template-columns: 1fr 1fr;
   gap: var(--space-sm);
   margin-top: var(--space-xl);
-  position: sticky;
-  bottom: var(--space-md);
-  z-index: 2;
 }
+
+.booking-section { margin-top: var(--space-xl); scroll-margin-top: calc(var(--navbar-height) + var(--space-lg)); }
+.mobile-booking-bar { display: none; }
 
 .state-banner {
   display: flex;
@@ -493,6 +532,8 @@ function amenityLabel(amenity: string) {
 }
 
 @media (max-width: 600px) {
+  .property-detail-page { padding-bottom: 92px; }
+
   .detail-panel {
     padding: var(--space-lg);
   }
@@ -501,9 +542,33 @@ function amenityLabel(amenity: string) {
     font-size: var(--fs-xl);
   }
 
-  .detail-stats {
-    grid-template-columns: 1fr;
+  .detail-stats { grid-template-columns: repeat(3, 1fr); }
+  .detail-stat { min-height: 74px; padding: var(--space-xs); flex-direction: column; text-align: center; }
+  .detail-stat .maskan-icon { width: 20px; height: 20px; }
+
+  .mobile-booking-bar {
+    position: fixed;
+    left: var(--space-md);
+    right: var(--space-md);
+    bottom: calc(78px + var(--space-xl));
+    z-index: 990;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(12px);
   }
+
+  .mobile-booking-bar > div { display: grid; min-width: 0; }
+  .mobile-booking-bar small { color: var(--color-text-secondary); font-size: var(--fs-xs); }
+  .mobile-booking-bar strong { color: var(--color-cta); font-size: var(--fs-sm); white-space: nowrap; }
+  .mobile-booking-bar strong span { color: var(--color-text-tertiary); font-size: var(--fs-xs); font-weight: 500; }
+  .mobile-booking-bar .btn { padding: 0.65rem 1rem; white-space: nowrap; }
 
   .state-banner {
     align-items: flex-start;

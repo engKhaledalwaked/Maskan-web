@@ -32,18 +32,23 @@ export default defineEventHandler(async (event) => {
     return errorResponse('INVALID_STATE', `الحجز في حالة ${booking.status}`)
   }
 
-  const { error: updateErr } = await supabase
-    .from('bookings')
-    .update({ status: 'confirmed' })
-    .eq('id', id)
+  // The database function locks the booking and unit, then verifies the host
+  // id again immediately before changing any state.
+  const { error: decisionErr } = await supabase.rpc('decide_booking', {
+    p_booking_id: id,
+    p_decision: 'confirm',
+  })
 
-  if (updateErr) return errorResponse('UPDATE_FAILED', updateErr.message)
-
-  // Mark unit occupied + release lock
-  await supabase
-    .from('units')
-    .update({ status: 'occupied', is_locked: false, locked_at: null, locked_by: null })
-    .eq('id', booking.unit_id)
+  if (decisionErr) {
+    console.error('[booking-confirm] secure RPC failed', {
+      code: decisionErr.code,
+      message: decisionErr.message,
+    })
+    const safeMessage = decisionErr.message === 'انتهت مدة طلب الحجز ولا يمكن تأكيده'
+      ? decisionErr.message
+      : 'تعذر تأكيد الحجز. قد تكون حالة الوحدة أو الحجز تغيّرت.'
+    return errorResponse('CONFIRM_FAILED', safeMessage)
+  }
 
   return successResponse({ id }, 'تم تأكيد الحجز')
 })

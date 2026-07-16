@@ -41,6 +41,7 @@ export default defineEventHandler(async (event) => {
         avatar: metadata.avatar_url || null,
         role: metadata.role || 'tenant',
         verified: Boolean(user.email_confirmed_at || user.phone_confirmed_at),
+        hasIdDocuments: false,
         createdAt: user.created_at,
       },
     })
@@ -56,6 +57,7 @@ export default defineEventHandler(async (event) => {
       avatar: profile.avatar_url,
       role: profile.role,
       verified: profile.is_verified,
+      hasIdDocuments: Boolean(profile.id_front_path && profile.id_back_path),
       createdAt: profile.created_at,
     },
   })

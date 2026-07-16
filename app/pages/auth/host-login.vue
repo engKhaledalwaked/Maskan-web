@@ -65,6 +65,8 @@
 <script setup lang="ts">
 definePageMeta({
   layout: false,
+  pageTransition: false,
+  layoutTransition: false,
   middleware: 'guest',
 })
 
@@ -88,7 +90,6 @@ const handleLogin = async () => {
     password: password.value,
   }, {
     endpoint: '/api/auth/host-login',
-    redirectTo: localePath('/owner'),
   })
 }
 </script>

@@ -33,20 +33,19 @@ export default defineEventHandler(async (event) => {
     return errorResponse('INVALID_STATE', `لا يمكن إلغاء الحجز في حالته الحالية (${booking.status})`)
   }
 
-  const { error: updateErr } = await supabase
-    .from('bookings')
-    .update({ status: 'cancelled' })
-    .eq('id', id)
+  // The database function locks the booking and verifies the tenant/host id
+  // before cancelling and releasing only the unit state tied to this booking.
+  const { error: cancelErr } = await supabase.rpc('cancel_booking', {
+    p_booking_id: id,
+  })
 
-  if (updateErr) return errorResponse('UPDATE_FAILED', updateErr.message)
-
-  // If the unit was occupied/locked, free it up
-  await supabase.rpc('release_unit_lock', { p_unit_id: booking.unit_id })
-  await supabase
-    .from('units')
-    .update({ status: 'available' })
-    .eq('id', booking.unit_id)
-    .eq('status', 'occupied')
+  if (cancelErr) {
+    console.error('[booking-cancel] secure RPC failed', {
+      code: cancelErr.code,
+      message: cancelErr.message,
+    })
+    return errorResponse('CANCEL_FAILED', 'تعذر إلغاء الحجز. قد تكون حالته تغيّرت.')
+  }
 
   return successResponse({ id }, 'تم إلغاء الحجز')
 })

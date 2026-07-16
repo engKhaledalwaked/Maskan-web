@@ -17,7 +17,7 @@
           {{ $t('booking.incoming_bookings') }}
         </NuxtLink>
         <NuxtLink :to="localePath('/owner/subscription')" class="owner-nav-link" active-class="active">
-          {{ $t('subscription.title') }}
+          {{ $t('owner.layout.plans') }}
         </NuxtLink>
         <NuxtLink :to="localePath('/owner/billing')" class="owner-nav-link" active-class="active">
           {{ $t('billing.title') }}
@@ -59,7 +59,36 @@
         <MaskanIcon name="account" size="24px" />
         <span>{{ $t('nav.account') }}</span>
       </NuxtLink>
+      <button
+        type="button"
+        class="owner-bottom-link owner-more-trigger"
+        :class="{ active: moreMenuOpen || isMoreRoute }"
+        :aria-expanded="moreMenuOpen"
+        aria-controls="owner-more-menu"
+        :aria-label="$t('common.open_menu')"
+        @click="moreMenuOpen = !moreMenuOpen"
+      >
+        <MaskanIcon name="settings" size="24px" />
+        <span aria-hidden="true">•••</span>
+      </button>
     </nav>
+
+    <Transition name="owner-menu">
+      <nav v-if="moreMenuOpen" id="owner-more-menu" class="owner-more-menu" :aria-label="$t('owner.layout.owner_navigation')">
+        <NuxtLink :to="localePath('/owner/bookings')" class="owner-more-link" active-class="active" @click="closeMoreMenu">
+          <MaskanIcon name="calendar" size="22px" />
+          <span>{{ $t('booking.incoming_bookings') }}</span>
+        </NuxtLink>
+        <NuxtLink :to="localePath('/owner/subscription')" class="owner-more-link" active-class="active" @click="closeMoreMenu">
+          <MaskanIcon name="stats" size="22px" />
+          <span>{{ $t('subscription.title') }}</span>
+        </NuxtLink>
+        <NuxtLink :to="localePath('/owner/billing')" class="owner-more-link" active-class="active" @click="closeMoreMenu">
+          <MaskanIcon name="wallet" size="22px" />
+          <span>{{ $t('billing.title') }}</span>
+        </NuxtLink>
+      </nav>
+    </Transition>
   </div>
 </template>
 
@@ -67,6 +96,18 @@
 const localePath = useLocalePath()
 const { locale, setLocale } = useI18n()
 const { toggleTheme } = useTheme()
+const route = useRoute()
+const moreMenuOpen = ref(false)
+
+const isMoreRoute = computed(() => [
+  '/owner/bookings',
+  '/owner/subscription',
+  '/owner/billing',
+].some(path => route.path.endsWith(path)))
+
+watch(() => route.fullPath, () => {
+  moreMenuOpen.value = false
+})
 
 useHead({
   htmlAttrs: {
@@ -82,6 +123,10 @@ function toggleLocale() {
     document.documentElement.setAttribute('dir', nextLocale === 'ar' ? 'rtl' : 'ltr')
     document.documentElement.setAttribute('lang', nextLocale)
   }
+}
+
+function closeMoreMenu() {
+  moreMenuOpen.value = false
 }
 </script>
 
@@ -188,6 +233,10 @@ function toggleLocale() {
   display: none;
 }
 
+.owner-more-menu {
+  display: none;
+}
+
 @media (max-width: 760px) {
   .owner-topbar {
     padding: 0 var(--space-md);
@@ -209,7 +258,7 @@ function toggleLocale() {
     bottom: var(--space-md);
     z-index: 1000;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-xs);
     padding: var(--space-xs);
     background: var(--color-surface);
@@ -229,9 +278,71 @@ function toggleLocale() {
     font-weight: 800;
   }
 
+  .owner-more-trigger {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
   .owner-bottom-link.active {
     background: var(--color-cta-light);
     color: var(--color-cta);
+  }
+
+  .owner-more-menu {
+    position: fixed;
+    inset-inline: var(--space-md);
+    bottom: calc(var(--space-md) + 74px);
+    z-index: 999;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .owner-more-link {
+    min-width: 0;
+    min-height: 64px;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 3px;
+    padding: var(--space-xs);
+    border-radius: var(--radius-md);
+    color: var(--color-text-secondary);
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .owner-more-link span {
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .owner-more-link.active,
+  .owner-more-link:hover {
+    background: var(--color-cta-light);
+    color: var(--color-cta);
+  }
+
+  .owner-menu-enter-active,
+  .owner-menu-leave-active {
+    transition: opacity var(--transition-fast), transform var(--transition-fast);
+  }
+
+  .owner-menu-enter-from,
+  .owner-menu-leave-to {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 </style>

@@ -11,6 +11,19 @@
         </NuxtLink>
       </div>
 
+      <section v-if="!isLoading" class="management-plan-note" :class="{ 'is-free': subscription.tierCode === 'free' }">
+        <div class="management-plan-icon"><MaskanIcon name="settings" size="26px" /></div>
+        <div>
+          <strong>{{ $t('owner.manage.management_plan_title') }}</strong>
+          <p v-if="subscription.managedUnitsLimit === -1">{{ $t('owner.manage.unlimited_managed_note', { count: subscription.managedUnitsCount }) }}</p>
+          <p v-else>{{ $t('owner.manage.managed_limit_note', { count: subscription.managedUnitsCount, limit: subscription.managedUnitsLimit }) }}</p>
+          <small v-if="subscription.tierCode === 'free'">{{ $t('owner.manage.free_three_units_note') }}</small>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" @click="openUnitSelector()">
+          {{ $t('owner.manage.manage_plan') }}
+        </button>
+      </section>
+
       <div v-if="isLoading" class="manage-list">
         <div v-for="i in 3" :key="i" class="manage-item skeleton-block"></div>
       </div>
@@ -21,26 +34,39 @@
           :key="property.id"
           class="manage-item"
         >
-          <img :src="property.image" :alt="property.name" />
+          <img class="manage-image" :src="property.image" :alt="displayText(property.name)" />
           <div class="manage-content">
             <div class="manage-title-row">
-              <div>
-                <h2>{{ property.name }}</h2>
-                <p>{{ property.city }} - {{ property.address }}</p>
+              <div class="manage-title-copy">
+                <h2>{{ displayText(property.name) }}</h2>
+                <p>{{ propertyLocation(property) }}</p>
               </div>
               <span class="status-pill" :class="{ boosted: property.featured }">
                 {{ property.featured ? $t('owner.manage.boosted') : $t('owner.manage.normal') }}
               </span>
             </div>
             <div class="manage-metrics">
-              <span>{{ property.unitsCount }} {{ $t('owner.manage.unit') }}</span>
-              <span>{{ property.availableUnits }} {{ $t('owner.home.available_short') }}</span>
-              <span>{{ property.occupiedUnits }} {{ $t('owner.home.occupied_short') }}</span>
-              <span>{{ property.rating.toFixed(1) }} {{ $t('owner.manage.rating') }}</span>
+              <span class="manage-metric">
+                <strong>{{ property.unitsCount }}</strong>
+                <small>{{ $t('owner.manage.unit') }}</small>
+              </span>
+              <span class="manage-metric">
+                <strong>{{ property.availableUnits }}</strong>
+                <small>{{ $t('owner.home.available_short') }}</small>
+              </span>
+              <span class="manage-metric">
+                <strong>{{ property.occupiedUnits }}</strong>
+                <small>{{ $t('owner.home.occupied_short') }}</small>
+              </span>
+              <span class="manage-metric">
+                <strong>{{ property.managedUnitsCount }}</strong>
+                <small>{{ $t('owner.manage.managed_units') }}</small>
+              </span>
             </div>
             <div class="manage-actions">
-              <NuxtLink :to="localePath(`/owner/${property.id}`)" class="view-details-btn">
-                {{ $t('owner.manage.view_details') }} ←
+              <NuxtLink :to="localePath(`/owner/${property.id}`)" class="manage-units-btn">
+                <MaskanIcon name="settings" mode="light" size="18px" />
+                {{ $t('owner.manage.manage_property') }}
               </NuxtLink>
               <button
                 type="button"
@@ -59,10 +85,18 @@
         <MaskanIcon name="stats" size="56px" />
         <h3>{{ $t('owner.manage.empty_title') }}</h3>
         <p>{{ $t('owner.manage.empty_desc') }}</p>
+        <NuxtLink :to="localePath('/owner/properties/new')" class="btn btn-primary">
+          <MaskanIcon name="addHome" mode="light" size="20px" />
+          {{ $t('owner.layout.add_property') }}
+        </NuxtLink>
       </div>
     </div>
 
     <BoostModal v-model="boostOpen" :building="boostBuilding" />
+    <ManagedUnitsModal
+      v-model="unitSelectorOpen"
+      @saved="fetchOwnerProperties"
+    />
 
     <Teleport to="body">
       <div v-if="showIntro" class="modal-overlay" @click.self="closeIntro">
@@ -95,10 +129,16 @@ const isLoading = ref(true)
 const showIntro = ref(false)
 const boostOpen = ref(false)
 const boostBuilding = ref<any>(null)
+const unitSelectorOpen = ref(false)
+const subscription = reactive({ tierCode: 'free', managedUnitsCount: 0, managedUnitsLimit: 3 })
 
 function openBoost(property: any) {
   boostBuilding.value = { id: property.id, name_ar: property.name }
   boostOpen.value = true
+}
+
+function openUnitSelector() {
+  unitSelectorOpen.value = true
 }
 
 onMounted(async () => {
@@ -113,6 +153,11 @@ async function fetchOwnerProperties() {
       headers: await getAuthHeaders(),
     })
     properties.value = response.success ? response.data.properties : []
+    if (response.success && response.data?.subscription) {
+      subscription.tierCode = response.data.subscription.tierCode || 'free'
+      subscription.managedUnitsCount = Number(response.data.subscription.managedUnitsCount) || 0
+      subscription.managedUnitsLimit = Number(response.data.subscription.managedUnitsLimit ?? 3)
+    }
   } finally {
     isLoading.value = false
   }
@@ -121,6 +166,21 @@ async function fetchOwnerProperties() {
 function closeIntro() {
   showIntro.value = false
   localStorage.setItem('maskan_owner_manage_intro_seen', 'yes')
+}
+
+function displayText(value: unknown, fallback = t('property.unknown')) {
+  const text = typeof value === 'string' ? value.trim() : ''
+  const meaningfulText = text.replace(/[?؟\uFFFD\s,،.\-–—_]/g, '')
+  return !meaningfulText || text.includes('\uFFFD') ? fallback : text
+}
+
+function propertyLocation(property: any) {
+  const location = [
+    displayText(property.city, ''),
+    displayText(property.address, ''),
+  ].filter(Boolean)
+
+  return location.length ? location.join(' - ') : t('property.unknown')
 }
 </script>
 
@@ -158,17 +218,15 @@ function closeIntro() {
 
 .manage-item {
   display: grid;
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: clamp(180px, 22vw, 240px) minmax(0, 1fr);
   overflow: hidden;
   color: var(--color-text-primary);
   transition: box-shadow var(--transition-base), transform var(--transition-base);
 }
 
-.manage-item-link:hover {
+.manage-item:hover {
   box-shadow: var(--shadow-card-hover);
   transform: translateY(-3px);
-  text-decoration: none;
-  color: var(--color-text-primary);
 }
 
 .manage-actions {
@@ -184,29 +242,53 @@ function closeIntro() {
   font-size: var(--fs-xs);
 }
 
-.view-details-btn {
+.manage-units-btn {
+  border: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--color-cta);
+  color: #fff;
   font-size: var(--fs-sm);
   font-weight: 800;
-  color: var(--color-cta);
 }
 
-[dir="ltr"] .view-details-btn {
-  flex-direction: row-reverse;
+.manage-units-btn:hover { color: #fff; background: var(--color-cta-hover); }
+
+.management-plan-note {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 
-.manage-item img {
+.management-plan-note.is-free { border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.06); }
+.management-plan-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--color-bg); }
+.management-plan-note strong { color: var(--color-text-primary); }
+.management-plan-note p { color: var(--color-text-secondary); font-size: var(--fs-sm); }
+.management-plan-note small { color: var(--color-warning); font-weight: 700; }
+
+.manage-item > .manage-image {
   width: 100%;
   height: 100%;
-  min-height: 155px;
+  min-height: 172px;
   object-fit: cover;
   background: #eaf1fb;
 }
 
 .manage-content {
   padding: var(--space-lg);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .manage-title-row {
@@ -218,11 +300,24 @@ function closeIntro() {
 
 .manage-title-row h2 {
   font-size: var(--fs-lg);
+  line-height: 1.35;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
 }
 
 .manage-title-row p {
   color: var(--color-text-secondary);
   font-size: var(--fs-sm);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+}
+
+.manage-title-copy {
+  min-width: 0;
 }
 
 .status-pill {
@@ -247,14 +342,31 @@ function closeIntro() {
   gap: var(--space-sm);
 }
 
-.manage-metrics span {
-  padding: var(--space-sm);
+.manage-metric {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: var(--space-sm) var(--space-xs);
   border-radius: var(--radius-sm);
   background: var(--color-bg);
   color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  font-weight: 800;
   text-align: center;
+}
+
+.manage-metric strong {
+  color: var(--color-text-primary);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.manage-metric small {
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .empty-owner {
@@ -293,12 +405,16 @@ function closeIntro() {
     flex-direction: column;
   }
 
+  .management-plan-note { grid-template-columns: auto 1fr; }
+  .management-plan-note .btn { grid-column: 1 / -1; width: 100%; }
+
   .manage-item {
     grid-template-columns: 1fr;
   }
 
-  .manage-item img {
+  .manage-item > .manage-image {
     height: 180px;
+    min-height: 0;
   }
 
   .manage-metrics {

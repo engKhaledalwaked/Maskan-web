@@ -14,6 +14,11 @@
         </NuxtLink>
       </li>
       <li>
+        <NuxtLink :to="`${localePath('/home')}#categories`" class="navbar-link">
+          {{ $t('nav.browse') }}
+        </NuxtLink>
+      </li>
+      <li>
         <NuxtLink :to="localePath('/favorites')" class="navbar-link" active-class="active" id="nav-favorites">
           {{ $t('nav.favorites') }}
         </NuxtLink>
@@ -85,6 +90,10 @@
         <NuxtLink :to="localePath('/home')" class="mobile-menu-link" @click="mobileMenuOpen = false">
           <MaskanIcon name="home" mode="dark" size="28px" />
           {{ $t('nav.home') }}
+        </NuxtLink>
+        <NuxtLink :to="`${localePath('/home')}#categories`" class="mobile-menu-link" @click="mobileMenuOpen = false">
+          <MaskanIcon name="search" mode="dark" size="28px" />
+          {{ $t('nav.browse') }}
         </NuxtLink>
         <NuxtLink :to="localePath('/favorites')" class="mobile-menu-link" @click="mobileMenuOpen = false">
           <MaskanIcon name="heart" mode="dark" size="28px" />

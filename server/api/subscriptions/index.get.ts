@@ -5,6 +5,7 @@ import {
   successResponse,
   unauthorizedResponse,
 } from '../../utils/helpers'
+import { getOwnerManagementEntitlements } from '../../utils/owner-subscription'
 
 export default defineEventHandler(async (event) => {
   const supabase = getSupabaseClient(event)
@@ -27,8 +28,27 @@ export default defineEventHandler(async (event) => {
 
   if (subErr) return errorResponse('SUBSCRIPTION_FETCH_FAILED', subErr.message)
 
+  const management = await getOwnerManagementEntitlements(supabase, user.id)
+
+  const tierDefaults: Record<string, { limit: number; features: string[] }> = {
+    free: { limit: 3, features: ['basic_tenant_details'] },
+    basic: { limit: 15, features: ['advanced_management', 'monthly_reports', 'priority_support'] },
+    premium: { limit: -1, features: ['advanced_management', 'advanced_analytics', 'priority_support'] },
+  }
+  const normalizedTiers = (tiers || []).map((tier: any) => {
+    const defaults = tierDefaults[tier.code] || tierDefaults.free
+    return {
+      ...tier,
+      managed_units_limit: Number.isFinite(Number(tier.managed_units_limit))
+        ? Number(tier.managed_units_limit)
+        : defaults.limit,
+      features: defaults.features,
+    }
+  })
+
   return successResponse({
-    tiers: tiers || [],
+    tiers: normalizedTiers,
     subscription: subscription || null,
+    management,
   })
 })

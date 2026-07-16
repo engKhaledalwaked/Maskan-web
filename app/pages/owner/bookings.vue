@@ -7,10 +7,17 @@
         <p>{{ $t('common.loading') }}</p>
       </div>
 
+      <p v-if="actionMessage" class="action-message is-success" role="status">{{ actionMessage }}</p>
+      <p v-if="actionError" class="action-message is-error" role="alert">{{ actionError }}</p>
+
       <div v-else-if="!bookings.length" class="empty-state">
         <div class="empty-icon"><MaskanIcon name="calendar" size="64px" /></div>
         <h2 class="empty-title">{{ $t('booking.empty_owner_title') }}</h2>
         <p class="empty-desc">{{ $t('booking.empty_owner_desc') }}</p>
+        <NuxtLink :to="localePath('/owner/manage')" class="btn btn-primary">
+          <MaskanIcon name="stats" mode="light" size="20px" />
+          {{ $t('owner.layout.manage') }}
+        </NuxtLink>
       </div>
 
       <div v-else class="bookings-list">
@@ -21,6 +28,7 @@
               <h3>{{ b.building?.name_ar }}</h3>
               <span class="booking-status" :class="`is-${b.status}`">{{ statusLabel(b.status) }}</span>
             </div>
+            <p v-if="b.booking_code" class="booking-code" dir="ltr">#{{ b.booking_code }}</p>
             <p class="booking-meta">
               <MaskanIcon name="calendar" size="16px" />
               {{ formatDate(b.start_date) }} → {{ formatDate(b.end_date) }}
@@ -60,6 +68,7 @@
 definePageMeta({ layout: 'owner', middleware: 'owner' })
 
 const { t, locale } = useI18n()
+const localePath = useLocalePath()
 const { formatPrice } = useUtils()
 const { getAuthHeaders } = useAuth()
 
@@ -68,6 +77,8 @@ useHead({ title: () => `${t('booking.incoming_bookings')} — ${t('app.name')}` 
 const bookings = ref<any[]>([])
 const isLoading = ref(false)
 const busyId = ref('')
+const actionMessage = ref('')
+const actionError = ref('')
 const defaultImage = '/images/sections/residential-apartments.webp'
 
 async function loadBookings() {
@@ -86,12 +97,21 @@ async function loadBookings() {
 
 async function confirm(id: string) {
   busyId.value = id
+  actionMessage.value = ''
+  actionError.value = ''
   try {
-    await $fetch(`/api/bookings/${id}/confirm`, {
+    const response = await $fetch<any>(`/api/bookings/${id}/confirm`, {
       method: 'POST',
       headers: await getAuthHeaders(),
     })
+    if (!response.success) {
+      actionError.value = response.error?.message || t('booking.action_failed')
+      return
+    }
+    actionMessage.value = t('booking.confirm_success')
     await loadBookings()
+  } catch (error: any) {
+    actionError.value = error?.data?.error?.message || t('booking.action_failed')
   } finally {
     busyId.value = ''
   }
@@ -99,12 +119,21 @@ async function confirm(id: string) {
 
 async function cancel(id: string) {
   busyId.value = id
+  actionMessage.value = ''
+  actionError.value = ''
   try {
-    await $fetch(`/api/bookings/${id}/cancel`, {
+    const response = await $fetch<any>(`/api/bookings/${id}/cancel`, {
       method: 'POST',
       headers: await getAuthHeaders(),
     })
+    if (!response.success) {
+      actionError.value = response.error?.message || t('booking.action_failed')
+      return
+    }
+    actionMessage.value = t('booking.cancel_success')
     await loadBookings()
+  } catch (error: any) {
+    actionError.value = error?.data?.error?.message || t('booking.action_failed')
   } finally {
     busyId.value = ''
   }
@@ -124,9 +153,21 @@ onMounted(loadBookings)
 .page-title { font-size: var(--fs-2xl); margin-bottom: var(--space-lg); color: var(--color-text-primary); }
 
 .loading-state, .empty-state { padding: var(--space-2xl) 0; text-align: center; }
+.empty-state {
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
 .empty-icon { color: var(--color-text-tertiary); margin-bottom: var(--space-md); }
 .empty-title { font-size: var(--fs-xl); color: var(--color-text-primary); margin-bottom: var(--space-sm); }
-.empty-desc { color: var(--color-text-secondary); }
+.empty-desc { max-width: 460px; color: var(--color-text-secondary); }
 
 .bookings-list { display: flex; flex-direction: column; gap: var(--space-md); }
 
@@ -144,11 +185,16 @@ onMounted(loadBookings)
 .booking-body { padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-xs); }
 .booking-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
 .booking-header h3 { font-size: var(--fs-md); color: var(--color-text-primary); margin: 0; }
+.booking-code { font-family: var(--font-mono, monospace); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.05em; color: var(--color-primary); margin: 0; }
 .booking-status { font-size: var(--fs-xs); font-weight: 700; padding: 0.25rem 0.6rem; border-radius: var(--radius-full); }
 .booking-status.is-pending { background: rgba(245,158,11,0.12); color: var(--color-warning); }
 .booking-status.is-confirmed { background: rgba(16,185,129,0.12); color: var(--color-success); }
 .booking-status.is-cancelled { background: rgba(239,68,68,0.12); color: var(--color-error); }
 .booking-status.is-completed { background: var(--color-bg); color: var(--color-text-secondary); }
+
+.action-message { margin: 0 0 var(--space-md); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); font-size: var(--fs-sm); font-weight: 700; }
+.action-message.is-success { background: rgba(16,185,129,0.12); color: var(--color-success); }
+.action-message.is-error { background: rgba(239,68,68,0.12); color: var(--color-error); }
 
 .booking-meta { color: var(--color-text-secondary); font-size: var(--fs-sm); display: inline-flex; align-items: center; gap: var(--space-xs); margin: 0; }
 .booking-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: var(--space-sm); border-top: 1px solid var(--color-border-light); gap: var(--space-sm); }

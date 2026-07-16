@@ -227,6 +227,7 @@ export function applyPropertyQueryFilters(properties: any[], query: Record<strin
     if (query.minPrice && property.price < Number(query.minPrice)) return false
     if (query.maxPrice && property.price > Number(query.maxPrice)) return false
     if (query.boosted === 'true' && !property.boosted) return false
+    if (query.rentalType && !property.rentalTypes?.includes(String(query.rentalType))) return false
     if (query.city) {
       const city = property.location?.city || ''
       if (!city.toLowerCase().includes(String(query.city).toLowerCase())) return false

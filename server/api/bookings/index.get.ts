@@ -5,6 +5,7 @@ import {
   successResponse,
   unauthorizedResponse,
 } from '../../utils/helpers'
+import { resolveOwnerImage } from '../../utils/owner-images'
 
 export default defineEventHandler(async (event) => {
   const supabase = getSupabaseClient(event)
@@ -16,6 +17,7 @@ export default defineEventHandler(async (event) => {
 
   let select = `
     id,
+    booking_code,
     rental_type,
     start_date,
     end_date,
@@ -24,7 +26,7 @@ export default defineEventHandler(async (event) => {
     deposit_paid,
     created_at,
     unit:units (id, unit_number),
-    building:buildings (id, name_ar, name_en, main_image, city, address_text, host_id)
+    building:buildings (id, name_ar, name_en, main_image, category, city, address_text, host_id)
   `
 
   let request = supabase.from('bookings').select(select).order('created_at', { ascending: false })
@@ -50,5 +52,18 @@ export default defineEventHandler(async (event) => {
   const { data, error } = await request
   if (error) return errorResponse('BOOKINGS_FETCH_FAILED', error.message)
 
-  return successResponse({ bookings: data || [] })
+  const bookings = (data || []).map((booking: any) => {
+    const building = Array.isArray(booking.building) ? booking.building[0] : booking.building
+    if (!building) return booking
+
+    return {
+      ...booking,
+      building: {
+        ...building,
+        main_image: resolveOwnerImage(building.main_image, building.category, building.id),
+      },
+    }
+  })
+
+  return successResponse({ bookings })
 })

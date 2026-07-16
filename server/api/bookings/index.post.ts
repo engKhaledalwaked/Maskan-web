@@ -2,6 +2,7 @@ import { getSupabaseClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
 import {
   errorResponse,
+  forbiddenResponse,
   successResponse,
   unauthorizedResponse,
   validationErrorResponse,
@@ -38,6 +39,21 @@ export default defineEventHandler(async (event) => {
   const user = await getCurrentUser(supabase)
   if (!user) return unauthorizedResponse()
 
+  // Gate: tenants must have their national ID (front + back) on file before booking.
+  const { data: idProfile } = await supabase
+    .from('profiles')
+    .select('role, is_active, id_front_path, id_back_path')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  if (idProfile?.role !== 'tenant' || !idProfile.is_active) {
+    return forbiddenResponse()
+  }
+
+  if (!idProfile?.id_front_path || !idProfile?.id_back_path) {
+    return errorResponse('ID_REQUIRED', 'يجب إضافة صورة الهوية الشخصية (الوجهين) قبل الحجز')
+  }
+
   const body = (await readBody(event)) as Body
   const errors: Record<string, string[]> = {}
   if (!body.unitId) errors.unitId = ['الشقة مطلوبة']
@@ -60,7 +76,7 @@ export default defineEventHandler(async (event) => {
   const priceField = PRICE_FIELDS[body.rentalType!]
   const { data: unit, error: unitErr } = await supabase
     .from('units')
-    .select(`id, building_id, status, is_locked, ${priceField}`)
+    .select(`id, building_id, status, is_locked, ${priceField}, building:buildings (is_active)`)
     .eq('id', body.unitId)
     .maybeSingle()
 
@@ -71,6 +87,12 @@ export default defineEventHandler(async (event) => {
   }
   if (unit.is_locked) {
     return errorResponse('UNIT_LOCKED', 'الشقة مقفلة حالياً لمعالجة حجز آخر')
+  }
+  const building = Array.isArray((unit as any).building)
+    ? (unit as any).building[0]
+    : (unit as any).building
+  if (!building?.is_active) {
+    return errorResponse('PROPERTY_UNAVAILABLE', 'العقار غير متاح للحجز حالياً')
   }
 
   const unitPrice = Number((unit as any)[priceField])
@@ -91,5 +113,15 @@ export default defineEventHandler(async (event) => {
 
   if (rpcErr) return errorResponse('BOOKING_FAILED', rpcErr.message)
 
-  return successResponse({ bookingId, totalPrice }, 'تم إنشاء طلب الحجز')
+  // The reference code is assigned by a DB trigger on insert; read it back.
+  const { data: created } = await supabase
+    .from('bookings')
+    .select('booking_code, total_price')
+    .eq('id', bookingId)
+    .maybeSingle()
+
+  return successResponse(
+    { bookingId, bookingCode: created?.booking_code || null, totalPrice: Number(created?.total_price || totalPrice) },
+    'تم إنشاء طلب الحجز',
+  )
 })

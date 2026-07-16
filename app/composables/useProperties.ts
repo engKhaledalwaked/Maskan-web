@@ -46,6 +46,7 @@ export function useProperties() {
         query: {
           category: filters?.category,
           city: filters?.city,
+          rentalType: filters?.rentalType,
           minPrice: filters?.minPrice,
           maxPrice: filters?.maxPrice,
           page: pagination.value.page,

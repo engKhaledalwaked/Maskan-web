@@ -1,5 +1,7 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { successResponse, errorResponse, forbiddenResponse, unauthorizedResponse } from '../../utils/helpers'
+import { resolveOwnerImage } from '../../utils/owner-images'
+import { getOwnerManagementEntitlements } from '../../utils/owner-subscription'
 
 export default defineEventHandler(async (event) => {
   const supabase = getSupabaseClient(event)
@@ -57,6 +59,20 @@ export default defineEventHandler(async (event) => {
     return errorResponse('FETCH_ERROR', 'تعذر جلب عقارات المالك')
   }
 
+  const entitlements = await getOwnerManagementEntitlements(supabase, user.id)
+  const allUnitIds = (data || []).flatMap((building: any) =>
+    (Array.isArray(building.units) ? building.units : []).map((unit: any) => unit.id),
+  )
+  let managedIds = new Set<string>()
+  if (allUnitIds.length) {
+    const { data: managedUnits } = await supabase
+      .from('managed_units')
+      .select('unit_id')
+      .eq('host_id', user.id)
+      .in('unit_id', allUnitIds)
+    managedIds = new Set((managedUnits || []).map((row) => row.unit_id))
+  }
+
   const properties = (data || []).map((building: any) => {
     const units = Array.isArray(building.units) ? building.units : []
     const occupiedUnits = units.filter((unit) => unit.status === 'occupied').length
@@ -69,12 +85,17 @@ export default defineEventHandler(async (event) => {
       category: building.category,
       city: building.city,
       address: building.address_text,
-      image: building.main_image || building.images?.[0] || defaultImageFor(building.category),
+      image: resolveOwnerImage(
+        building.main_image || building.images?.[0],
+        building.category,
+        building.id,
+      ),
       active: building.is_active,
       featured: Boolean(building.boost_expires_at && new Date(building.boost_expires_at) > new Date()),
       rating: Number(building.avg_rating || 0),
       reviewCount: Number(building.review_count || 0),
       unitsCount: units.length,
+      managedUnitsCount: units.filter((unit) => managedIds.has(unit.id)).length,
       occupiedUnits,
       availableUnits,
       monthlyPrice: displayUnit.price_monthly ? Number(displayUnit.price_monthly) : null,
@@ -83,11 +104,5 @@ export default defineEventHandler(async (event) => {
     }
   })
 
-  return successResponse({ properties })
+  return successResponse({ properties, subscription: entitlements })
 })
-
-function defaultImageFor(category: string) {
-  if (category === 'tourist') return '/images/sections/tourist-apartments-rooms.webp'
-  if (category === 'student') return '/images/sections/student-housing.webp'
-  return '/images/sections/residential-apartments.webp'
-}

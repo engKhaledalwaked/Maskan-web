@@ -43,7 +43,6 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/maskan-logo.png' },
       ],
     },
-    pageTransition: { name: 'page', mode: 'out-in' },
   },
 
   i18n: {

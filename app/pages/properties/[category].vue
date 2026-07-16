@@ -93,9 +93,20 @@
             <label class="form-label">{{ $t('property.location') }}</label>
             <select v-model="filters.city" class="form-input">
               <option value="">{{ $t('property.all') }}</option>
-              <option value="amman">{{ $t('cities.amman') }}</option>
-              <option value="irbid">{{ $t('cities.irbid') }}</option>
-              <option value="aqaba">{{ $t('cities.aqaba') }}</option>
+              <option value="Amman">{{ $t('cities.amman') }}</option>
+              <option value="Irbid">{{ $t('cities.irbid') }}</option>
+              <option value="Aqaba">{{ $t('cities.aqaba') }}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{{ $t('booking.rental_type') }}</label>
+            <select v-model="filters.rentalType" class="form-input">
+              <option value="">{{ $t('property.all') }}</option>
+              <option value="daily">{{ $t('booking.rental_daily') }}</option>
+              <option value="weekly">{{ $t('booking.rental_weekly') }}</option>
+              <option value="monthly">{{ $t('booking.rental_monthly') }}</option>
+              <option value="yearly">{{ $t('booking.rental_yearly') }}</option>
             </select>
           </div>
 
@@ -110,7 +121,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Property, PropertyCategory } from '~/types'
+import type { Property, PropertyCategory, RentalType } from '~/types'
 import { getDemoProperties } from '~/utils/demoProperties'
 
 definePageMeta({
@@ -143,7 +154,12 @@ useHead({ title: () => `${t(`categories.${category.value}`)} — ${t('app.name')
 
 const sortBy = ref('recommended')
 const showAdvancedFilter = ref(false)
-const filters = reactive({ minPrice: null as number | null, maxPrice: null as number | null, city: '' })
+const filters = reactive({
+  minPrice: null as number | null,
+  maxPrice: null as number | null,
+  city: String(route.query.city || ''),
+  rentalType: String(route.query.rentalType || '') as RentalType | '',
+})
 
 const displayProperties = computed(() => {
   const source = properties.value.length
@@ -155,6 +171,7 @@ const displayProperties = computed(() => {
   const filtered = source.filter((property) => {
     if (filters.minPrice && property.price < filters.minPrice) return false
     if (filters.maxPrice && property.price > filters.maxPrice) return false
+    if (filters.rentalType && !property.rentalTypes?.includes(filters.rentalType)) return false
     if (filters.city) {
       const city = property.location.city || ''
       if (!city.includes(filters.city)) return false
@@ -170,6 +187,7 @@ async function loadProperties() {
   await fetchProperties({
     category: category.value as PropertyCategory,
     city: filters.city || undefined,
+    rentalType: filters.rentalType || undefined,
     minPrice: filters.minPrice || undefined,
     maxPrice: filters.maxPrice || undefined,
   })
@@ -186,6 +204,7 @@ const resetFilters = () => {
   filters.minPrice = null
   filters.maxPrice = null
   filters.city = ''
+  filters.rentalType = ''
   loadProperties()
 }
 

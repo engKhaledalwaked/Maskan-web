@@ -16,9 +16,13 @@
         <p>{{ $t('common.loading') }}</p>
       </div>
 
-      <div v-else-if="!payments.length" class="empty-state">
+      <div v-else-if="!payments.length" class="empty-state empty-billing">
         <div class="empty-icon"><MaskanIcon name="wallet" size="64px" /></div>
         <h2>{{ $t('billing.empty_title') }}</h2>
+        <p>{{ $t('subscription.subtitle') }}</p>
+        <NuxtLink :to="localePath('/owner/subscription')" class="btn btn-primary">
+          {{ $t('billing.manage_plan') }}
+        </NuxtLink>
       </div>
 
       <table v-else class="billing-table">
@@ -101,6 +105,20 @@ onMounted(load)
 .status-banner.is-pending { background: var(--color-cta-light); color: var(--color-cta); }
 
 .empty-state { text-align: center; padding: var(--space-2xl) 0; color: var(--color-text-secondary); }
+.empty-billing {
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+.empty-billing h2 { color: var(--color-text-primary); font-size: var(--fs-xl); }
+.empty-billing p { max-width: 460px; }
 .empty-icon { color: var(--color-text-tertiary); margin-bottom: var(--space-md); }
 
 .billing-table {
