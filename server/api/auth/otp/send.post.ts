@@ -8,10 +8,10 @@ import {
 interface SendOtpBody {
   identifier?: string
   channel?: 'phone' | 'email'
-  purpose?: 'registration' | 'password_change' | 'phone_change' | 'email_change'
+  purpose?: 'registration' | 'password_change' | 'password_reset' | 'phone_change' | 'email_change'
 }
 
-const PURPOSES = ['registration', 'password_change', 'phone_change', 'email_change']
+const PURPOSES = ['registration', 'password_change', 'password_reset', 'phone_change', 'email_change']
 
 export default defineEventHandler(async (event) => {
   const body = (await readBody(event)) as SendOtpBody

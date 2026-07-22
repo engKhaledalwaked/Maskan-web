@@ -32,7 +32,7 @@ interface Props {
   type?: 'button' | 'submit' | 'reset'
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   variant: 'primary',
   size: 'md',
   block: false,
@@ -44,7 +44,6 @@ withDefaults(defineProps<Props>(), {
 defineEmits<{ click: [event: MouseEvent] }>()
 
 const component = computed(() => {
-  const props = useProps()
   if (props.to) return resolveComponent('NuxtLink')
   if (props.href) return 'a'
   return 'button'

@@ -1,6 +1,6 @@
 <template>
   <div class="auth-page">
-    <div class="auth-container container-sm">
+    <div class="auth-container container-sm" aria-labelledby="login-title">
       <!-- Back -->
       <NuxtLink :to="localePath('/')" class="auth-back" id="login-back">
         {{ backArrow }} {{ $t('common.back') }}
@@ -24,6 +24,7 @@
           :class="{ active: loginMethod === 'phone' }"
           @click="loginMethod = 'phone'"
           id="toggle-phone"
+          :aria-pressed="loginMethod === 'phone'"
         >
           {{ $t('auth.login_with_phone') }}
         </button>
@@ -33,6 +34,7 @@
           :class="{ active: loginMethod === 'email' }"
           @click="loginMethod = 'email'"
           id="toggle-email"
+          :aria-pressed="loginMethod === 'email'"
         >
           {{ $t('auth.login_with_email') }}
         </button>
@@ -53,6 +55,8 @@
               placeholder="7XXXXXXXX"
               dir="ltr"
               maxlength="9"
+              autocomplete="tel"
+              inputmode="numeric"
             />
           </div>
           <p v-if="errors.phone" class="form-error">{{ errors.phone }}</p>
@@ -68,6 +72,7 @@
             class="form-input"
             :placeholder="$t('auth.email_placeholder')"
             dir="ltr"
+            autocomplete="email"
           />
           <p v-if="errors.email" class="form-error">{{ errors.email }}</p>
         </div>
@@ -82,22 +87,29 @@
               :type="showPassword ? 'text' : 'password'"
               class="form-input"
               :placeholder="$t('auth.password')"
+              autocomplete="current-password"
             />
-            <button type="button" class="password-toggle" @click="showPassword = !showPassword">
-              {{ showPassword ? '🙈' : '👁️' }}
+            <button
+              type="button"
+              class="password-toggle"
+              :aria-label="showPassword ? $t('auth.hide_password') : $t('auth.show_password')"
+              :aria-pressed="showPassword"
+              @click="showPassword = !showPassword"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.4-6 9.8-6 9.8 6 9.8 6-3.4 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
             </button>
           </div>
           <p v-if="errors.password" class="form-error">{{ errors.password }}</p>
         </div>
 
         <!-- Forgot Password -->
-        <p class="auth-forgot" id="forgot-password">
-          {{ $t('auth.forgot_password_unavailable') }}
-        </p>
+        <NuxtLink :to="forgotPasswordTarget" class="auth-forgot" id="forgot-password">
+          {{ $t('auth.forgot_password') }}
+        </NuxtLink>
 
         <!-- Error Message -->
-        <div v-if="authError" class="auth-error">
-          {{ authError }}
+        <div v-if="authError || errors.general" class="auth-error" role="alert">
+          {{ authError || errors.general }}
         </div>
 
         <!-- Login Button -->
@@ -114,7 +126,7 @@
         <!-- Create Account -->
         <p class="auth-switch">
           {{ $t('auth.no_account') }}
-          <NuxtLink :to="localePath('/auth/register')" id="go-register">{{ $t('auth.create_account') }}</NuxtLink>
+          <NuxtLink :to="registerTarget" id="go-register">{{ $t('auth.create_account') }}</NuxtLink>
         </p>
       </form>
     </div>
@@ -131,6 +143,7 @@ definePageMeta({
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
+const route = useRoute()
 const { login, isLoading, error: authError } = useAuth()
 const { validators } = useValidators()
 
@@ -143,6 +156,14 @@ const password = ref('')
 const showPassword = ref(false)
 const errors = ref<Record<string, string>>({})
 const backArrow = computed(() => locale.value === 'ar' ? '→' : '←')
+const redirectValue = computed(() => {
+  const value = route.query.redirect || route.query.returnTo
+  const first = Array.isArray(value) ? value[0] : value
+  return typeof first === 'string' && first.startsWith('/') && !first.startsWith('//') ? first : undefined
+})
+const redirectQuery = computed(() => redirectValue.value ? { redirect: redirectValue.value } : undefined)
+const forgotPasswordTarget = computed(() => ({ path: localePath('/auth/forgot-password'), query: redirectQuery.value }))
+const registerTarget = computed(() => ({ path: localePath('/auth/register'), query: redirectQuery.value }))
 
 const handleLogin = async () => {
   errors.value = {}
@@ -189,6 +210,11 @@ const handleLogin = async () => {
 
 .auth-container {
   width: 100%;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
 }
 
 .auth-back {
@@ -281,10 +307,18 @@ const handleLogin = async () => {
   transform: translateY(-50%);
   background: none;
   border: none;
-  font-size: 1.2rem;
   cursor: pointer;
-  padding: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
 }
+
+.password-toggle:hover { color: var(--color-primary); background: var(--color-bg); }
+.password-toggle svg { width: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; }
 
 [dir="ltr"] .password-toggle {
   left: auto;
@@ -338,5 +372,10 @@ const handleLogin = async () => {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+@media (max-width: 520px) {
+  .auth-page { padding: 0; background: var(--color-surface); align-items: stretch; }
+  .auth-container { max-width: none; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; padding-top: var(--space-lg); }
 }
 </style>

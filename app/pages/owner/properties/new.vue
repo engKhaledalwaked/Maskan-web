@@ -112,7 +112,7 @@
           <div class="price-grid">
             <div v-for="option in selectedRentalOptions" :key="option.value" class="form-group">
               <label class="form-label">{{ $t('owner.property_form.price_for', { type: $t(option.label) }) }}</label>
-              <input v-model.number="form.prices[option.value]" class="form-input" type="number" min="1" />
+              <LatinNumberInput v-model="form.prices[option.value]" class="form-input" />
             </div>
           </div>
 
@@ -198,10 +198,10 @@ const form = reactive({
   contactPhone: '',
   rentalTypes: ['monthly'] as string[],
   prices: {
-    daily: null as number | null,
-    weekly: null as number | null,
-    monthly: null as number | null,
-    yearly: null as number | null,
+    daily: '',
+    weekly: '',
+    monthly: '',
+    yearly: '',
   },
   bedrooms: 1,
   bathrooms: 1,

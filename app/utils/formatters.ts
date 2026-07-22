@@ -1,9 +1,14 @@
-export function formatPrice(price: number, currency = 'JOD'): string {
-  return new Intl.NumberFormat('ar-JO', {
+export function formatPrice(price: number, currency = 'JOD', locale = 'en'): string {
+  const priceLocale = locale.toLowerCase().startsWith('ar')
+    ? 'ar-JO-u-nu-latn'
+    : 'en-JO-u-nu-latn'
+
+  return new Intl.NumberFormat(priceLocale, {
     style: 'currency',
     currency,
+    numberingSystem: 'latn',
     minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(price)
 }
 

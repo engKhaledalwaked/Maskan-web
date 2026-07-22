@@ -21,12 +21,15 @@ export interface Property {
   amenities: string[]
   ownerId: string
   boosted: boolean
+  boostLevel?: BoostLevel | null
   saved: boolean
   rating?: number
   reviewCount?: number
   createdAt: string
   updatedAt: string
 }
+
+export type BoostLevel = 'basic' | 'pro'
 
 export type PropertyCategory = 'tourist' | 'student' | 'residential'
 export type RentalType = 'daily' | 'weekly' | 'monthly' | 'yearly'

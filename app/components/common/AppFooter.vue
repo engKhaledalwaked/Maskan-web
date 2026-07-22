@@ -59,7 +59,7 @@ const currentYear = new Date().getFullYear()
 }
 
 [data-theme="dark"] .app-footer {
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   border-top: 1px solid var(--color-border);
 }
 
@@ -84,6 +84,15 @@ const currentYear = new Date().getFullYear()
 
 [data-theme="dark"] .app-footer__logo {
   color: var(--color-primary);
+}
+
+[data-theme="dark"] .app-footer__tagline,
+[data-theme="dark"] .app-footer__list a {
+  color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .app-footer__heading {
+  color: var(--color-text-primary);
 }
 
 .app-footer__tagline {
@@ -125,6 +134,10 @@ const currentYear = new Date().getFullYear()
   color: #fff;
 }
 
+[data-theme="dark"] .app-footer__list a:hover {
+  color: var(--color-primary-light);
+}
+
 .app-footer__bottom {
   display: flex;
   align-items: center;
@@ -136,6 +149,10 @@ const currentYear = new Date().getFullYear()
 .app-footer__copyright {
   color: rgba(255, 255, 255, 0.6);
   font-size: var(--fs-sm);
+}
+
+[data-theme="dark"] .app-footer__copyright {
+  color: var(--color-text-tertiary);
 }
 
 .app-footer__social {

@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar" id="main-navbar">
+  <nav class="navbar" id="main-navbar" :aria-label="$t('nav.tenant_navigation')">
     <div class="navbar-brand">
       <NuxtLink :to="localePath('/')" class="navbar-logo" id="logo-link">
         <BrandLogo size="38px" />
@@ -14,7 +14,7 @@
         </NuxtLink>
       </li>
       <li>
-        <NuxtLink :to="`${localePath('/home')}#categories`" class="navbar-link">
+        <NuxtLink :to="localePath('/explore')" class="navbar-link" active-class="active">
           {{ $t('nav.browse') }}
         </NuxtLink>
       </li>
@@ -38,6 +38,7 @@
     <div class="navbar-actions">
       <!-- Language Toggle -->
       <button
+        type="button"
         class="btn-ghost navbar-action-btn"
         @click="toggleLocale"
         :title="otherLocaleName"
@@ -49,6 +50,7 @@
 
       <!-- Theme Toggle -->
       <button
+        type="button"
         class="btn-ghost navbar-action-btn"
         @click="toggleTheme"
         :aria-label="$t('common.toggle_theme')"
@@ -70,45 +72,7 @@
       >
         {{ $t('nav.login') }}
       </NuxtLink>
-
-      <!-- Mobile Menu Button -->
-      <button
-        class="mobile-menu-btn"
-        @click="mobileMenuOpen = !mobileMenuOpen"
-        :aria-expanded="mobileMenuOpen"
-        aria-controls="mobile-menu"
-        :aria-label="$t('common.open_menu')"
-        id="mobile-menu-toggle"
-      >
-        <span :class="{ open: mobileMenuOpen }">☰</span>
-      </button>
     </div>
-
-    <!-- Mobile Menu -->
-    <Transition name="slide-down">
-      <div v-if="mobileMenuOpen" class="mobile-menu" id="mobile-menu">
-        <NuxtLink :to="localePath('/home')" class="mobile-menu-link" @click="mobileMenuOpen = false">
-          <MaskanIcon name="home" mode="dark" size="28px" />
-          {{ $t('nav.home') }}
-        </NuxtLink>
-        <NuxtLink :to="`${localePath('/home')}#categories`" class="mobile-menu-link" @click="mobileMenuOpen = false">
-          <MaskanIcon name="search" mode="dark" size="28px" />
-          {{ $t('nav.browse') }}
-        </NuxtLink>
-        <NuxtLink :to="localePath('/favorites')" class="mobile-menu-link" @click="mobileMenuOpen = false">
-          <MaskanIcon name="heart" mode="dark" size="28px" />
-          {{ $t('nav.favorites') }}
-        </NuxtLink>
-        <NuxtLink :to="localePath('/bookings')" class="mobile-menu-link" @click="mobileMenuOpen = false">
-          <MaskanIcon name="calendar" mode="dark" size="28px" />
-          {{ $t('booking.my_bookings') }}
-        </NuxtLink>
-        <NuxtLink :to="localePath('/account')" class="mobile-menu-link" @click="mobileMenuOpen = false">
-          <MaskanIcon name="account" mode="dark" size="28px" />
-          {{ $t('nav.account') }}
-        </NuxtLink>
-      </div>
-    </Transition>
   </nav>
 </template>
 
@@ -117,8 +81,6 @@ const { locale, setLocale, t } = useI18n()
 const localePath = useLocalePath()
 const { toggleTheme } = useTheme()
 const { isAuthenticated } = useAuth()
-const mobileMenuOpen = ref(false)
-const route = useRoute()
 
 const otherLocaleName = computed(() =>
   locale.value === 'ar' ? t('common.language_english') : t('common.language_arabic')
@@ -126,16 +88,8 @@ const otherLocaleName = computed(() =>
 
 const toggleLocale = () => {
   const newLocale = locale.value === 'ar' ? 'en' : 'ar'
-  setLocale(newLocale)
-  if (import.meta.client) {
-    document.documentElement.setAttribute('dir', newLocale === 'ar' ? 'rtl' : 'ltr')
-    document.documentElement.setAttribute('lang', newLocale)
-  }
+  void setLocale(newLocale)
 }
-
-watch(() => route.fullPath, () => {
-  mobileMenuOpen.value = false
-})
 </script>
 
 <style scoped>
@@ -157,7 +111,7 @@ watch(() => route.fullPath, () => {
 
 .navbar-action-btn:hover {
   background: rgba(255,255,255,0.2);
-  transform: scale(1.1);
+  transform: translateY(-1px);
 }
 
 [data-theme="dark"] .navbar-action-btn {
@@ -174,76 +128,27 @@ watch(() => route.fullPath, () => {
   font-size: var(--fs-sm);
 }
 
-.mobile-menu-btn {
-  display: none;
-  width: 40px;
-  height: 40px;
-  background: transparent;
-  border: none;
-  color: #fff;
-  font-size: 1.5rem;
-  cursor: pointer;
-}
-
-[data-theme="dark"] .mobile-menu-btn {
-  color: var(--color-text-primary);
-}
-
-.mobile-menu {
-  position: absolute;
-  top: var(--navbar-height);
-  left: 0;
-  right: 0;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  box-shadow: var(--shadow-lg);
-  padding: var(--space-md);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-.mobile-menu-link {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: 0.75rem var(--space-md);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  font-weight: 500;
-  transition: background var(--transition-fast);
-}
-
-.mobile-menu-link:hover {
-  background: var(--color-surface-hover);
-}
-
-.slide-down-enter-active,
-.slide-down-leave-active {
-  transition: all 0.3s ease;
-}
-.slide-down-enter-from,
-.slide-down-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-
 @media (max-width: 768px) {
-  .mobile-menu-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
   .btn-nav {
     display: none;
+  }
+
+  .navbar-action-btn {
+    background: rgba(255,255,255,0.08);
   }
 }
 
 @media (max-width: 480px) {
-  .navbar-action-btn,
-  .mobile-menu-btn {
+  .navbar-action-btn {
     width: 38px;
     height: 38px;
+  }
+}
+
+@media (max-width: 360px) {
+  .navbar-action-btn {
+    width: 36px;
+    height: 36px;
   }
 }
 </style>

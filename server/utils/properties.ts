@@ -1,3 +1,17 @@
+import { parseLocalizedNumber } from '../../shared/numericInput'
+import {
+  type BoostLevel,
+  getEffectiveBoostLevel,
+} from '../../shared/boostPricing'
+import { matchesCity, normalizeCityName } from '../../shared/cities'
+import {
+  DEMO_OWNER_ID,
+  cloneDemoPropertySeeds,
+  getPublicDemoCatalogCopy,
+} from '../../shared/demoProperties'
+
+export { matchesCity, normalizeCityName }
+
 export const buildingSelect = `
   id,
   host_id,
@@ -11,6 +25,7 @@ export const buildingSelect = `
   contact_phone,
   main_image,
   images,
+  boost_level,
   boost_expires_at,
   avg_rating,
   review_count,
@@ -18,6 +33,7 @@ export const buildingSelect = `
   updated_at,
   units (
     id,
+    unit_number,
     price_daily,
     price_weekly,
     price_monthly,
@@ -38,160 +54,12 @@ export const defaultPropertyImages: Record<string, string> = {
   residential: '/images/sections/residential-apartments.webp',
 }
 
-const fallbackTimestamp = '2026-04-27T00:00:00.000Z'
-
-export const fallbackProperties = [
-  {
-    id: 'demo-tourist-1',
-    unitId: 'demo-tourist-unit-1',
-    name: 'شاليه فاخر في العقبة',
-    description: 'شاليه سياحي قريب من البحر ومناسب للإقامات القصيرة.',
-    location: { city: 'العقبة', address: 'العقبة' },
-    price: 85,
-    priceLabel: 'per_day',
-    category: 'tourist',
-    images: [defaultPropertyImages.tourist],
-    contactPhone: '+962791234567',
-    rentalTypes: ['daily'],
-    availability: 'available',
-    bedrooms: 1,
-    bathrooms: 1,
-    area: 55,
-    amenities: ['ac', 'parking'],
-    ownerId: 'demo',
-    boosted: true,
-    saved: false,
-    rating: 4.8,
-    reviewCount: 18,
-    createdAt: fallbackTimestamp,
-    updatedAt: fallbackTimestamp,
-  },
-  {
-    id: 'demo-student-1',
-    unitId: 'demo-student-unit-1',
-    name: 'سكن طلابي قرب اليرموك',
-    description: 'سكن طلابي عملي قريب من الجامعة والخدمات الأساسية.',
-    location: { city: 'إربد', address: 'قرب جامعة اليرموك' },
-    price: 75,
-    priceLabel: 'per_month',
-    category: 'student',
-    images: [defaultPropertyImages.student],
-    contactPhone: '+962791234567',
-    rentalTypes: ['monthly'],
-    availability: 'available',
-    bedrooms: 1,
-    bathrooms: 1,
-    area: 35,
-    amenities: ['wifi'],
-    ownerId: 'demo',
-    boosted: false,
-    saved: false,
-    rating: 4.4,
-    reviewCount: 9,
-    createdAt: fallbackTimestamp,
-    updatedAt: fallbackTimestamp,
-  },
-  {
-    id: 'demo-residential-1',
-    unitId: 'demo-residential-unit-1',
-    name: 'شقة عائلية في عبدون',
-    description: 'شقة سكنية واسعة ومناسبة للعائلات في منطقة هادئة.',
-    location: { city: 'عمّان', address: 'عبدون' },
-    price: 450,
-    priceLabel: 'per_month',
-    category: 'residential',
-    images: [defaultPropertyImages.residential],
-    contactPhone: '+962791234567',
-    rentalTypes: ['monthly', 'yearly'],
-    availability: 'available',
-    bedrooms: 3,
-    bathrooms: 2,
-    area: 130,
-    amenities: ['parking', 'elevator'],
-    ownerId: 'demo',
-    boosted: true,
-    saved: false,
-    rating: 4.7,
-    reviewCount: 24,
-    createdAt: fallbackTimestamp,
-    updatedAt: fallbackTimestamp,
-  },
-  {
-    id: 'demo-tourist-2',
-    unitId: 'demo-tourist-unit-2',
-    name: 'غرفة فندقية وسط البلد',
-    description: 'غرفة مفروشة مناسبة للسياح وزوار وسط عمّان.',
-    location: { city: 'عمّان', address: 'وسط البلد' },
-    price: 45,
-    priceLabel: 'per_day',
-    category: 'tourist',
-    images: [defaultPropertyImages.tourist],
-    contactPhone: '+962791234567',
-    rentalTypes: ['daily', 'weekly'],
-    availability: 'available',
-    bedrooms: 1,
-    bathrooms: 1,
-    area: 28,
-    amenities: ['wifi', 'ac'],
-    ownerId: 'demo',
-    boosted: false,
-    saved: false,
-    rating: 4.2,
-    reviewCount: 7,
-    createdAt: fallbackTimestamp,
-    updatedAt: fallbackTimestamp,
-  },
-  {
-    id: 'demo-student-2',
-    unitId: 'demo-student-unit-2',
-    name: 'استوديو مفروش للطلاب',
-    description: 'استوديو صغير ومفروش للطلاب في موقع قريب من المواصلات.',
-    location: { city: 'عمّان', address: 'الجبيهة' },
-    price: 150,
-    priceLabel: 'per_month',
-    category: 'student',
-    images: [defaultPropertyImages.student],
-    contactPhone: '+962791234567',
-    rentalTypes: ['monthly'],
-    availability: 'available',
-    bedrooms: 1,
-    bathrooms: 1,
-    area: 40,
-    amenities: ['wifi'],
-    ownerId: 'demo',
-    boosted: false,
-    saved: false,
-    rating: 4.1,
-    reviewCount: 6,
-    createdAt: fallbackTimestamp,
-    updatedAt: fallbackTimestamp,
-  },
-  {
-    id: 'demo-residential-2',
-    unitId: 'demo-residential-unit-2',
-    name: 'بيت مستقل في إربد',
-    description: 'بيت مستقل بسعر مناسب للعائلات الصغيرة.',
-    location: { city: 'إربد', address: 'المدينة' },
-    price: 200,
-    priceLabel: 'per_month',
-    category: 'residential',
-    images: [defaultPropertyImages.residential],
-    contactPhone: '+962791234567',
-    rentalTypes: ['monthly', 'yearly'],
-    availability: 'available',
-    bedrooms: 2,
-    bathrooms: 1,
-    area: 95,
-    amenities: ['parking'],
-    ownerId: 'demo',
-    boosted: false,
-    saved: false,
-    rating: 4.3,
-    reviewCount: 11,
-    createdAt: fallbackTimestamp,
-    updatedAt: fallbackTimestamp,
-  },
-]
+export const fallbackProperties = cloneDemoPropertySeeds().map((seed) => ({
+  ...seed,
+  ownerId: DEMO_OWNER_ID,
+  boosted: seed.boostLevel !== null,
+  saved: false,
+}))
 
 export function getFallbackProperties(category?: string) {
   const source = category
@@ -202,6 +70,7 @@ export function getFallbackProperties(category?: string) {
     ...property,
     location: { ...property.location },
     images: [...property.images],
+    rentalTypes: [...property.rentalTypes],
     amenities: [...property.amenities],
   }))
 }
@@ -214,6 +83,7 @@ export function getFallbackPropertyById(id?: string) {
     ...property,
     location: { ...property.location },
     images: [...property.images],
+    rentalTypes: [...property.rentalTypes],
     amenities: [...property.amenities],
   }
 }
@@ -223,21 +93,23 @@ export function isDatabaseSchemaMissingError(error: any) {
 }
 
 export function applyPropertyQueryFilters(properties: any[], query: Record<string, any>) {
+  const minPrice = parseLocalizedNumber(query.minPrice, { min: 0 })
+  const maxPrice = parseLocalizedNumber(query.maxPrice, { min: 0 })
+
   return properties.filter((property) => {
-    if (query.minPrice && property.price < Number(query.minPrice)) return false
-    if (query.maxPrice && property.price > Number(query.maxPrice)) return false
+    if (minPrice !== null && property.price < minPrice) return false
+    if (maxPrice !== null && property.price > maxPrice) return false
     if (query.boosted === 'true' && !property.boosted) return false
     if (query.rentalType && !property.rentalTypes?.includes(String(query.rentalType))) return false
-    if (query.city) {
-      const city = property.location?.city || ''
-      if (!city.toLowerCase().includes(String(query.city).toLowerCase())) return false
-    }
+    if (query.city && !matchesCity(property.location?.city, query.city)) return false
     return true
   })
 }
 
 export function mapBuildingToProperty(building: Record<string, any>) {
-  const units = Array.isArray(building.units) ? building.units : []
+  const units = Array.isArray(building.units)
+    ? [...building.units].sort(compareUnitsForDisplay)
+    : []
   const displayUnit = units.find((unit) => unit.status === 'available') || units[0] || {}
   const priceInfo = pickDisplayPrice(displayUnit)
   const images = Array.isArray(building.images) ? building.images : []
@@ -245,6 +117,7 @@ export function mapBuildingToProperty(building: Record<string, any>) {
     ? [building.main_image, ...images.filter((image: string) => image !== building.main_image)]
     : images
   const fallbackImage = defaultPropertyImages[building.category] || defaultPropertyImages.residential
+  const boostLevel = getEffectiveBoostLevel(building.boost_level, building.boost_expires_at)
 
   return {
     id: building.id,
@@ -273,13 +146,102 @@ export function mapBuildingToProperty(building: Record<string, any>) {
     area: displayUnit.area_sqm,
     amenities: displayUnit.amenities || [],
     ownerId: building.host_id,
-    boosted: Boolean(building.boost_expires_at && new Date(building.boost_expires_at) > new Date()),
+    boosted: Boolean(boostLevel),
+    boostLevel,
+    boostExpiresAt: boostLevel ? building.boost_expires_at : null,
     saved: false,
     rating: Number(building.avg_rating || 0),
     reviewCount: Number(building.review_count || 0),
     createdAt: building.created_at,
     updatedAt: building.updated_at,
   }
+}
+
+export function localizeBuildingProperty(building: Record<string, any>, requestedLocale: unknown) {
+  const property = mapBuildingToProperty(building)
+  const useEnglish = String(requestedLocale || '').toLowerCase().startsWith('en')
+  const publicDemoCopy = getPublicDemoCatalogCopy(building.id, building.category, requestedLocale)
+
+  return {
+    ...property,
+    name: publicDemoCopy?.name || (useEnglish
+      ? building.name_en || building.name_ar || property.name
+      : building.name_ar || building.name_en || property.name),
+    description: publicDemoCopy?.description || (useEnglish
+      ? building.description_en || building.description_ar || property.description
+      : building.description_ar || building.description_en || property.description),
+  }
+}
+
+function compareUnitsForDisplay(left: Record<string, any>, right: Record<string, any>): number {
+  const availabilityDifference = Number(left.status !== 'available') - Number(right.status !== 'available')
+  if (availabilityDifference) return availabilityDifference
+
+  return String(left.unit_number || left.id || '').localeCompare(
+    String(right.unit_number || right.id || ''),
+    undefined,
+    { numeric: true, sensitivity: 'base' },
+  )
+}
+
+export function getBoostLevelRank(level: unknown): number {
+  if (level === 'pro') return 2
+  if (level === 'basic') return 1
+  return 0
+}
+
+export function comparePropertiesByBoostPriority(left: any, right: any): number {
+  const rankDifference = getBoostLevelRank(right?.boostLevel) - getBoostLevelRank(left?.boostLevel)
+  if (rankDifference) return rankDifference
+
+  const ratingDifference = Number(right?.rating || 0) - Number(left?.rating || 0)
+  if (ratingDifference) return ratingDifference
+
+  const createdDifference = Date.parse(String(right?.createdAt || '')) - Date.parse(String(left?.createdAt || ''))
+  if (Number.isFinite(createdDifference) && createdDifference) return createdDifference
+
+  return String(left?.id || '').localeCompare(String(right?.id || ''))
+}
+
+export function sortPropertiesByBoostPriority<T>(properties: T[]): T[] {
+  return [...properties].sort(comparePropertiesByBoostPriority)
+}
+
+export function rotatePropertiesForKey<T extends { id?: unknown }>(
+  properties: T[],
+  rotationKey: string,
+): T[] {
+  if (properties.length < 2) return [...properties]
+
+  const stableSource = [...properties].sort((left, right) =>
+    String(left.id || '').localeCompare(String(right.id || ''))
+  )
+  const start = stableHash(rotationKey) % stableSource.length
+  return [...stableSource.slice(start), ...stableSource.slice(0, start)]
+}
+
+export function selectFeaturedProperties<T extends { id?: unknown; boostLevel?: unknown }>(
+  properties: T[],
+  limit: number,
+  rotationKey: string,
+): { level: BoostLevel | null; total: number; properties: T[] } {
+  const candidates = properties.filter((property) => property.boostLevel === 'pro')
+  const safeLimit = Number.isSafeInteger(limit) && limit > 0 ? limit : 1
+
+  return {
+    level: candidates.length ? 'pro' : null,
+    total: candidates.length,
+    properties: rotatePropertiesForKey(candidates, rotationKey).slice(0, safeLimit),
+  }
+}
+
+function stableHash(value: string): number {
+  let hash = 2166136261
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index)
+    hash = Math.imul(hash, 16777619)
+  }
+  return hash >>> 0
 }
 
 function pickDisplayPrice(unit: Record<string, any>) {

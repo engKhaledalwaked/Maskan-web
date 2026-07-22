@@ -1,16 +1,25 @@
 <template>
   <Teleport to="body">
     <Transition name="modal-fade">
-      <div v-if="modelValue" class="otp-overlay" role="dialog" aria-modal="true" @click.self="onClose">
-        <div class="otp-card">
+      <div v-if="modelValue" class="otp-overlay" @click.self="onClose">
+        <div
+          ref="cardEl"
+          class="otp-card"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="otp-dialog-title"
+          aria-describedby="otp-dialog-description"
+          tabindex="-1"
+          @keydown="onDialogKeydown"
+        >
           <button v-if="dismissible" type="button" class="otp-close" :aria-label="$t('common.close')" @click="onClose">✕</button>
 
           <div class="otp-header">
             <div class="otp-icon">
               <MaskanIcon :name="channel === 'phone' ? 'send' : 'globe'" size="32px" />
             </div>
-            <h2 class="otp-title">{{ title || $t('otp.title') }}</h2>
-            <p class="otp-subtitle">
+            <h2 id="otp-dialog-title" class="otp-title">{{ title || $t('otp.title') }}</h2>
+            <p id="otp-dialog-description" class="otp-subtitle">
               {{ $t('otp.sent_to') }}
               <strong dir="ltr">{{ maskedTarget }}</strong>
             </p>
@@ -73,7 +82,7 @@ interface Props {
   modelValue: boolean
   identifier: string
   channel: 'phone' | 'email'
-  purpose: 'registration' | 'password_change' | 'phone_change' | 'email_change'
+  purpose: 'registration' | 'password_change' | 'password_reset' | 'phone_change' | 'email_change'
   title?: string
   dismissible?: boolean
   resendCooldownSeconds?: number
@@ -92,11 +101,13 @@ const emit = defineEmits<{
 
 const digits = ref<string[]>(Array.from({ length: 6 }, () => ''))
 const inputs: (HTMLInputElement | null)[] = []
+const cardEl = ref<HTMLElement>()
 const isVerifying = ref(false)
 const isResending = ref(false)
 const errorMessage = ref('')
 const cooldown = ref(props.resendCooldownSeconds)
 let cooldownTimer: ReturnType<typeof setInterval> | null = null
+let previouslyFocused: HTMLElement | null = null
 
 const isComplete = computed(() => digits.value.every((d) => /^\d$/.test(d)))
 
@@ -105,8 +116,9 @@ const maskedTarget = computed(() => {
   if (props.channel === 'email') {
     const [name, domain] = value.split('@')
     if (!domain) return value
-    const visible = name.slice(0, 2)
-    return `${visible}${'*'.repeat(Math.max(0, name.length - 2))}@${domain}`
+    const localPart = name || ''
+    const visible = localPart.slice(0, 2)
+    return `${visible}${'*'.repeat(Math.max(0, localPart.length - 2))}@${domain}`
   }
   // phone — keep last 3 digits visible
   const trimmed = value.replace(/\s/g, '')
@@ -153,6 +165,34 @@ function onKeyDown(index: number, event: KeyboardEvent) {
     focusInput(index - 1)
   } else if (event.key === 'ArrowRight' && index < 5) {
     focusInput(index + 1)
+  }
+}
+
+function onDialogKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    onClose()
+    return
+  }
+  if (event.key !== 'Tab' || !cardEl.value) return
+
+  const focusable = Array.from(cardEl.value.querySelectorAll<HTMLElement>(
+    'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+  )).filter((element) => element.offsetParent !== null)
+  if (!focusable.length) {
+    event.preventDefault()
+    cardEl.value.focus()
+    return
+  }
+
+  const first = focusable[0]
+  const last = focusable[focusable.length - 1]
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault()
+    last?.focus()
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault()
+    first?.focus()
   }
 }
 
@@ -242,13 +282,20 @@ watch(
   () => props.modelValue,
   (open) => {
     if (open) {
+      previouslyFocused = document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
       digits.value = Array.from({ length: 6 }, () => '')
       errorMessage.value = ''
       startCooldown()
       nextTick(() => focusInput(0))
-    } else if (cooldownTimer) {
-      clearInterval(cooldownTimer)
-      cooldownTimer = null
+    } else {
+      if (cooldownTimer) {
+        clearInterval(cooldownTimer)
+        cooldownTimer = null
+      }
+      previouslyFocused?.focus()
+      previouslyFocused = null
     }
   },
 )

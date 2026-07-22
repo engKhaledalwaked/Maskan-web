@@ -1,7 +1,11 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { successResponse, errorResponse, forbiddenResponse, unauthorizedResponse } from '../../utils/helpers'
 import { resolveOwnerImage } from '../../utils/owner-images'
-import { getOwnerManagementEntitlements } from '../../utils/owner-subscription'
+import {
+  getEffectiveManagedUnitIds,
+  getOwnerManagementEntitlements,
+} from '../../utils/owner-subscription'
+import { getEffectiveBoostLevel } from '../../../shared/boostPricing'
 
 export default defineEventHandler(async (event) => {
   const supabase = getSupabaseClient(event)
@@ -36,6 +40,7 @@ export default defineEventHandler(async (event) => {
       images,
       is_active,
       is_featured,
+      boost_level,
       boost_expires_at,
       avg_rating,
       review_count,
@@ -60,24 +65,18 @@ export default defineEventHandler(async (event) => {
   }
 
   const entitlements = await getOwnerManagementEntitlements(supabase, user.id)
-  const allUnitIds = (data || []).flatMap((building: any) =>
-    (Array.isArray(building.units) ? building.units : []).map((unit: any) => unit.id),
+  const { unitIds: managedIds } = await getEffectiveManagedUnitIds(
+    supabase,
+    user.id,
+    entitlements.managedUnitsLimit,
   )
-  let managedIds = new Set<string>()
-  if (allUnitIds.length) {
-    const { data: managedUnits } = await supabase
-      .from('managed_units')
-      .select('unit_id')
-      .eq('host_id', user.id)
-      .in('unit_id', allUnitIds)
-    managedIds = new Set((managedUnits || []).map((row) => row.unit_id))
-  }
 
   const properties = (data || []).map((building: any) => {
     const units = Array.isArray(building.units) ? building.units : []
     const occupiedUnits = units.filter((unit) => unit.status === 'occupied').length
     const availableUnits = units.filter((unit) => unit.status === 'available').length
     const displayUnit = units.find((unit) => unit.status === 'available') || units[0] || {}
+    const boostLevel = getEffectiveBoostLevel(building.boost_level, building.boost_expires_at)
 
     return {
       id: building.id,
@@ -91,7 +90,9 @@ export default defineEventHandler(async (event) => {
         building.id,
       ),
       active: building.is_active,
-      featured: Boolean(building.boost_expires_at && new Date(building.boost_expires_at) > new Date()),
+      featured: Boolean(boostLevel),
+      boostLevel,
+      boostExpiresAt: boostLevel ? building.boost_expires_at : null,
       rating: Number(building.avg_rating || 0),
       reviewCount: Number(building.review_count || 0),
       unitsCount: units.length,

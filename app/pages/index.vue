@@ -36,7 +36,7 @@
       <div class="hero-bg">
         <picture>
           <source srcset="/images/hero.webp" type="image/webp">
-          <img src="/images/hero.png" alt="Maskan Hero" class="hero-bg-image" width="1024" height="1024" />
+          <img src="/images/hero.png" :alt="$t('app.name')" class="hero-bg-image" width="1024" height="1024" />
         </picture>
         <div class="hero-overlay"></div>
       </div>
@@ -131,11 +131,7 @@ useHead({
 
 const toggleLocale = () => {
   const newLocale = locale.value === 'ar' ? 'en' : 'ar'
-  setLocale(newLocale)
-  if (import.meta.client) {
-    document.documentElement.setAttribute('dir', newLocale === 'ar' ? 'rtl' : 'ltr')
-    document.documentElement.setAttribute('lang', newLocale)
-  }
+  void setLocale(newLocale)
 }
 
 const features = [
@@ -158,6 +154,8 @@ onMounted(() => {
 <style scoped>
 .welcome-page {
   min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-bg);
   overflow-x: hidden;
 }
 
@@ -172,10 +170,12 @@ onMounted(() => {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding-top: env(safe-area-inset-top);
 }
 
 [data-theme="dark"] .welcome-nav {
-  background: rgba(30, 30, 30, 0.9);
+  background: color-mix(in srgb, var(--color-surface-raised) 92%, transparent);
+  border-bottom-color: var(--color-border-light);
 }
 
 .welcome-nav-inner {
@@ -183,6 +183,8 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   height: var(--navbar-height);
+  padding-left: max(var(--space-lg), env(safe-area-inset-left));
+  padding-right: max(var(--space-lg), env(safe-area-inset-right));
 }
 
 .welcome-nav-logo {
@@ -226,12 +228,12 @@ onMounted(() => {
 
 .welcome-nav-btn:hover {
   background: rgba(255,255,255,0.2);
-  transform: scale(1.1);
+  transform: translateY(-1px);
 }
 
 [data-theme="dark"] .welcome-nav-btn {
-  color: var(--color-text-secondary);
-  background: rgba(255,255,255,0.05);
+  color: var(--color-text-primary);
+  background: var(--color-surface-hover);
 }
 
 /* ── Hero ── */
@@ -242,7 +244,7 @@ onMounted(() => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: calc(var(--navbar-height) + var(--space-xl)) 0 var(--space-2xl);
+  padding: calc(var(--navbar-total-height) + var(--space-2xl)) 0 var(--space-2xl);
 }
 
 .hero-bg {
@@ -267,31 +269,49 @@ onMounted(() => {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    180deg,
-    rgba(11, 43, 86, 0.7) 0%,
-    rgba(11, 43, 86, 0.85) 60%,
-    rgba(11, 43, 86, 0.95) 100%
+    to left,
+    rgba(7, 29, 59, 0.96) 0%,
+    rgba(11, 43, 86, 0.82) 48%,
+    rgba(11, 43, 86, 0.4) 100%
+  );
+}
+
+[dir="ltr"] .hero-overlay {
+  background: linear-gradient(
+    to right,
+    rgba(7, 29, 59, 0.96) 0%,
+    rgba(11, 43, 86, 0.82) 48%,
+    rgba(11, 43, 86, 0.4) 100%
   );
 }
 
 [data-theme="dark"] .hero-overlay {
   background: linear-gradient(
-    180deg,
-    rgba(18, 18, 18, 0.6) 0%,
-    rgba(18, 18, 18, 0.8) 60%,
-    rgba(18, 18, 18, 0.95) 100%
+    to left,
+    rgba(7, 14, 24, 0.97) 0%,
+    rgba(11, 19, 32, 0.88) 50%,
+    rgba(11, 19, 32, 0.5) 100%
+  );
+}
+
+[dir="ltr"][data-theme="dark"] .hero-overlay {
+  background: linear-gradient(
+    to right,
+    rgba(7, 14, 24, 0.97) 0%,
+    rgba(11, 19, 32, 0.88) 50%,
+    rgba(11, 19, 32, 0.5) 100%
   );
 }
 
 .hero-content {
   position: relative;
   z-index: 1;
-  text-align: center;
-  max-width: 720px;
+  text-align: start;
   width: 100%;
 }
 
 .hero-text {
+  max-width: 680px;
   opacity: 0;
 }
 
@@ -301,7 +321,7 @@ onMounted(() => {
   color: #FFFFFF;
   margin-bottom: var(--space-lg);
   line-height: 1.3;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.24);
   overflow-wrap: anywhere;
 }
 
@@ -316,7 +336,7 @@ onMounted(() => {
 .hero-actions {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-md);
 }
 
@@ -334,13 +354,14 @@ onMounted(() => {
 @media (min-width: 600px) {
   .hero-actions {
     flex-direction: row;
-    justify-content: center;
+    justify-content: flex-start;
   }
 }
 
 @media (max-width: 599px) {
   .welcome-nav-inner {
-    padding-inline: 0;
+    padding-left: max(var(--space-md), env(safe-area-inset-left));
+    padding-right: max(var(--space-md), env(safe-area-inset-right));
   }
 
   .welcome-nav-actions {
@@ -354,7 +375,7 @@ onMounted(() => {
   }
 
   .hero {
-    justify-content: flex-start;
+    align-items: center;
   }
 
   .hero-content {
@@ -372,6 +393,7 @@ onMounted(() => {
 
   .hero-actions {
     width: 100%;
+    align-items: stretch;
   }
 
   .hero-actions .btn {
@@ -411,7 +433,7 @@ onMounted(() => {
 }
 
 .feature-card:hover {
-  transform: translateY(-6px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -452,7 +474,7 @@ onMounted(() => {
 }
 
 [data-theme="dark"] .welcome-footer {
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   border-top: 1px solid var(--color-border);
 }
 

@@ -27,7 +27,6 @@ export default defineNuxtConfig({
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'description', content: 'مسكن - منصة تأجير الشقق والعقارات في الأردن. ابحث عن شقق سكنية، سياحية، وطلابية بسهولة.' },
-        { name: 'theme-color', content: '#0B2B56' },
         { property: 'og:site_name', content: 'Maskan' },
         { property: 'og:type', content: 'website' },
         { property: 'og:image', content: '/images/hero.png' },
@@ -53,7 +52,6 @@ export default defineNuxtConfig({
       { code: 'en', name: 'English', dir: 'ltr', file: 'en.json' },
     ],
     defaultLocale: 'ar',
-    lazy: true,
     strategy: 'prefix_except_default',
     detectBrowserLanguage: {
       useCookie: true,

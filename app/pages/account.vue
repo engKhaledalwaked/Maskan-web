@@ -3,9 +3,9 @@
     <div class="container-md">
       <!-- Profile Header -->
       <div class="profile-header" id="profile-header">
-        <div class="avatar-wrapper" @click="triggerAvatarPicker">
+        <button type="button" class="avatar-wrapper" :aria-label="$t('account_page.change_avatar')" :disabled="isUploadingAvatar" @click="triggerAvatarPicker">
           <div class="avatar">
-            <img v-if="user.avatar" :src="user.avatar" alt="avatar" class="avatar-img" />
+            <img v-if="user.avatar" :src="user.avatar" :alt="user.name" class="avatar-img" />
             <span v-else class="avatar-placeholder">{{ user.initials }}</span>
             <div v-if="isUploadingAvatar" class="avatar-uploading">
               <span>...</span>
@@ -14,7 +14,7 @@
           <span class="avatar-edit">
             <MaskanIcon name="image" size="20px" />
           </span>
-        </div>
+        </button>
         <input
           ref="avatarInput"
           type="file"
@@ -27,18 +27,20 @@
             v-if="editingName"
             v-model="user.name"
             class="profile-name-input"
+            :aria-label="$t('account_page.edit_name')"
+            autocomplete="name"
             @blur="saveName"
             @keyup.enter="saveName"
           />
-          <h2 v-else class="profile-name" @click="editingName = true">
+          <button v-else type="button" class="profile-name" :aria-label="$t('account_page.edit_name')" @click="editingName = true">
             {{ user.name }} <MaskanIcon name="editHome" size="18px" />
-          </h2>
+          </button>
         </div>
         <div class="profile-badges">
           <span class="profile-role-badge"><MaskanIcon name="account" size="16px" /> {{ $t('account_page.tenant_role') }}</span>
-          <span class="profile-verification-badge" :class="hasId ? 'is-verified' : 'is-missing'">
-            <MaskanIcon :name="hasId ? 'check' : 'shield'" size="16px" />
-            {{ hasId ? $t('account_page.identity_verified') : $t('account_page.identity_incomplete') }}
+          <span class="profile-verification-badge" :class="`is-${identityStatus}`">
+            <MaskanIcon :name="identityStatus === 'verified' ? 'check' : 'shield'" size="16px" />
+            {{ identityLabel }}
           </span>
         </div>
       </div>
@@ -47,7 +49,7 @@
       <div class="settings-section" id="settings-section">
         <h3 class="section-label">{{ $t('account_page.settings') }}</h3>
 
-        <div v-if="statusMessage" class="status-message" :class="{ error: statusIsError }">
+        <div v-if="statusMessage" class="status-message" :class="{ error: statusIsError }" :role="statusIsError ? 'alert' : 'status'">
           {{ statusMessage }}
         </div>
 
@@ -57,12 +59,12 @@
             <ThemeModeIcon size="26px" />
             {{ $t('account_page.theme') }}
           </span>
-          <div class="toggle-group toggle-sm">
-            <button class="toggle-btn" :class="{ active: theme === 'light' }" @click="setAndPersistTheme('light')">
+          <div class="toggle-group toggle-sm" role="group" :aria-label="$t('account_page.theme')">
+            <button type="button" class="toggle-btn" :class="{ active: theme === 'light' }" :aria-pressed="theme === 'light'" @click="setAndPersistTheme('light')">
               <ThemeModeIcon mode="light" size="20px" />
               {{ $t('account_page.theme_light') }}
             </button>
-            <button class="toggle-btn" :class="{ active: theme === 'dark' }" @click="setAndPersistTheme('dark')">
+            <button type="button" class="toggle-btn" :class="{ active: theme === 'dark' }" :aria-pressed="theme === 'dark'" @click="setAndPersistTheme('dark')">
               <ThemeModeIcon mode="dark" size="20px" />
               {{ $t('account_page.theme_dark') }}
             </button>
@@ -75,9 +77,9 @@
             <MaskanIcon name="globe" size="24px" />
             {{ $t('account_page.language') }}
           </span>
-          <div class="toggle-group toggle-sm">
-            <button class="toggle-btn" :class="{ active: locale === 'ar' }" @click="switchLang('ar')">العربية</button>
-            <button class="toggle-btn" :class="{ active: locale === 'en' }" @click="switchLang('en')">English</button>
+          <div class="toggle-group toggle-sm" role="group" :aria-label="$t('account_page.language')">
+            <button type="button" class="toggle-btn" :class="{ active: locale === 'ar' }" :aria-pressed="locale === 'ar'" @click="switchLang('ar')">العربية</button>
+            <button type="button" class="toggle-btn" :class="{ active: locale === 'en' }" :aria-pressed="locale === 'en'" @click="switchLang('en')">English</button>
           </div>
         </div>
       </div>
@@ -87,56 +89,80 @@
         <h3 class="section-label">{{ $t('account_page.account_settings') }}</h3>
 
         <!-- Account Info -->
-        <div class="setting-card" role="button" tabindex="0" @click="showAccountInfo = true" @keydown.enter.prevent="showAccountInfo = true" id="account-info-btn">
+        <button type="button" class="setting-card" @click="showAccountInfo = true" id="account-info-btn">
           <span class="setting-card-label">
             <MaskanIcon name="account" size="24px" />
             {{ $t('account_page.account_info') }}
           </span>
           <span class="chevron">‹</span>
-        </div>
+        </button>
 
         <!-- Change Password -->
-        <div class="setting-card" role="button" tabindex="0" @click="showChangePassword = true" @keydown.enter.prevent="showChangePassword = true" id="change-password-btn">
+        <button type="button" class="setting-card" @click="showChangePassword = true" id="change-password-btn">
           <span class="setting-card-label">
             <MaskanIcon name="shield" size="24px" />
             {{ $t('account_page.change_password') }}
           </span>
           <span class="chevron">‹</span>
-        </div>
+        </button>
       </div>
 
       <!-- ID Verification -->
       <div class="settings-section" id="id-verification">
         <h3 class="section-label">{{ $t('id_docs.section_title') }}</h3>
 
-        <div v-if="!hasId" class="id-warning">
+        <div v-if="identityStatus === 'missing' || identityStatus === 'rejected'" class="id-warning" :class="{ rejected: identityStatus === 'rejected' }">
           <MaskanIcon name="shield" size="22px" />
-          <span>{{ $t('id_docs.required_warning') }}</span>
+          <span>
+            {{ identityStatus === 'rejected' ? $t('id_docs.rejected_warning') : $t('id_docs.required_warning') }}
+            <small v-if="identityStatus === 'rejected' && authUser?.identityRejectionReason">{{ authUser.identityRejectionReason }}</small>
+          </span>
         </div>
 
-        <div class="setting-card" role="button" tabindex="0" @click="showIdModal = true" @keydown.enter.prevent="showIdModal = true" id="id-docs-btn">
+        <button type="button" class="setting-card" @click="showIdModal = true" id="id-docs-btn">
           <span class="setting-card-label">
             <MaskanIcon name="account" size="24px" />
             {{ hasId ? $t('id_docs.manage') : $t('id_docs.add') }}
           </span>
-          <span class="id-status" :class="hasId ? 'ok' : 'missing'">
-            {{ hasId ? $t('id_docs.status_done') : $t('id_docs.status_missing') }}
+          <span class="id-status" :class="identityStatus">
+            {{ identityLabel }}
           </span>
-        </div>
+        </button>
+      </div>
+
+      <!-- Tenant shortcuts -->
+      <div class="settings-section" id="tenant-shortcuts">
+        <h3 class="section-label">{{ $t('account_page.help_and_privacy') }}</h3>
+        <NuxtLink :to="localePath('/notifications')" class="setting-card">
+          <span class="setting-card-label"><MaskanIcon name="bell" size="24px" />{{ $t('nav.notifications') }}</span>
+          <span class="chevron" aria-hidden="true">‹</span>
+        </NuxtLink>
+        <NuxtLink :to="localePath('/bookings')" class="setting-card">
+          <span class="setting-card-label"><MaskanIcon name="calendar" size="24px" />{{ $t('booking.my_bookings') }}</span>
+          <span class="chevron" aria-hidden="true">‹</span>
+        </NuxtLink>
+        <button type="button" class="setting-card" @click="showPrivacy = true">
+          <span class="setting-card-label"><MaskanIcon name="shield" size="24px" />{{ $t('account_page.privacy') }}</span>
+          <span class="chevron" aria-hidden="true">‹</span>
+        </button>
+        <a class="setting-card" href="mailto:support@maskan.app">
+          <span class="setting-card-label"><MaskanIcon name="support" size="24px" />{{ $t('account_page.contact_support') }}</span>
+          <bdi class="support-email">support@maskan.app</bdi>
+        </a>
       </div>
 
       <!-- Logout -->
-      <button class="btn btn-ghost btn-block logout-btn" id="logout-btn" @click="handleLogout">
+      <button type="button" class="btn btn-ghost btn-block logout-btn" id="logout-btn" @click="handleLogout">
         {{ $t('nav.logout') }}
       </button>
     </div>
 
     <!-- Account Info Modal -->
     <Teleport to="body">
-      <div v-if="showAccountInfo" class="modal-overlay" @click.self="showAccountInfo = false">
-        <div class="modal-content">
-          <button class="modal-close" @click="showAccountInfo = false">✕</button>
-          <h2 class="modal-title">{{ $t('account_page.account_info') }}</h2>
+      <div v-if="showAccountInfo" class="modal-overlay" @click.self="showAccountInfo = false" @keydown.esc="showAccountInfo = false">
+        <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="account-info-title">
+          <button type="button" autofocus class="modal-close" :aria-label="$t('common.close')" @click="showAccountInfo = false">✕</button>
+          <h2 id="account-info-title" class="modal-title">{{ $t('account_page.account_info') }}</h2>
 
           <!-- Phone -->
           <div class="info-row">
@@ -146,7 +172,7 @@
               <button v-if="user.email" type="button" class="btn-link" @click="startEditPhone">
                 {{ $t('common.edit') }}
               </button>
-              <span v-else class="info-hint">{{ $t('account_actions.email_change_requires_phone') }}</span>
+              <span v-else class="info-hint">{{ $t('account_actions.phone_change_requires_email') }}</span>
             </div>
             <div v-else class="info-edit-stack">
               <p class="info-helper">{{ $t('account_actions.change_phone_otp_intro') }}</p>
@@ -157,6 +183,8 @@
                 dir="ltr"
                 placeholder="7XXXXXXXX"
                 maxlength="9"
+                inputmode="numeric"
+                autocomplete="tel"
               />
               <div class="info-edit-actions">
                 <button type="button" class="btn btn-ghost" @click="cancelEditPhone">{{ $t('common.cancel') }}</button>
@@ -190,6 +218,7 @@
                 class="form-input"
                 dir="ltr"
                 placeholder="example@mail.com"
+                autocomplete="email"
               />
               <div class="info-edit-actions">
                 <button v-if="editingEmail" type="button" class="btn btn-ghost" @click="cancelEditEmail">{{ $t('common.cancel') }}</button>
@@ -204,47 +233,64 @@
               </div>
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </Teleport>
 
     <!-- Change Password Modal -->
     <Teleport to="body">
-      <div v-if="showChangePassword" class="modal-overlay" @click.self="closeChangePassword">
-        <div class="modal-content">
-          <button class="modal-close" @click="closeChangePassword">✕</button>
-          <h2 class="modal-title">{{ $t('account_page.change_password') }}</h2>
+      <div v-if="showChangePassword" class="modal-overlay" @click.self="closeChangePassword" @keydown.esc="closeChangePassword">
+        <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="change-password-title">
+          <button type="button" autofocus class="modal-close" :aria-label="$t('common.close')" @click="closeChangePassword">✕</button>
+          <h2 id="change-password-title" class="modal-title">{{ $t('account_page.change_password') }}</h2>
 
           <p class="info-helper">{{ $t('account_actions.change_password_otp_intro') }}</p>
 
           <div class="form-group">
             <label class="form-label">{{ $t('account_page.current_password') }}</label>
-            <input type="password" class="form-input" v-model="pwForm.current" />
+            <input type="password" class="form-input" v-model="pwForm.current" autocomplete="current-password" />
           </div>
           <div class="form-group">
             <label class="form-label">{{ $t('account_page.new_password') }}</label>
-            <input type="password" class="form-input" v-model="pwForm.newPw" />
+            <input type="password" class="form-input" v-model="pwForm.newPw" autocomplete="new-password" />
           </div>
           <div class="form-group">
             <label class="form-label">{{ $t('account_page.confirm_new_password') }}</label>
-            <input type="password" class="form-input" v-model="pwForm.confirm" />
+            <input type="password" class="form-input" v-model="pwForm.confirm" autocomplete="new-password" />
           </div>
 
           <div v-if="pwError" class="status-message error">{{ pwError }}</div>
 
           <button
+            type="button"
             class="btn btn-primary btn-block"
             :disabled="!isPwFormValid || actionLoading"
             @click="startPasswordChangeOtp"
           >
             {{ actionLoading ? $t('common.saving') : $t('common.confirm') }}
           </button>
-        </div>
+        </section>
       </div>
     </Teleport>
 
     <!-- ID Verification Modal -->
     <IdVerificationModal v-model="showIdModal" @verified="onIdVerified" />
+
+    <Teleport to="body">
+      <div v-if="showPrivacy" class="modal-overlay" @click.self="showPrivacy = false" @keydown.esc="showPrivacy = false">
+        <section class="modal-content privacy-dialog" role="dialog" aria-modal="true" aria-labelledby="privacy-dialog-title">
+          <button type="button" autofocus class="modal-close" :aria-label="$t('common.close')" @click="showPrivacy = false">✕</button>
+          <h2 id="privacy-dialog-title" class="modal-title">{{ $t('account_page.privacy') }}</h2>
+          <p>{{ $t('account_page.privacy_summary') }}</p>
+          <ul>
+            <li>{{ $t('account_page.privacy_identity') }}</li>
+            <li>{{ $t('account_page.privacy_contact') }}</li>
+            <li>{{ $t('account_page.privacy_control') }}</li>
+          </ul>
+          <a class="btn btn-secondary btn-block" href="mailto:privacy@maskan.app">privacy@maskan.app</a>
+        </section>
+      </div>
+    </Teleport>
 
     <!-- OTP Modal (shared for password / phone / email change) -->
     <OtpModal
@@ -268,6 +314,7 @@ definePageMeta({
 
 const { locale, setLocale, t } = useI18n()
 const route = useRoute()
+const localePath = useLocalePath()
 const { theme, setTheme } = useTheme()
 const {
   user: authUser,
@@ -294,10 +341,17 @@ const user = reactive({
 const editingName = ref(false)
 const showIdModal = ref(false)
 const hasId = computed(() => !!authUser.value?.hasIdDocuments)
+const identityStatus = computed<'missing' | 'pending' | 'verified' | 'rejected'>(() => {
+  if (authUser.value?.identityStatus) return authUser.value.identityStatus
+  if (!authUser.value?.hasIdDocuments) return 'missing'
+  return authUser.value?.verified ? 'verified' : 'pending'
+})
+const identityLabel = computed(() => t(`id_docs.status_${identityStatus.value}`))
 const avatarInput = ref<HTMLInputElement>()
 const isUploadingAvatar = ref(false)
 const showAccountInfo = ref(false)
 const showChangePassword = ref(false)
+const showPrivacy = ref(false)
 const newEmail = ref('')
 const newPhone = ref('')
 const editingPhone = ref(false)
@@ -338,8 +392,22 @@ onMounted(async () => {
   if (route.query.verify === 'id') showIdModal.value = true
 })
 
-function onIdVerified() {
+async function onIdVerified() {
+  await loadStoredSession()
   showStatus(t('id_docs.saved'), false)
+
+  const returnTo = Array.isArray(route.query.returnTo)
+    ? route.query.returnTo[0]
+    : route.query.returnTo
+  if (typeof returnTo === 'string' && isSafeTenantPath(returnTo)) {
+    await navigateTo(returnTo)
+  }
+}
+
+function isSafeTenantPath(value: string) {
+  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return false
+  const pathname = (value.split(/[?#]/, 1)[0] || '').replace(/^\/(ar|en)(?=\/|$)/, '')
+  return pathname !== '/owner' && !pathname.startsWith('/owner/')
 }
 
 watch(authUser, (profile) => syncUser(profile), { immediate: true })
@@ -356,14 +424,14 @@ function syncUser(profile = authUser.value) {
 
   const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(' ').trim()
   user.name = fullName || t('account_page.guest_name')
-  user.phone = profile.phone || ''
+  user.phone = (profile.phone || '').replace(/^\+?962/, '').replace(/^0/, '')
   user.email = profile.email || ''
   user.avatar = profile.avatar || null
   user.initials = initialsFor(user.name)
   newEmail.value = user.email
 }
 
-const switchLang = (lang: string) => {
+const switchLang = (lang: 'ar' | 'en') => {
   setLocale(lang)
   if (import.meta.client) {
     document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr')
@@ -411,9 +479,10 @@ async function onAvatarSelected(event: Event) {
 async function saveName() {
   editingName.value = false
   const [firstName, ...rest] = user.name.trim().split(/\s+/)
+  const lastName = rest.join(' ') || authUser.value?.lastName || ''
   const result = await updateProfile({
     firstName: firstName || user.name,
-    lastName: rest.join(' '),
+    lastName,
   })
   showStatus(result.success ? t('account_page.profile_saved') : t('account_page.profile_error'), !result.success)
 }
@@ -610,7 +679,13 @@ const handleLogout = async () => {
 .avatar-wrapper {
   position: relative;
   cursor: pointer;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
 }
+
+.avatar-wrapper:disabled { cursor: wait; }
 
 .avatar {
   width: 100px;
@@ -655,7 +730,7 @@ const handleLogout = async () => {
 .avatar-edit {
   position: absolute;
   bottom: 0;
-  right: 0;
+  inset-inline-end: 0;
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -675,7 +750,13 @@ const handleLogout = async () => {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
+  padding: .2rem .45rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
 }
+
+.profile-name:hover { background: var(--color-bg); }
 
 .edit-icon {
   font-size: 14px;
@@ -700,6 +781,8 @@ const handleLogout = async () => {
 .profile-role-badge { color: var(--color-primary); background: var(--color-bg); }
 .profile-verification-badge.is-verified { color: var(--color-success); background: rgba(16,185,129,0.12); }
 .profile-verification-badge.is-missing { color: var(--color-warning); background: rgba(245,158,11,0.12); }
+.profile-verification-badge.is-pending { color: var(--color-cta); background: color-mix(in srgb, var(--color-cta) 13%, transparent); }
+.profile-verification-badge.is-rejected { color: var(--color-error); background: color-mix(in srgb, var(--color-error) 12%, transparent); }
 
 .settings-section {
   margin-bottom: var(--space-xl);
@@ -781,6 +864,10 @@ const handleLogout = async () => {
   transition: all var(--transition-fast);
   font-weight: 500;
   color: var(--color-text-primary);
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
 }
 
 .setting-card:hover {
@@ -893,6 +980,10 @@ const handleLogout = async () => {
   font-weight: 600;
 }
 
+.id-warning.rejected { color: var(--color-error); border-color: color-mix(in srgb, var(--color-error) 28%, transparent); background: color-mix(in srgb, var(--color-error) 11%, transparent); }
+.id-warning span { display: grid; gap: .25rem; }
+.id-warning small { color: inherit; font-weight: 500; }
+
 .id-status {
   font-size: var(--fs-xs);
   font-weight: 700;
@@ -900,7 +991,8 @@ const handleLogout = async () => {
   border-radius: var(--radius-full);
 }
 
-.id-status.ok {
+.id-status.ok,
+.id-status.verified {
   background: rgba(16, 185, 129, 0.12);
   color: var(--color-success);
 }
@@ -909,4 +1001,11 @@ const handleLogout = async () => {
   background: rgba(245, 158, 11, 0.12);
   color: var(--color-warning);
 }
+
+.id-status.pending { color: var(--color-cta); background: color-mix(in srgb, var(--color-cta) 13%, transparent); }
+.id-status.rejected { color: var(--color-error); background: color-mix(in srgb, var(--color-error) 12%, transparent); }
+.support-email { color: var(--color-text-tertiary); font-size: var(--fs-xs); }
+.privacy-dialog { max-width: 520px; }
+.privacy-dialog p, .privacy-dialog li { color: var(--color-text-secondary); line-height: 1.75; }
+.privacy-dialog ul { display: grid; gap: var(--space-sm); margin: 0 0 var(--space-xl); padding-inline-start: 1.25rem; }
 </style>

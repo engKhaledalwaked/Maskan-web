@@ -3,13 +3,13 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const localePath = useLocalePath()
   const normalizedPath = to.path.replace(/^\/(ar|en)(?=\/)/, '')
 
-  const publicRoutes = ['/', '/auth/login', '/auth/register', '/auth/host-login', '/auth/host-register']
+  const publicRoutes = ['/', '/auth/login', '/auth/register', '/auth/forgot-password', '/auth/host-login', '/auth/host-register']
 
   const isPublicRoute = publicRoutes.some(route =>
     normalizedPath === route || normalizedPath.startsWith('/properties/') || normalizedPath.startsWith('/property/')
   )
 
-  if (import.meta.client && !isAuthenticated.value) {
+  if (!isAuthenticated.value) {
     await loadStoredSession()
   }
 

@@ -1,11 +1,10 @@
+import { formatPrice as formatLocalizedPrice } from '../utils/formatters'
+
 export function useUtils() {
+  const { locale } = useI18n()
+
   function formatPrice(price: number, currency = 'JOD'): string {
-    return new Intl.NumberFormat('ar-JO', {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(price)
+    return formatLocalizedPrice(price, currency, locale.value)
   }
 
   function formatDate(date: string | Date, locale = 'ar-JO'): string {

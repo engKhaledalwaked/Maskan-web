@@ -41,8 +41,11 @@
                 <h2>{{ displayText(property.name) }}</h2>
                 <p>{{ propertyLocation(property) }}</p>
               </div>
-              <span class="status-pill" :class="{ boosted: property.featured }">
-                {{ property.featured ? $t('owner.manage.boosted') : $t('owner.manage.normal') }}
+              <span
+                class="status-pill"
+                :class="property.featured ? ['boosted', `is-${property.boostLevel === 'pro' ? 'pro' : 'basic'}`] : []"
+              >
+                {{ property.featured ? $t(`owner.manage.boosted_${property.boostLevel === 'pro' ? 'pro' : 'basic'}`) : $t('owner.manage.normal') }}
               </span>
             </div>
             <div class="manage-metrics">
@@ -133,7 +136,13 @@ const unitSelectorOpen = ref(false)
 const subscription = reactive({ tierCode: 'free', managedUnitsCount: 0, managedUnitsLimit: 3 })
 
 function openBoost(property: any) {
-  boostBuilding.value = { id: property.id, name_ar: property.name }
+  boostBuilding.value = {
+    id: property.id,
+    name_ar: property.name,
+    unitCount: Number(property.unitsCount || 0),
+    currentBoostLevel: property.currentBoostLevel || property.boostLevel || (property.featured ? 'basic' : null),
+    currentBoostExpiresAt: property.currentBoostExpiresAt || property.boostExpiresAt || null,
+  }
   boostOpen.value = true
 }
 
@@ -334,6 +343,23 @@ function propertyLocation(property: any) {
 .status-pill.boosted {
   background: var(--color-cta-light);
   color: var(--color-cta);
+}
+
+.status-pill.boosted.is-pro {
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #92400e;
+  background: linear-gradient(135deg, rgba(252, 211, 77, 0.34), rgba(245, 158, 11, 0.18));
+}
+
+[data-theme="dark"] .status-pill.boosted.is-basic {
+  color: #ff8a5c;
+  background: rgba(255, 107, 53, 0.16);
+}
+
+[data-theme="dark"] .status-pill.boosted.is-pro {
+  border-color: rgba(251, 191, 36, 0.36);
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.14);
 }
 
 .manage-metrics {

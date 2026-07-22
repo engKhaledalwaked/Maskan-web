@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
     deposit_paid,
     created_at,
     unit:units (id, unit_number),
-    building:buildings (id, name_ar, name_en, main_image, category, city, address_text, host_id)
+    building:buildings (id, name_ar, name_en, main_image, category, city, address_text, contact_phone, host_id)
   `
 
   let request = supabase.from('bookings').select(select).order('created_at', { ascending: false })

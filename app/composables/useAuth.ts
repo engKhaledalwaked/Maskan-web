@@ -24,7 +24,7 @@ function isSafeInternalPath(value: string) {
 }
 
 function isOwnerPath(value: string) {
-  const pathname = value.split(/[?#]/, 1)[0].replace(/^\/(ar|en)(?=\/|$)/, '')
+  const pathname = (value.split(/[?#]/, 1)[0] || '').replace(/^\/(ar|en)(?=\/|$)/, '')
   return pathname === '/owner' || pathname.startsWith('/owner/')
 }
 
@@ -45,7 +45,6 @@ function decodeTokenExp(token: string): number | null {
 
 export function useAuth() {
   const router = useRouter()
-  const route = useRoute()
   const localePath = useLocalePath()
 
   // Keep the browser cookie longer than Supabase's session controls so token
@@ -230,7 +229,11 @@ export function useAuth() {
         await fetchProfile()
         await router.push(resolvePostAuthPath())
       } else {
-        await router.push(localePath('/auth/login'))
+        const redirect = resolvePostAuthPath()
+        await router.push({
+          path: localePath('/auth/login'),
+          query: { redirect },
+        })
       }
       return { success: true, user: user.value || response.data?.user }
     } catch (e) {
@@ -331,7 +334,7 @@ export function useAuth() {
   }
 
   type OtpChannel = 'phone' | 'email'
-  type OtpPurpose = 'registration' | 'password_change' | 'phone_change' | 'email_change'
+  type OtpPurpose = 'registration' | 'password_change' | 'password_reset' | 'phone_change' | 'email_change'
 
   async function requestOtp(identifier: string, channel: OtpChannel, purpose: OtpPurpose) {
     try {
@@ -372,6 +375,32 @@ export function useAuth() {
       return { success: true }
     } catch {
       error.value = 'تعذّر تغيير كلمة المرور'
+      return { success: false, error: error.value }
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function resetPasswordWithOtp(payload: {
+    identifier: string
+    channel: OtpChannel
+    newPassword: string
+    code: string
+  }) {
+    isLoading.value = true
+    error.value = null
+    try {
+      const response = await $fetch<ApiResponse<{ updated: boolean }>>('/api/auth/reset-password', {
+        method: 'POST',
+        body: payload,
+      })
+      if (!response.success) {
+        error.value = response.error?.message || 'تعذّر إعادة تعيين كلمة المرور'
+        return { success: false, error: error.value }
+      }
+      return { success: true }
+    } catch (resetError: any) {
+      error.value = resetError?.data?.error?.message || 'تعذّر إعادة تعيين كلمة المرور'
       return { success: false, error: error.value }
     } finally {
       isLoading.value = false
@@ -425,14 +454,20 @@ export function useAuth() {
   }
 
   function resolvePostAuthPath() {
-    const redirect = route.query.redirect || route.query.returnTo
+    // Reading the router's current route lazily avoids calling `useRoute()` from
+    // route middleware, while still preserving deep links through auth flows.
+    const currentRoute = router.currentRoute.value
+    const redirect = currentRoute.query.redirect || currentRoute.query.returnTo
     const value = Array.isArray(redirect) ? redirect[0] : redirect
 
     if (typeof value === 'string' && isSafeInternalPath(value)) {
       // A host may only be returned to its own protected area. This preserves a
       // requested /owner/* deep link without letting a query parameter steer a
       // host session into an unrelated flow.
-      if (user.value?.role !== 'host' || isOwnerPath(value)) {
+      const mayUseRedirect = user.value?.role === 'host'
+        ? isOwnerPath(value)
+        : !isOwnerPath(value)
+      if (mayUseRedirect) {
         return value
       }
     }
@@ -458,6 +493,7 @@ export function useAuth() {
     scheduleTokenRefresh,
     requestOtp,
     changePasswordWithOtp,
+    resetPasswordWithOtp,
     changePhoneWithOtp,
     changeEmailWithOtp,
   }

@@ -22,7 +22,7 @@ function normalizeTarget(target: string, channel: 'phone' | 'email'): string {
 export async function consumeVerifiedOtp(params: {
   identifier: string
   channel: 'phone' | 'email'
-  purpose: 'registration' | 'password_change' | 'phone_change' | 'email_change'
+  purpose: 'registration' | 'password_change' | 'password_reset' | 'phone_change' | 'email_change'
   code?: string
 }): Promise<boolean> {
   const target = normalizeTarget(params.identifier, params.channel)
@@ -42,9 +42,17 @@ export async function consumeVerifiedOtp(params: {
   if (error || !data) return false
 
   if (params.code && data.code !== params.code.trim()) return false
-  if (new Date(data.expires_at).getTime() + 5 * 60_000 < Date.now()) return false
+  if (new Date(data.expires_at).getTime() < Date.now()) return false
 
-  // Consume the OTP so it cannot be replayed.
-  await supabase.from('otp_verifications').delete().eq('id', data.id)
-  return true
+  // Delete before applying the protected mutation. Requiring the deleted row
+  // makes concurrent requests race safely: only one of them can consume it.
+  const { data: consumed, error: consumeError } = await supabase
+    .from('otp_verifications')
+    .delete()
+    .eq('id', data.id)
+    .eq('verified', true)
+    .select('id')
+    .maybeSingle()
+
+  return !consumeError && consumed?.id === data.id
 }

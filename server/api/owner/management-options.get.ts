@@ -1,7 +1,10 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
 import { errorResponse, successResponse, unauthorizedResponse } from '../../utils/helpers'
-import { getOwnerManagementEntitlements } from '../../utils/owner-subscription'
+import {
+  getEffectiveManagedUnitIds,
+  getOwnerManagementEntitlements,
+} from '../../utils/owner-subscription'
 import { resolveOwnerImage } from '../../utils/owner-images'
 
 export default defineEventHandler(async (event) => {
@@ -9,7 +12,7 @@ export default defineEventHandler(async (event) => {
   const user = await getCurrentUser(supabase)
   if (!user) return unauthorizedResponse()
 
-  const [buildingsResult, managedResult, entitlements, changeRequestResult] = await Promise.all([
+  const [buildingsResult, entitlements, changeRequestResult] = await Promise.all([
     supabase
       .from('buildings')
       .select(`
@@ -18,7 +21,6 @@ export default defineEventHandler(async (event) => {
       `)
       .eq('host_id', user.id)
       .order('created_at', { ascending: true }),
-    supabase.from('managed_units').select('unit_id').eq('host_id', user.id),
     getOwnerManagementEntitlements(supabase, user.id),
     supabase
       .from('managed_unit_change_requests')
@@ -33,6 +35,11 @@ export default defineEventHandler(async (event) => {
   if (buildingsResult.error) {
     return errorResponse('MANAGEMENT_OPTIONS_FAILED', 'تعذر جلب الشقق')
   }
+  const managedResult = await getEffectiveManagedUnitIds(
+    supabase,
+    user.id,
+    entitlements.managedUnitsLimit,
+  )
   const managementStorageAvailable = !managedResult.error
   if (managedResult.error) {
     const migrationMissing = managedResult.error.code === '42P01'
@@ -44,9 +51,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const buildings = buildingsResult.data
-  const managed = managedResult.data || []
-
-  const managedIds = new Set((managed || []).map((row: any) => row.unit_id))
+  const managedIds = managedResult.unitIds
   const properties = (buildings || []).map((building: any) => ({
     id: building.id,
     name: building.name_ar,

@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '../../utils/supabase'
+import { isPublicDemoCatalogId } from '../../../shared/demoProperties'
 import { getCurrentUser } from '../../utils/auth'
 import {
   errorResponse,
@@ -7,31 +8,29 @@ import {
   unauthorizedResponse,
   validationErrorResponse,
 } from '../../utils/helpers'
+import {
+  MINIMUM_STAY_DAYS,
+  ammanTodayIso,
+  dateOnlyToDayIndex,
+  estimatedBookingTotal,
+  stayLengthInDays,
+  type BookingRentalType,
+} from '../../../shared/bookingDates'
 
 interface Body {
   unitId?: string
-  rentalType?: 'daily' | 'weekly' | 'monthly' | 'yearly'
+  rentalType?: BookingRentalType
   startDate?: string
   endDate?: string
 }
 
-const RENTAL_TYPES = ['daily', 'weekly', 'monthly', 'yearly']
+const RENTAL_TYPES: BookingRentalType[] = ['daily', 'weekly', 'monthly', 'yearly']
 
-const PRICE_FIELDS: Record<string, string> = {
+const PRICE_FIELDS: Record<BookingRentalType, 'price_daily' | 'price_weekly' | 'price_monthly' | 'price_yearly'> = {
   daily: 'price_daily',
   weekly: 'price_weekly',
   monthly: 'price_monthly',
   yearly: 'price_yearly',
-}
-
-function unitsBetween(rentalType: string, start: Date, end: Date): number {
-  const dayMs = 86400_000
-  const days = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / dayMs))
-  if (rentalType === 'daily') return days
-  if (rentalType === 'weekly') return Math.max(1, Math.ceil(days / 7))
-  if (rentalType === 'monthly') return Math.max(1, Math.ceil(days / 30))
-  if (rentalType === 'yearly') return Math.max(1, Math.ceil(days / 365))
-  return 1
 }
 
 export default defineEventHandler(async (event) => {
@@ -57,30 +56,50 @@ export default defineEventHandler(async (event) => {
   const body = (await readBody(event)) as Body
   const errors: Record<string, string[]> = {}
   if (!body.unitId) errors.unitId = ['الشقة مطلوبة']
-  if (!body.rentalType || !RENTAL_TYPES.includes(body.rentalType)) {
+  if (!body.rentalType || !RENTAL_TYPES.includes(body.rentalType as BookingRentalType)) {
     errors.rentalType = ['نوع الإيجار غير صالح']
   }
   if (!body.startDate) errors.startDate = ['تاريخ البداية مطلوب']
   if (!body.endDate) errors.endDate = ['تاريخ النهاية مطلوب']
   if (Object.keys(errors).length) return validationErrorResponse(errors)
 
-  const start = new Date(body.startDate!)
-  const end = new Date(body.endDate!)
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+  const rentalType = body.rentalType as BookingRentalType
+  const startDay = dateOnlyToDayIndex(body.startDate!)
+  const endDay = dateOnlyToDayIndex(body.endDate!)
+  if (startDay === null || endDay === null || endDay <= startDay) {
     return validationErrorResponse({ endDate: ['تاريخ النهاية يجب أن يكون بعد تاريخ البداية'] })
   }
-  if (start.getTime() < Date.now() - 86400_000) {
+  const todayInAmman = dateOnlyToDayIndex(ammanTodayIso())!
+  if (startDay < todayInAmman) {
     return validationErrorResponse({ startDate: ['تاريخ البداية لا يمكن أن يكون في الماضي'] })
   }
+  const stayDays = stayLengthInDays(body.startDate!, body.endDate!)
+  if (stayDays < MINIMUM_STAY_DAYS[rentalType]) {
+    return validationErrorResponse({
+      endDate: [`الحد الأدنى لهذا النوع من الإيجار هو ${MINIMUM_STAY_DAYS[rentalType]} يوم`],
+    })
+  }
 
-  const priceField = PRICE_FIELDS[body.rentalType!]
-  const { data: unit, error: unitErr } = await supabase
+  const priceField = PRICE_FIELDS[rentalType]
+  const { data: rawUnit, error: unitErr } = await supabase
     .from('units')
-    .select(`id, building_id, status, is_locked, ${priceField}, building:buildings (is_active)`)
+    .select(`
+      id,
+      building_id,
+      status,
+      is_locked,
+      rental_types,
+      price_daily,
+      price_weekly,
+      price_monthly,
+      price_yearly,
+      building:buildings (id, host_id, is_active, name_ar, name_en)
+    `)
     .eq('id', body.unitId)
     .maybeSingle()
 
   if (unitErr) return errorResponse('UNIT_LOOKUP_FAILED', unitErr.message)
+  const unit = rawUnit as any
   if (!unit) return errorResponse('UNIT_NOT_FOUND', 'لم يتم العثور على الشقة')
   if (unit.status !== 'available') {
     return errorResponse('UNIT_UNAVAILABLE', 'الشقة غير متاحة للحجز حالياً')
@@ -94,18 +113,33 @@ export default defineEventHandler(async (event) => {
   if (!building?.is_active) {
     return errorResponse('PROPERTY_UNAVAILABLE', 'العقار غير متاح للحجز حالياً')
   }
+  if (isDemoBuilding(building)) {
+    return errorResponse('DEMO_PROPERTY', 'هذا إعلان تجريبي ولا يقبل طلبات حجز حقيقية')
+  }
+
+  const allowedRentalTypes = Array.isArray((unit as any).rental_types)
+    ? (unit as any).rental_types
+    : []
+  if (allowedRentalTypes.length && !allowedRentalTypes.includes(rentalType)) {
+    return validationErrorResponse({ rentalType: ['نوع الإيجار غير متاح لهذه الشقة'] })
+  }
 
   const unitPrice = Number((unit as any)[priceField])
   if (!unitPrice) {
     return errorResponse('PRICE_UNAVAILABLE', 'لا يتوفر سعر لهذا النوع من الإيجار')
   }
 
-  const totalPrice = +(unitPrice * unitsBetween(body.rentalType!, start, end)).toFixed(2)
+  const totalPrice = estimatedBookingTotal(
+    unitPrice,
+    rentalType,
+    body.startDate!,
+    body.endDate!,
+  )
 
   const { data: bookingId, error: rpcErr } = await supabase.rpc('initiate_booking_with_lock', {
     p_unit_id: unit.id,
     p_tenant_id: user.id,
-    p_rental_type: body.rentalType,
+    p_rental_type: rentalType,
     p_start_date: body.startDate,
     p_end_date: body.endDate,
     p_total_price: totalPrice,
@@ -125,3 +159,9 @@ export default defineEventHandler(async (event) => {
     'تم إنشاء طلب الحجز',
   )
 })
+
+function isDemoBuilding(building: Record<string, any>) {
+  const name = [building.name_ar, building.name_en].filter(Boolean).join(' ')
+  return isPublicDemoCatalogId(building.id)
+    || /(?:^|\s)(?:تجريبي(?:ة)?|demo)(?:\s|$)/i.test(name)
+}

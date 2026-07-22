@@ -1,9 +1,11 @@
 <template>
-  <div class="bell-wrapper" v-click-away="close">
+  <div class="bell-wrapper" v-click-away="() => close()">
     <button
       class="bell-btn"
       :aria-label="$t('notifications.title')"
       :aria-expanded="open"
+      aria-haspopup="dialog"
+      aria-controls="notification-panel"
       @click="toggle"
     >
       <MaskanIcon name="bell" size="22px" mode="dark" />
@@ -11,7 +13,7 @@
     </button>
 
     <Transition name="bell-pop">
-      <div v-if="open" class="bell-panel" role="menu">
+      <div id="notification-panel" v-if="open" ref="panel" class="bell-panel" role="dialog" aria-modal="false" :aria-label="$t('notifications.title')" tabindex="-1" @keydown.esc.stop="close(true)">
         <header class="bell-head">
           <h3>{{ $t('notifications.title') }}</h3>
           <button v-if="unreadCount > 0" class="btn-link" type="button" @click="markAllRead">
@@ -20,24 +22,20 @@
         </header>
 
         <ul v-if="notifications.length" class="bell-list">
-          <li
-            v-for="n in notifications.slice(0, 8)"
-            :key="n.id"
-            class="bell-item"
-            :class="{ unread: !n.is_read }"
-            @click="onNotificationClick(n)"
-          >
-            <strong>{{ locale === 'ar' ? n.title_ar : n.title_en }}</strong>
-            <p v-if="locale === 'ar' ? n.body_ar : n.body_en">
-              {{ locale === 'ar' ? n.body_ar : n.body_en }}
-            </p>
-            <small>{{ formatRelative(n.created_at) }}</small>
+          <li v-for="n in notifications.slice(0, 8)" :key="n.id">
+            <button type="button" class="bell-item" :class="{ unread: !n.is_read }" @click="onNotificationClick(n)">
+              <strong>{{ locale === 'ar' ? n.title_ar : n.title_en }}</strong>
+              <span v-if="locale === 'ar' ? n.body_ar : n.body_en" class="bell-copy">
+                {{ locale === 'ar' ? n.body_ar : n.body_en }}
+              </span>
+              <small><bdi>{{ formatRelative(n.created_at) }}</bdi></small>
+            </button>
           </li>
         </ul>
 
         <p v-else class="bell-empty">{{ $t('notifications.empty') }}</p>
 
-        <NuxtLink :to="localePath('/notifications')" class="bell-foot" @click="close">
+        <NuxtLink :to="localePath('/notifications')" class="bell-foot" @click="close()">
           {{ $t('notifications.see_all') }}
         </NuxtLink>
       </div>
@@ -60,16 +58,19 @@ const {
 const { isAuthenticated } = useAuth()
 
 const open = ref(false)
+const panel = ref<HTMLElement | null>(null)
 
 function toggle() {
   open.value = !open.value
   if (open.value && !notifications.value.length) {
     fetchNotifications({ limit: 10 })
   }
+  if (open.value) nextTick(() => panel.value?.focus())
 }
 
-function close() {
+function close(restoreFocus = false) {
   open.value = false
+  if (restoreFocus) nextTick(() => document.querySelector<HTMLElement>('.bell-btn')?.focus())
 }
 
 async function onNotificationClick(notification: any) {
@@ -97,15 +98,20 @@ function formatRelative(value: string) {
   return t('notifications.days_ago', { n: days })
 }
 
+const clickAwayHandlers = new WeakMap<HTMLElement, (event: MouseEvent) => void>()
+
 const vClickAway = {
   mounted(el: HTMLElement, binding: any) {
-    el.__clickAway__ = (event: MouseEvent) => {
+    const handler = (event: MouseEvent) => {
       if (!el.contains(event.target as Node)) binding.value()
     }
-    document.addEventListener('click', el.__clickAway__)
+    clickAwayHandlers.set(el, handler)
+    document.addEventListener('click', handler)
   },
   unmounted(el: HTMLElement) {
-    if (el.__clickAway__) document.removeEventListener('click', el.__clickAway__)
+    const handler = clickAwayHandlers.get(el)
+    if (handler) document.removeEventListener('click', handler)
+    clickAwayHandlers.delete(el)
   },
 }
 
@@ -203,11 +209,17 @@ watch(isAuthenticated, (auth) => {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  width: 100%;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: start;
 }
 .bell-item:hover { background: var(--color-surface-hover); }
 .bell-item.unread { background: rgba(255, 107, 53, 0.06); }
 .bell-item strong { color: var(--color-text-primary); font-size: var(--fs-sm); }
-.bell-item p { margin: 0; color: var(--color-text-secondary); font-size: var(--fs-xs); line-height: 1.5; }
+.bell-copy { color: var(--color-text-secondary); font-size: var(--fs-xs); line-height: 1.5; }
 .bell-item small { color: var(--color-text-tertiary); font-size: 11px; }
 
 .bell-empty {

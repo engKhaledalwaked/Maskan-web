@@ -6,6 +6,7 @@ import {
   unauthorizedResponse,
   validationErrorResponse,
 } from '../../utils/helpers'
+import { parsePositiveLocalizedNumber } from '../../../shared/numericInput'
 
 type RentalType = 'daily' | 'weekly' | 'monthly' | 'yearly'
 
@@ -35,6 +36,12 @@ export default defineEventHandler(async (event) => {
   const errors: Record<string, string[]> = {}
   const rentalTypes = normalizeRentalTypes(body.rentalTypes)
   const prices = body.prices || {}
+  const parsedPrices: Record<RentalType, number | null> = {
+    daily: parsePositiveLocalizedNumber(prices.daily),
+    weekly: parsePositiveLocalizedNumber(prices.weekly),
+    monthly: parsePositiveLocalizedNumber(prices.monthly),
+    yearly: parsePositiveLocalizedNumber(prices.yearly),
+  }
 
   if (!body.name || String(body.name).trim().length > 100) {
     errors.name = ['اسم العقار مطلوب ويجب ألا يتجاوز 100 حرف']
@@ -48,7 +55,7 @@ export default defineEventHandler(async (event) => {
   if (!rentalTypes.length) errors.rentalTypes = ['اختر نوع إيجار واحد على الأقل']
 
   rentalTypes.forEach((type) => {
-    if (!Number(prices[type])) {
+    if (parsedPrices[type] === null) {
       errors[`price_${type}`] = ['السعر مطلوب لكل نوع إيجار محدد']
     }
   })
@@ -116,10 +123,10 @@ export default defineEventHandler(async (event) => {
       floor_id: floor.id,
       building_id: building.id,
       unit_number: isSingleUnit ? '1' : `${floorInput.floorNumber}-${index + 1}`,
-      price_daily: nullableNumber(prices.daily),
-      price_weekly: nullableNumber(prices.weekly),
-      price_monthly: nullableNumber(prices.monthly),
-      price_yearly: nullableNumber(prices.yearly),
+      price_daily: parsedPrices.daily,
+      price_weekly: parsedPrices.weekly,
+      price_monthly: parsedPrices.monthly,
+      price_yearly: parsedPrices.yearly,
       rental_types: rentalTypes,
       status: 'available',
       bedrooms: Number(body.bedrooms || 1),

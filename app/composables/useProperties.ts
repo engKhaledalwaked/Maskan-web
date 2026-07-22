@@ -1,9 +1,19 @@
 import type { ApiResponse, Property, PropertyFilters } from '~/types'
 
+export type PropertySort = 'recommended' | 'price_low' | 'price_high' | 'rating' | 'newest'
+
+export interface PropertySearchFilters extends PropertyFilters {
+  search?: string
+  sort?: PropertySort
+  bedrooms?: number
+  amenities?: string[]
+}
+
 export function useProperties() {
   const router = useRouter()
   const route = useRoute()
   const localePath = useLocalePath()
+  const { locale, t } = useI18n()
   const { isAuthenticated, loadStoredSession, getAuthHeaders, ensureValidToken } = useAuth()
 
   const properties = ref<Property[]>([])
@@ -12,7 +22,8 @@ export function useProperties() {
   const error = ref<string | null>(null)
   const usingFallback = ref(false)
   const hasLoaded = ref(false)
-  const lastFilters = ref<PropertyFilters | undefined>()
+  const lastFilters = ref<PropertySearchFilters | undefined>()
+  let latestRequest = 0
   const pagination = ref({
     page: 1,
     perPage: 12,
@@ -20,9 +31,13 @@ export function useProperties() {
     totalPages: 0,
   })
 
-  async function fetchProperties(filters?: PropertyFilters, options: { append?: boolean } = {}) {
+  async function fetchProperties(filters?: PropertySearchFilters, options: { append?: boolean } = {}) {
+    const requestId = ++latestRequest
     if (filters !== undefined) {
-      lastFilters.value = filters
+      lastFilters.value = {
+        ...filters,
+        amenities: filters.amenities ? [...filters.amenities] : undefined,
+      }
     }
 
     if (options.append) {
@@ -49,13 +64,20 @@ export function useProperties() {
           rentalType: filters?.rentalType,
           minPrice: filters?.minPrice,
           maxPrice: filters?.maxPrice,
+          bedrooms: filters?.bedrooms,
+          amenities: filters?.amenities?.join(','),
+          search: filters?.search,
+          sort: filters?.sort,
+          locale: locale.value,
           page: pagination.value.page,
           perPage: pagination.value.perPage,
         },
       })
 
+      if (requestId !== latestRequest) return
+
       if (!response.success || !response.data) {
-        error.value = response.error?.message || 'فشل في جلب العقارات'
+        error.value = response.error?.message || t('explore.load_failed')
         return
       }
 
@@ -67,12 +89,15 @@ export function useProperties() {
       pagination.value.perPage = response.data.perPage
       pagination.value.totalPages = response.data.totalPages
       usingFallback.value = Boolean(response.data.fallback)
-    } catch (e) {
-      error.value = 'حدث خطأ في جلب العقارات'
+    } catch {
+      if (requestId !== latestRequest) return
+      error.value = t('explore.load_failed')
     } finally {
-      isLoading.value = false
-      isLoadingMore.value = false
-      hasLoaded.value = true
+      if (requestId === latestRequest) {
+        isLoading.value = false
+        isLoadingMore.value = false
+        hasLoaded.value = true
+      }
     }
   }
 
@@ -84,17 +109,18 @@ export function useProperties() {
       await ensureValidToken()
       const response = await $fetch<ApiResponse<{ property: Property, fallback?: boolean }>>(`/api/properties/${id}`, {
         headers: await getAuthHeaders(),
+        query: { locale: locale.value },
       })
 
       if (!response.success || !response.data?.property) {
-        error.value = response.error?.message || 'فشل في جلب تفاصيل العقار'
+        error.value = response.error?.message || t('explore.detail_load_failed')
         return null
       }
 
       usingFallback.value = Boolean(response.data.fallback)
       return response.data.property
     } catch (e) {
-      error.value = 'حدث خطأ في جلب تفاصيل العقار'
+      error.value = t('explore.detail_load_failed')
       return null
     } finally {
       isLoading.value = false
@@ -130,7 +156,7 @@ export function useProperties() {
 
       if (!response.success) {
         if (property) property.saved = previousState
-        error.value = response.error?.message || 'تعذر تحديث المفضلة'
+        error.value = response.error?.message || t('explore.favorite_failed')
         return null
       }
 
@@ -142,7 +168,7 @@ export function useProperties() {
       return saved
     } catch (e) {
       if (property) property.saved = previousState
-      error.value = 'تعذر تحديث المفضلة'
+      error.value = t('explore.favorite_failed')
       return null
     }
   }
@@ -171,14 +197,14 @@ export function useProperties() {
       })
 
       if (!response.success || !response.data) {
-        error.value = response.error?.message || 'فشل في جلب المفضلة'
+        error.value = response.error?.message || t('explore.favorites_load_failed')
         return
       }
 
       properties.value = response.data.properties
       hasLoaded.value = true
     } catch (e) {
-      error.value = 'فشل في جلب المفضلة'
+      error.value = t('explore.favorites_load_failed')
     } finally {
       isLoading.value = false
       hasLoaded.value = true

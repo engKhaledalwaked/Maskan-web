@@ -2,7 +2,7 @@ export default defineNuxtRouteMiddleware(async () => {
   const { user, isAuthenticated, loadStoredSession } = useAuth()
   const localePath = useLocalePath()
 
-  if (import.meta.client && !isAuthenticated.value) {
+  if (!isAuthenticated.value) {
     await loadStoredSession()
   }
 

@@ -4,7 +4,7 @@ import {
   buildingSelect,
   getFallbackPropertyById,
   isDatabaseSchemaMissingError,
-  mapBuildingToProperty,
+  localizeBuildingProperty,
 } from '../../utils/properties'
 import { getCurrentUser, getMetadataFavoriteIds } from '../../utils/auth'
 
@@ -16,6 +16,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const supabase = getSupabaseClient(event)
+  const query = getQuery(event)
   const user = await getCurrentUser(supabase)
 
   const { data, error } = await supabase
@@ -46,7 +47,7 @@ export default defineEventHandler(async (event) => {
     return notFoundResponse('العقار')
   }
 
-  const property = mapBuildingToProperty(data)
+  const property = localizeBuildingProperty(data, query.locale)
 
   if (user) {
     const { data: favorite, error: favoriteError } = await supabase

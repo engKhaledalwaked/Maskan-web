@@ -6,25 +6,39 @@ import {
   validationErrorResponse,
 } from '../../utils/helpers'
 
+const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
+const ALLOWED_INTERESTS = new Set(['student', 'tourist', 'residential'])
+
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
 
   const errors: Record<string, string[]> = {}
 
-  if (!body.phone) {
+  const phoneE164 = normalizeJordanPhone(String(body.phone || ''))
+  const firstName = String(body.firstName || '').trim()
+  const lastName = String(body.lastName || '').trim()
+  const email = typeof body.email === 'string' && body.email.trim()
+    ? body.email.trim().toLowerCase()
+    : undefined
+
+  if (!/^\+9627\d{8}$/.test(phoneE164)) {
     errors.phone = ['رقم الهاتف مطلوب']
   }
 
-  if (!body.password || body.password.length < 8) {
-    errors.password = ['كلمة المرور يجب أن تكون 8 أحرف على الأقل']
+  if (!body.password || !STRONG_PASSWORD.test(body.password)) {
+    errors.password = ['كلمة المرور لا تستوفي شروط الأمان']
   }
 
-  if (!body.firstName) {
+  if (!firstName || firstName.length > 80) {
     errors.firstName = ['الاسم الأول مطلوب']
   }
 
-  if (!body.lastName) {
+  if (!lastName || lastName.length > 80) {
     errors.lastName = ['الاسم الأخير مطلوب']
+  }
+
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = ['البريد الإلكتروني غير صالح']
   }
 
   if (Object.keys(errors).length > 0) {
@@ -32,7 +46,6 @@ export default defineEventHandler(async (event) => {
   }
 
   // Confirm OTP for the phone number was verified.
-  const phoneE164 = normalizeJordanPhone(String(body.phone))
   const phoneVerified = await consumeVerifiedOtp({
     identifier: phoneE164,
     channel: 'phone',
@@ -45,21 +58,6 @@ export default defineEventHandler(async (event) => {
     )
   }
 
-  // If email was provided, require an OTP for it too.
-  if (body.email) {
-    const emailVerified = await consumeVerifiedOtp({
-      identifier: String(body.email),
-      channel: 'email',
-      purpose: 'registration',
-    })
-    if (!emailVerified) {
-      return errorResponse(
-        'OTP_REQUIRED',
-        'يجب التحقق من البريد الإلكتروني عبر رمز التحقق قبل إنشاء الحساب',
-      )
-    }
-  }
-
   const supabase = getSupabaseRefreshClient()
 
   const { data, error } = await supabase.auth.signUp({
@@ -67,12 +65,16 @@ export default defineEventHandler(async (event) => {
     password: body.password,
     options: {
       data: {
-        first_name: body.firstName,
-        last_name: body.lastName,
-        role: body.role || 'tenant',
-        phone: body.phone,
-        email: body.email || null,
-        primary_interest: body.interests || [],
+        first_name: firstName,
+        last_name: lastName,
+        // Public registration always creates a tenant. Host access is granted
+        // only through the separately reviewed host-request workflow.
+        role: 'tenant',
+        phone: phoneE164,
+        email: email || null,
+        primary_interest: Array.isArray(body.interests)
+          ? body.interests.filter((value: unknown): value is string => typeof value === 'string' && ALLOWED_INTERESTS.has(value))
+          : [],
       },
     },
   })

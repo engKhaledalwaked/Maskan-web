@@ -42,10 +42,19 @@ export default defineEventHandler(async (event) => {
         role: metadata.role || 'tenant',
         verified: Boolean(user.email_confirmed_at || user.phone_confirmed_at),
         hasIdDocuments: false,
+        identityStatus: 'missing',
+        identityRejectionReason: null,
         createdAt: user.created_at,
       },
     })
   }
+
+  const hasIdDocuments = Boolean(profile.id_front_path && profile.id_back_path)
+  const identityStatus = normalizeIdentityStatus(
+    profile.identity_verification_status,
+    hasIdDocuments,
+    Boolean(profile.is_verified),
+  )
 
   return successResponse({
     user: {
@@ -57,8 +66,18 @@ export default defineEventHandler(async (event) => {
       avatar: profile.avatar_url,
       role: profile.role,
       verified: profile.is_verified,
-      hasIdDocuments: Boolean(profile.id_front_path && profile.id_back_path),
+      hasIdDocuments,
+      identityStatus,
+      identityRejectionReason: identityStatus === 'rejected' ? profile.identity_rejection_reason || null : null,
       createdAt: profile.created_at,
     },
   })
 })
+
+function normalizeIdentityStatus(value: unknown, hasDocuments: boolean, verified: boolean) {
+  if (['missing', 'pending', 'verified', 'rejected'].includes(String(value))) {
+    return String(value)
+  }
+  if (!hasDocuments) return 'missing'
+  return verified ? 'verified' : 'pending'
+}

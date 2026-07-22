@@ -54,7 +54,7 @@
               <span>{{ $t('owner.home.monthly_booking_value_hint') }}</span>
             </template>
             <template v-else>
-              <strong class="blurred-value">1,280 JOD</strong>
+              <strong class="blurred-value">{{ formatPrice(1280) }}</strong>
               <NuxtLink :to="localePath('/owner/subscription')" class="locked-action"><MaskanIcon name="shield" size="16px" /> {{ $t('owner.home.unlock_advanced') }}</NuxtLink>
             </template>
           </article>

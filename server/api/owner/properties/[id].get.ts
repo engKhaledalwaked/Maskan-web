@@ -7,7 +7,11 @@ import {
   unauthorizedResponse,
 } from '../../../utils/helpers'
 import { resolveOwnerImage } from '../../../utils/owner-images'
-import { getOwnerManagementEntitlements } from '../../../utils/owner-subscription'
+import {
+  getEffectiveManagedUnitIds,
+  getOwnerManagementEntitlements,
+} from '../../../utils/owner-subscription'
+import { getEffectiveBoostLevel } from '../../../../shared/boostPricing'
 
 export default defineEventHandler(async (event) => {
   const supabase = getSupabaseClient(event)
@@ -19,7 +23,7 @@ export default defineEventHandler(async (event) => {
 
   const { data: building, error: buildingError } = await supabase
     .from('buildings')
-    .select('id, host_id, name_ar, category, address_text, city, main_image, images, boost_expires_at, avg_rating')
+    .select('id, host_id, name_ar, category, address_text, city, main_image, images, boost_level, boost_expires_at, avg_rating')
     .eq('id', propertyId)
     .eq('host_id', user.id)
     .maybeSingle()
@@ -50,14 +54,14 @@ export default defineEventHandler(async (event) => {
   let bookings: any[] = []
   if (unitIds.length) {
     const [managedResult, bookingsResult] = await Promise.all([
-      supabase.from('managed_units').select('unit_id').eq('host_id', user.id).in('unit_id', unitIds),
+      getEffectiveManagedUnitIds(supabase, user.id, entitlements.managedUnitsLimit),
       supabase
         .from('bookings')
         .select('id, unit_id, start_date, end_date, total_price, rental_type, status, created_at, tenant:profiles!bookings_tenant_id_fkey(first_name, last_name, phone, email, avatar_url)')
         .in('unit_id', unitIds)
         .order('created_at', { ascending: false }),
     ])
-    managedIds = new Set((managedResult.data || []).map((row) => row.unit_id))
+    managedIds = managedResult.unitIds
     bookings = bookingsResult.data || []
   }
 
@@ -119,6 +123,7 @@ export default defineEventHandler(async (event) => {
         .filter((booking) => ['confirmed', 'completed'].includes(booking.status) && String(booking.created_at).startsWith(currentMonth))
         .reduce((sum, booking) => sum + Number(booking.total_price || 0), 0)
     : null
+  const boostLevel = getEffectiveBoostLevel(building.boost_level, building.boost_expires_at)
 
   return successResponse({
     property: {
@@ -128,7 +133,9 @@ export default defineEventHandler(async (event) => {
       city: building.city,
       address: building.address_text,
       image: resolveOwnerImage(building.main_image || building.images?.[0], building.category, building.id),
-      featured: Boolean(building.boost_expires_at && new Date(building.boost_expires_at) > new Date()),
+      featured: Boolean(boostLevel),
+      boostLevel,
+      boostExpiresAt: boostLevel ? building.boost_expires_at : null,
       rating: Number(building.avg_rating || 0),
       units: mappedUnits,
       unitsCount: units.length,

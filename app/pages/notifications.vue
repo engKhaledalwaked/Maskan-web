@@ -19,23 +19,24 @@
       </div>
 
       <ul v-else class="notif-list">
-        <li
-          v-for="n in notifications"
-          :key="n.id"
-          class="notif-item"
-          :class="{ unread: !n.is_read }"
-          @click="open(n)"
-        >
-          <div class="notif-icon">
-            <MaskanIcon :name="iconFor(n.type)" size="22px" />
-          </div>
-          <div class="notif-body">
-            <strong>{{ locale === 'ar' ? n.title_ar : n.title_en }}</strong>
-            <p v-if="locale === 'ar' ? n.body_ar : n.body_en">
-              {{ locale === 'ar' ? n.body_ar : n.body_en }}
-            </p>
-            <small>{{ formatDate(n.created_at) }}</small>
-          </div>
+        <li v-for="n in notifications" :key="n.id">
+          <button
+            type="button"
+            class="notif-item"
+            :class="{ unread: !n.is_read }"
+            @click="open(n)"
+          >
+            <span class="notif-icon">
+              <MaskanIcon :name="iconFor(n.type)" size="22px" />
+            </span>
+            <span class="notif-body">
+              <strong>{{ locale === 'ar' ? n.title_ar : n.title_en }}</strong>
+              <span v-if="locale === 'ar' ? n.body_ar : n.body_en" class="notif-copy">
+                {{ locale === 'ar' ? n.body_ar : n.body_en }}
+              </span>
+              <small><bdi>{{ formatDate(n.created_at) }}</bdi></small>
+            </span>
+          </button>
         </li>
       </ul>
     </div>
@@ -71,7 +72,7 @@ function iconFor(type: string): string {
   if (type === 'review_received') return 'review'
   if (type.startsWith('payment')) return 'wallet'
   if (type === 'host_approved') return 'check'
-  if (type === 'host_rejected') return 'cross'
+  if (type === 'host_rejected') return 'shield'
   if (type === 'boost_activated') return 'stats'
   return 'bell'
 }
@@ -113,6 +114,10 @@ onMounted(() => fetchNotifications({ limit: 50 }))
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: background var(--transition-fast);
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: start;
 }
 .notif-item:hover { background: var(--color-surface-hover); }
 .notif-item.unread { border-color: var(--color-cta); background: rgba(255, 107, 53, 0.04); }
@@ -127,8 +132,8 @@ onMounted(() => fetchNotifications({ limit: 50 }))
   justify-content: center;
 }
 
-.notif-body { display: flex; flex-direction: column; gap: 2px; }
+.notif-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .notif-body strong { color: var(--color-text-primary); font-size: var(--fs-sm); }
-.notif-body p { margin: 0; color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.6; }
+.notif-copy { color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.6; }
 .notif-body small { color: var(--color-text-tertiary); font-size: 11px; margin-top: 4px; }
 </style>
