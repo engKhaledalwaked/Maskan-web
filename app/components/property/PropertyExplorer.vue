@@ -24,7 +24,7 @@
 
     <nav class="category-tabs" :aria-label="$t('explore.category_tabs')">
       <button
-        v-for="option in categoryOptions"
+        v-for="option in explorerCategoryOptions"
         :key="option.value"
         type="button"
         class="category-tab"
@@ -173,143 +173,24 @@
       </button>
     </nav>
 
-    <Teleport to="body">
-      <Transition name="sheet-fade">
-        <div v-if="showFilters" class="filter-overlay" @click.self="closeFilters()" @keydown="handleDialogKeydown">
-          <section
-            id="explorer-filter-sheet"
-            ref="filterSheet"
-            class="filter-sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="filter-sheet-title"
-          >
-            <header class="filter-sheet__header">
-              <div>
-                <p>{{ $t('explore.refine_kicker') }}</p>
-                <h2 id="filter-sheet-title">{{ $t('explore.filter_title') }}</h2>
-              </div>
-              <button
-                ref="filterClose"
-                type="button"
-                class="sheet-close"
-                :aria-label="$t('common.close')"
-                @click="closeFilters()"
-              >
-                <span aria-hidden="true">×</span>
-              </button>
-            </header>
-
-            <form class="filter-form" @submit.prevent="applyFilters">
-              <label class="filter-field">
-                <span>{{ $t('tenant_home.category') }}</span>
-                <select v-model="draft.category" class="form-input" @change="normalizeDraftForCategory">
-                  <option v-for="option in categoryOptions" :key="option.value" :value="option.value">
-                    {{ $t(option.label) }}
-                  </option>
-                </select>
-              </label>
-
-              <label class="filter-field">
-                <span>{{ $t('tenant_home.city') }}</span>
-                <select v-model="draft.city" class="form-input">
-                  <option value="">{{ $t('explore.any_city') }}</option>
-                  <option v-for="city in PROPERTY_CITY_OPTIONS" :key="city.value" :value="city.value">
-                    {{ $t(`cities.${city.key}`) }}
-                  </option>
-                </select>
-              </label>
-
-              <label class="filter-field">
-                <span>{{ $t('booking.rental_type') }}</span>
-                <select v-model="draft.rentalType" class="form-input">
-                  <option value="">{{ $t('explore.any_rental_type') }}</option>
-                  <option v-for="type in rentalTypeOptions" :key="type" :value="type">
-                    {{ $t(`booking.rental_${type}`) }}
-                  </option>
-                </select>
-              </label>
-
-              <fieldset class="filter-field filter-field--wide">
-                <legend>{{ $t('explore.price_range') }}</legend>
-                <div class="price-range">
-                  <label>
-                    <span class="sr-only">{{ $t('explore.minimum_price') }}</span>
-                    <LatinNumberInput v-model="draft.minPrice" class="form-input" :placeholder="$t('common.min')" />
-                  </label>
-                  <span aria-hidden="true">—</span>
-                  <label>
-                    <span class="sr-only">{{ $t('explore.maximum_price') }}</span>
-                    <LatinNumberInput v-model="draft.maxPrice" class="form-input" :placeholder="$t('common.max')" />
-                  </label>
-                </div>
-              </fieldset>
-
-              <label
-                v-if="draft.category === 'tourist' || draft.category === 'residential' || draft.category === 'all'"
-                class="filter-field"
-              >
-                <span>{{ $t('explore.bedrooms_at_least') }}</span>
-                <select v-model="draft.bedrooms" class="form-input">
-                  <option value="">{{ $t('property.all') }}</option>
-                  <option v-for="bedroom in [1, 2, 3, 4]" :key="bedroom" :value="String(bedroom)">
-                    {{ $t('explore.bedrooms_count', { count: bedroom }) }}
-                  </option>
-                </select>
-              </label>
-
-              <fieldset v-if="amenityOptions.length" class="filter-field filter-field--wide amenities-fieldset">
-                <legend>{{ $t('explore.amenities_label') }}</legend>
-                <div class="amenity-options">
-                  <label v-for="amenity in amenityOptions" :key="amenity" class="amenity-option">
-                    <input v-model="draft.amenities" type="checkbox" :value="amenity" />
-                    <span>{{ $t(`explore.amenity_${amenity}`) }}</span>
-                  </label>
-                </div>
-              </fieldset>
-
-              <p class="category-hint filter-field--wide">
-                <MaskanIcon :name="currentCategoryIcon" size="19px" />
-                {{ draftCategoryHint }}
-              </p>
-
-              <footer class="filter-sheet__actions filter-field--wide">
-                <button type="button" class="btn btn-ghost" @click="resetDraft">
-                  {{ $t('property.reset') }}
-                </button>
-                <button type="submit" class="btn btn-primary">
-                  {{ $t('explore.show_results') }}
-                </button>
-              </footer>
-            </form>
-          </section>
-        </div>
-      </Transition>
-    </Teleport>
+    <ExplorerFilterSheet :open="showFilters" :state="active" @close="closeFilters()" @apply="applyFilters" />
   </section>
 </template>
 
 <script setup lang="ts">
-import type { Property, PropertyCategory, RentalType } from '~/types'
+import type { Property, RentalType } from '~/types'
 import type { PropertySearchFilters, PropertySort } from '~/composables/useProperties'
 import { PROPERTY_CITY_OPTIONS, normalizeCityName } from '~~/shared/cities'
 import { parseLocalizedNumber } from '~~/shared/numericInput'
+import {
+  cloneExplorerState,
+  explorerCategoryOptions,
+  rentalTypesForCategory,
+  type ExplorerCategory,
+  type ExplorerState,
+} from '~/utils/explorer'
 
-type ExplorerCategory = PropertyCategory | 'all'
 type FilterKey = 'search' | 'city' | 'rentalType' | 'minPrice' | 'maxPrice' | 'bedrooms' | 'amenities'
-
-interface ExplorerState {
-  category: ExplorerCategory
-  search: string
-  city: string
-  rentalType: RentalType | ''
-  minPrice: string
-  maxPrice: string
-  bedrooms: string
-  amenities: string[]
-  sort: PropertySort
-  page: number
-}
 
 const props = withDefaults(
   defineProps<{
@@ -326,13 +207,6 @@ const localePath = useLocalePath()
 const { locale, t } = useI18n()
 const { properties, isLoading, error, usingFallback, pagination, fetchProperties, toggleFavorite } = useProperties()
 
-const categoryOptions: Array<{ value: ExplorerCategory; label: string; icon: string }> = [
-  { value: 'all', label: 'explore.all_categories', icon: 'search' },
-  { value: 'tourist', label: 'categories.tourist', icon: 'bed' },
-  { value: 'student', label: 'categories.student', icon: 'student' },
-  { value: 'residential', label: 'categories.residential', icon: 'building' },
-]
-
 const sortOptions: Array<{ value: PropertySort; label: string }> = [
   { value: 'recommended', label: 'property.recommended' },
   { value: 'newest', label: 'explore.sort_newest' },
@@ -342,14 +216,10 @@ const sortOptions: Array<{ value: PropertySort; label: string }> = [
 ]
 
 const active = reactive<ExplorerState>(readStateFromRoute())
-const draft = reactive<ExplorerState>(cloneState(active))
 const searchDraft = ref(active.search)
 const showFilters = ref(false)
 const filterTrigger = ref<HTMLButtonElement | null>(null)
-const filterClose = ref<HTMLButtonElement | null>(null)
-const filterSheet = ref<HTMLElement | null>(null)
 let pageReady = false
-let previousBodyOverflow = ''
 
 const pageTitle = computed(() =>
   active.category === 'all'
@@ -358,32 +228,13 @@ const pageTitle = computed(() =>
 )
 
 const pageSubtitle = computed(() => t(`explore.category_help.${active.category}`))
-const draftCategoryHint = computed(() => t(`explore.category_help.${draft.category}`))
 const emptyDescription = computed(() =>
   activeFilterChips.value.length ? t('explore.empty_filtered_desc') : t('explore.empty_default_desc'),
-)
-
-const currentCategoryIcon = computed(
-  () => categoryOptions.find((option) => option.value === draft.category)?.icon || 'home',
 )
 
 const formattedTotal = computed(() => formatNumber(pagination.value.total))
 const formattedPage = computed(() => formatNumber(active.page))
 const formattedTotalPages = computed(() => formatNumber(pagination.value.totalPages))
-
-const rentalTypeOptions = computed<RentalType[]>(() => {
-  if (draft.category === 'tourist') return ['daily', 'weekly']
-  if (draft.category === 'student') return ['weekly', 'monthly', 'yearly']
-  if (draft.category === 'residential') return ['monthly', 'yearly']
-  return ['daily', 'weekly', 'monthly', 'yearly']
-})
-
-const amenityOptions = computed(() => {
-  if (draft.category === 'tourist') return ['wifi', 'ac', 'parking']
-  if (draft.category === 'student') return ['wifi', 'furnished', 'study_desk', 'parking']
-  if (draft.category === 'residential') return ['parking', 'elevator', 'ac']
-  return ['wifi', 'parking', 'ac', 'elevator', 'furnished']
-})
 
 const filterCount = computed(() => activeFilterChips.value.length)
 
@@ -421,10 +272,6 @@ watch(
 onBeforeRouteLeave(() => {
   if (!import.meta.client) return
   sessionStorage.setItem(scrollStorageKey(route.fullPath), String(window.scrollY))
-})
-
-onBeforeUnmount(() => {
-  unlockBodyScroll()
 })
 
 function queryText(value: unknown): string {
@@ -467,10 +314,6 @@ function readStateFromRoute(): ExplorerState {
     sort: validSort(route.query.sort),
     page: Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1,
   }
-}
-
-function cloneState(source: ExplorerState): ExplorerState {
-  return { ...source, amenities: [...source.amenities] }
 }
 
 async function syncFromRoute(restoreScroll: boolean) {
@@ -526,7 +369,7 @@ function buildQuery(state: ExplorerState): Record<string, string> {
 
 async function commitState(changes: Partial<ExplorerState>, options: { replace?: boolean; scroll?: boolean } = {}) {
   const next: ExplorerState = {
-    ...cloneState(active),
+    ...cloneExplorerState(active),
     ...changes,
     amenities: changes.amenities ? [...changes.amenities] : [...active.amenities],
   }
@@ -543,14 +386,7 @@ function submitSearch() {
 }
 
 function selectCategory(category: ExplorerCategory) {
-  const allowedRentalTypes =
-    category === 'tourist'
-      ? ['daily', 'weekly']
-      : category === 'student'
-        ? ['weekly', 'monthly', 'yearly']
-        : category === 'residential'
-          ? ['monthly', 'yearly']
-          : ['daily', 'weekly', 'monthly', 'yearly']
+  const allowedRentalTypes: string[] = rentalTypesForCategory(category)
   void commitState({
     category,
     rentalType: allowedRentalTypes.includes(active.rentalType) ? active.rentalType : '',
@@ -592,86 +428,18 @@ function clearFilters() {
 }
 
 function openFilters() {
-  Object.assign(draft, cloneState(active))
   showFilters.value = true
-  if (import.meta.client) {
-    previousBodyOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-  }
-  nextTick(() => filterClose.value?.focus())
 }
 
 function closeFilters(restoreFocus = true) {
   if (!showFilters.value) return
   showFilters.value = false
-  unlockBodyScroll()
   if (restoreFocus) nextTick(() => filterTrigger.value?.focus())
 }
 
-function unlockBodyScroll() {
-  if (import.meta.client && document.body.style.overflow === 'hidden') {
-    document.body.style.overflow = previousBodyOverflow
-  }
-}
-
-function resetDraft() {
-  Object.assign(draft, {
-    ...cloneState(active),
-    search: '',
-    city: '',
-    rentalType: '',
-    minPrice: '',
-    maxPrice: '',
-    bedrooms: '',
-    amenities: [],
-    sort: 'recommended',
-    page: 1,
-  })
-}
-
-function normalizeDraftForCategory() {
-  if (!rentalTypeOptions.value.includes(draft.rentalType as RentalType)) draft.rentalType = ''
-  if (draft.category === 'student') draft.bedrooms = ''
-  draft.amenities = draft.amenities.filter((amenity) => amenityOptions.value.includes(amenity))
-}
-
-function applyFilters() {
-  const minPrice = parseLocalizedNumber(draft.minPrice, { min: 0 })
-  const maxPrice = parseLocalizedNumber(draft.maxPrice, { min: 0 })
-  if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
-    const previousMin = draft.minPrice
-    draft.minPrice = draft.maxPrice
-    draft.maxPrice = previousMin
-  }
-
+function applyFilters(next: ExplorerState) {
   closeFilters(false)
-  void commitState({ ...cloneState(draft), page: 1 })
-}
-
-function handleDialogKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    closeFilters()
-    return
-  }
-  if (event.key !== 'Tab' || !filterSheet.value) return
-
-  const focusable = Array.from(
-    filterSheet.value.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-    ),
-  ).filter((element) => !element.hasAttribute('hidden'))
-  if (!focusable.length) return
-
-  const first = focusable[0]
-  const last = focusable[focusable.length - 1]
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault()
-    last?.focus()
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault()
-    first?.focus()
-  }
+  void commitState({ ...next, page: 1 })
 }
 
 async function handleFavorite(property: Property) {
@@ -711,8 +479,7 @@ function scrollStorageKey(fullPath: string): string {
   background: radial-gradient(circle at 8% 0%, rgba(255, 107, 53, 0.13), transparent 35%), var(--color-surface);
 }
 
-.explorer-kicker,
-.filter-sheet__header p {
+.explorer-kicker {
   margin: 0 0 0.25rem;
   color: var(--color-cta);
   font-size: var(--fs-xs);
@@ -794,9 +561,7 @@ function scrollStorageKey(fullPath: string): string {
 .view-button:focus-visible,
 .active-filter-chip:focus-visible,
 .clear-filters:focus-visible,
-.pagination-button:focus-visible,
-.sheet-close:focus-visible,
-.amenity-option:has(input:focus-visible) {
+.pagination-button:focus-visible {
   outline: 3px solid var(--color-cta);
   outline-offset: 2px;
 }
@@ -1070,183 +835,6 @@ function scrollStorageKey(fullPath: string): string {
   color: var(--color-text-secondary);
   font-size: var(--fs-sm);
 }
-
-.filter-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1300;
-  display: grid;
-  place-items: center;
-  padding: var(--space-md);
-  background: rgba(8, 20, 36, 0.66);
-  backdrop-filter: blur(4px);
-}
-
-.filter-sheet {
-  width: min(720px, 100%);
-  max-height: min(88vh, 780px);
-  overflow-y: auto;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  color: var(--color-text-primary);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-xl);
-}
-
-.filter-sheet__header {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.filter-sheet__header h2 {
-  margin: 0;
-  font-size: var(--fs-xl);
-}
-
-.sheet-close {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  color: var(--color-text-primary);
-  background: var(--color-bg);
-  font-size: 1.45rem;
-  line-height: 1;
-}
-
-.filter-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-lg);
-  padding: var(--space-lg);
-}
-
-.filter-field {
-  display: grid;
-  min-width: 0;
-  gap: 0.45rem;
-  margin: 0;
-}
-
-.filter-field > span,
-.filter-field legend {
-  color: var(--color-text-primary);
-  font-size: var(--fs-sm);
-  font-weight: 800;
-}
-
-.filter-field--wide {
-  grid-column: 1 / -1;
-}
-
-.price-range {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.price-range label {
-  min-width: 0;
-}
-
-.amenity-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-
-.amenity-option {
-  position: relative;
-  cursor: pointer;
-}
-
-.amenity-option input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.amenity-option span {
-  display: inline-flex;
-  min-height: 38px;
-  align-items: center;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  color: var(--color-text-secondary);
-  background: var(--color-bg);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-
-.amenity-option input:checked + span {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  background: rgba(31, 76, 130, 0.1);
-}
-
-.category-hint {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-sm);
-  margin: 0;
-  padding: var(--space-md);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  background: var(--color-bg);
-  font-size: var(--fs-sm);
-  line-height: 1.7;
-}
-
-.filter-sheet__actions {
-  position: sticky;
-  bottom: calc(var(--space-lg) * -1);
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-sm);
-  margin: 0 calc(var(--space-lg) * -1) calc(var(--space-lg) * -1);
-  padding: var(--space-md) var(--space-lg);
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.filter-sheet__actions .btn {
-  min-width: 150px;
-}
-
-.sheet-fade-enter-active,
-.sheet-fade-leave-active {
-  transition: opacity var(--transition-fast);
-}
-
-.sheet-fade-enter-active .filter-sheet,
-.sheet-fade-leave-active .filter-sheet {
-  transition: transform var(--transition-base);
-}
-
-.sheet-fade-enter-from,
-.sheet-fade-leave-to {
-  opacity: 0;
-}
-
-.sheet-fade-enter-from .filter-sheet,
-.sheet-fade-leave-to .filter-sheet {
-  transform: translateY(18px);
-}
-
 [data-theme='dark'] .explorer-hero {
   background: radial-gradient(circle at 8% 0%, rgba(255, 140, 78, 0.08), transparent 34%), var(--color-surface);
 }
@@ -1343,51 +931,6 @@ function scrollStorageKey(fullPath: string): string {
   .pagination-status {
     order: -1;
     text-align: center;
-  }
-
-  .filter-overlay {
-    align-items: end;
-    padding: 0;
-  }
-
-  .filter-sheet {
-    width: 100%;
-    max-height: min(92vh, 860px);
-    border-width: 1px 0 0;
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  }
-
-  .filter-form {
-    grid-template-columns: 1fr;
-    padding: var(--space-md);
-  }
-
-  .filter-field--wide {
-    grid-column: auto;
-  }
-
-  .filter-sheet__header {
-    padding: var(--space-md);
-  }
-
-  .filter-sheet__actions {
-    bottom: calc(var(--space-md) * -1);
-    margin: 0 calc(var(--space-md) * -1) calc(var(--space-md) * -1);
-    padding: var(--space-md) var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom));
-  }
-
-  .filter-sheet__actions .btn {
-    min-width: 0;
-    flex: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet-fade-enter-active,
-  .sheet-fade-leave-active,
-  .sheet-fade-enter-active .filter-sheet,
-  .sheet-fade-leave-active .filter-sheet {
-    transition: none;
   }
 }
 </style>
