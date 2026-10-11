@@ -45,63 +45,12 @@
       <template v-else-if="property">
         <div class="detail-grid">
           <main class="detail-content">
-            <section class="detail-gallery" :aria-label="$t('property.gallery')">
-              <div class="gallery-stage">
-                <button
-                  type="button"
-                  class="gallery-open"
-                  :aria-label="$t('property.open_gallery')"
-                  @click="openGallery"
-                >
-                  <img
-                    :src="selectedImage"
-                    :alt="property.name"
-                    class="detail-image"
-                    :class="{ 'detail-image-default': isDefaultImage }"
-                    @error="useFallbackImage"
-                  />
-                </button>
-
-                <span v-if="isDemo" class="gallery-demo-badge">{{ $t('property.demo_badge') }}</span>
-                <span class="gallery-counter" dir="ltr">
-                  {{ selectedImageIndex + 1 }} / {{ galleryImages.length }}
-                </span>
-
-                <template v-if="galleryImages.length > 1">
-                  <button
-                    type="button"
-                    class="gallery-control gallery-control--previous"
-                    :aria-label="$t('property.previous_image')"
-                    @click="previousImage"
-                  >
-                    <span aria-hidden="true">‹</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="gallery-control gallery-control--next"
-                    :aria-label="$t('property.next_image')"
-                    @click="nextImage"
-                  >
-                    <span aria-hidden="true">›</span>
-                  </button>
-                </template>
-              </div>
-
-              <div v-if="galleryImages.length > 1" class="detail-thumbs">
-                <button
-                  v-for="(image, imageIndex) in galleryImages"
-                  :key="`${image}-${imageIndex}`"
-                  type="button"
-                  class="detail-thumb"
-                  :class="{ active: selectedImageIndex === imageIndex }"
-                  :aria-label="$t('property.show_image', { number: imageIndex + 1 })"
-                  :aria-current="selectedImageIndex === imageIndex ? 'true' : undefined"
-                  @click="selectImage(imageIndex)"
-                >
-                  <img :src="image" :alt="''" loading="lazy" @error="useFallbackImage" />
-                </button>
-              </div>
-            </section>
+            <PropertyGallery
+              :images="property.images || []"
+              :name="property.name"
+              :category="property.category"
+              :demo="isDemo"
+            />
 
             <article class="detail-surface detail-summary">
               <header class="detail-title-row">
@@ -201,42 +150,7 @@
               </div>
             </article>
 
-            <div class="information-grid">
-              <section class="detail-surface info-card">
-                <div class="info-card__heading">
-                  <span class="info-card__icon"><MaskanIcon name="map" size="24px" /></span>
-                  <div>
-                    <h2>{{ $t('property.approx_location_title') }}</h2>
-                    <p>
-                      <bdi>{{ approximateLocation }}</bdi>
-                    </p>
-                  </div>
-                </div>
-                <div class="map-placeholder" aria-hidden="true">
-                  <span class="map-pin"><MaskanIcon name="location" mode="dark" size="24px" /></span>
-                </div>
-                <p class="info-card__note">{{ $t('property.approx_location_desc') }}</p>
-                <a class="text-link" :href="mapSearchHref" target="_blank" rel="noopener">
-                  {{ $t('property.open_in_maps') }}
-                </a>
-              </section>
-
-              <section class="detail-surface info-card">
-                <div class="info-card__heading">
-                  <span class="info-card__icon"><MaskanIcon name="document" size="24px" /></span>
-                  <div>
-                    <h2>{{ $t('property.policies_title') }}</h2>
-                    <p>{{ $t('property.policies_intro') }}</p>
-                  </div>
-                </div>
-                <ul class="policy-list">
-                  <li><MaskanIcon name="check" size="18px" />{{ $t('property.policy_request') }}</li>
-                  <li><MaskanIcon name="check" size="18px" />{{ $t('property.policy_confirmation') }}</li>
-                  <li><MaskanIcon name="wallet" size="18px" />{{ $t('property.fees_disclosure') }}</li>
-                  <li><MaskanIcon name="document" size="18px" />{{ $t('property.bills_disclosure') }}</li>
-                </ul>
-              </section>
-            </div>
+            <PropertyInfoCards :location="property.location" />
 
             <ReviewList ref="reviewListRef" :property-id="property.id" />
             <ReviewForm :property-id="property.id" @submitted="onReviewSubmitted" />
@@ -252,55 +166,13 @@
                 @unit-changed="selectedUnitId = $event"
               />
 
-              <section class="detail-surface host-card">
-                <div class="host-card__header">
-                  <span class="host-avatar"><MaskanIcon name="owner" mode="dark" size="25px" /></span>
-                  <div>
-                    <p>{{ $t('property.host_title') }}</p>
-                    <h2>
-                      {{
-                        isDemo ? $t('property.demo_host') : hostContext?.name || $t('property.host_name_unavailable')
-                      }}
-                    </h2>
-                  </div>
-                </div>
-                <p v-if="isDemo" class="host-verification">
-                  <MaskanIcon name="shield" size="19px" />
-                  {{ $t('property.demo_host') }}
-                </p>
-                <p v-else-if="hostContext?.verified" class="host-verification is-verified">
-                  <MaskanIcon name="shield" size="19px" />
-                  {{ $t('property.verified_host') }}
-                </p>
-                <p v-else class="host-verification">
-                  <MaskanIcon name="shield" size="19px" />
-                  {{ $t('property.verification_unavailable') }}
-                </p>
-                <p v-if="hostMemberSince && !isDemo" class="host-since">
-                  {{ $t('property.host_since', { year: hostMemberSince }) }}
-                </p>
-
-                <div class="contact-actions">
-                  <template v-if="!isDemo">
-                    <a v-if="phoneHref" class="btn btn-secondary" :href="phoneHref">
-                      <MaskanIcon name="phone" size="19px" />
-                      {{ $t('property.call_host') }}
-                    </a>
-                    <a v-if="whatsappHref" class="btn btn-ghost" :href="whatsappHref" target="_blank" rel="noopener">
-                      <MaskanIcon name="chat" size="19px" />
-                      {{ $t('property.whatsapp_host') }}
-                    </a>
-                  </template>
-                  <button v-else type="button" class="btn btn-secondary" disabled>
-                    {{ $t('property.contact_disabled_demo') }}
-                  </button>
-                </div>
-
-                <a class="report-link" :href="reportHref">
-                  <MaskanIcon name="support" size="17px" />
-                  {{ $t('property.report_listing') }}
-                </a>
-              </section>
+              <PropertyHostCard
+                :host="hostContext"
+                :property-id="property.id"
+                :property-name="property.name"
+                :contact-phone="property.contactPhone"
+                :demo="isDemo"
+              />
             </div>
           </aside>
         </div>
@@ -339,63 +211,15 @@
         {{ $t('booking.send_request') }}
       </button>
     </div>
-
-    <Teleport to="body">
-      <div
-        v-if="galleryOpen"
-        ref="lightboxDialog"
-        class="lightbox"
-        role="dialog"
-        aria-modal="true"
-        :aria-label="$t('property.gallery')"
-        tabindex="-1"
-        @click.self="closeGallery"
-      >
-        <button
-          ref="lightboxClose"
-          type="button"
-          class="lightbox-close"
-          :aria-label="$t('property.close_gallery')"
-          @click="closeGallery"
-        >
-          <span aria-hidden="true">×</span>
-        </button>
-        <img :src="selectedImage" :alt="property?.name || ''" @error="useFallbackImage" />
-        <span class="lightbox-counter" dir="ltr">{{ selectedImageIndex + 1 }} / {{ galleryImages.length }}</span>
-        <template v-if="galleryImages.length > 1">
-          <button
-            type="button"
-            class="lightbox-control lightbox-control--previous"
-            :aria-label="$t('property.previous_image')"
-            @click="previousImage"
-          >
-            <span aria-hidden="true">‹</span>
-          </button>
-          <button
-            type="button"
-            class="lightbox-control lightbox-control--next"
-            :aria-label="$t('property.next_image')"
-            @click="nextImage"
-          >
-            <span aria-hidden="true">›</span>
-          </button>
-        </template>
-      </div>
-    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { Property } from '~/types'
-import { defaultPropertyImages, getDemoProperties, getDemoPropertyById, isDemoProperty } from '~/utils/demoProperties'
+import type { PropertyHost } from '~/components/property/PropertyHostCard.vue'
+import { getDemoProperties, getDemoPropertyById, isDemoProperty } from '~/utils/demoProperties'
 
 definePageMeta({ layout: 'default' })
-
-interface HostContext {
-  name: string
-  verified: boolean
-  memberSince: string | null
-}
 
 const route = useRoute()
 const localePath = useLocalePath()
@@ -406,22 +230,16 @@ const { fetchPropertyById, toggleFavorite, isLoading, error, usingFallback } = u
 
 const id = computed(() => String(route.params.id || ''))
 const property = ref<Property | null>(import.meta.dev ? getDemoPropertyById(id.value) : null)
-const selectedImage = ref(property.value?.images?.[0] || '')
 const selectedUnitId = ref(property.value?.unitId || '')
 const bookingUnits = ref<any[]>([])
-const hostContext = ref<HostContext | null>(null)
+const hostContext = ref<PropertyHost | null>(null)
 const similarProperties = ref<Property[]>([])
 const hasAttemptedLoad = ref(false)
 const bookingSection = ref<HTMLElement | null>(null)
 const reviewListRef = ref<any>(null)
-const galleryOpen = ref(false)
-const lightboxDialog = ref<HTMLElement | null>(null)
-const lightboxClose = ref<HTMLButtonElement | null>(null)
 const shareStatus = ref('')
 let activeLoad = 0
 let shareStatusTimer: ReturnType<typeof setTimeout> | null = null
-let previousBodyOverflow = ''
-let galleryTrigger: HTMLElement | null = null
 
 useHead({
   title: () => (property.value ? `${property.value.name} — ${t('app.name')}` : t('app.name')),
@@ -433,20 +251,6 @@ useHead({
   ],
 })
 
-const galleryImages = computed<string[]>(() => {
-  if (!property.value) return [defaultPropertyImages.residential]
-  const fallback = defaultPropertyImages[property.value.category] || defaultPropertyImages.residential
-  const images = (property.value.images || []).filter(Boolean)
-  return images.length ? [...new Set(images)] : [fallback]
-})
-const selectedImageIndex = computed(() => {
-  const index = galleryImages.value.indexOf(selectedImage.value)
-  return index >= 0 ? index : 0
-})
-const mainImage = computed<string>(() => galleryImages.value[0] || defaultPropertyImages.residential)
-const isDefaultImage = computed(() =>
-  Object.values(defaultPropertyImages).includes(selectedImage.value || mainImage.value),
-)
 const isDemo = computed(() => usingFallback.value || isDemoProperty(property.value))
 const availableUnitsCount = computed(() =>
   bookingUnits.value.length
@@ -472,42 +276,9 @@ const locationText = computed(() => {
   if (typeof location === 'string') return location
   return [location.city, location.district, location.address].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ')
 })
-const approximateLocation = computed(() => {
-  if (!property.value) return ''
-  const location = property.value.location as any
-  if (typeof location === 'string') return location
-  return [location.district, location.city].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', ')
-})
-const mapSearchHref = computed(
-  () => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(approximateLocation.value)}`,
-)
 const priceLabelKey = computed(() => {
   const label = property.value?.priceLabel || 'per_month'
   return label.startsWith('property.') ? label : `property.${label}`
-})
-const phoneHref = computed(() => {
-  if (isDemo.value) return ''
-  const phone = property.value?.contactPhone
-  return phone ? `tel:${phone}` : ''
-})
-const whatsappHref = computed(() => {
-  if (isDemo.value) return ''
-  const phone = property.value?.contactPhone?.replace(/[^0-9]/g, '')
-  return phone ? `https://wa.me/${phone}` : ''
-})
-const hostMemberSince = computed(() => {
-  if (!hostContext.value?.memberSince) return ''
-  const date = new Date(hostContext.value.memberSince)
-  if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar-JO' : 'en-GB', {
-    year: 'numeric',
-  }).format(date)
-})
-const reportHref = computed(() => {
-  const pageUrl = import.meta.client ? window.location.href : `/property/${id.value}`
-  const subject = t('property.report_email_subject', { property: property.value?.name || id.value })
-  const body = t('property.report_email_body', { url: pageUrl })
-  return `mailto:support@maskan.app?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 })
 const similarBrowsePath = computed(() => localePath(`/properties/${property.value?.category || 'residential'}`))
 
@@ -518,7 +289,6 @@ async function loadProperty() {
   if (loadId !== activeLoad) return
 
   property.value = result || (import.meta.dev ? getDemoPropertyById(id.value) : null)
-  selectedImage.value = property.value?.images?.[0] || mainImage.value
   selectedUnitId.value = property.value?.unitId || ''
   bookingUnits.value = []
   hostContext.value = null
@@ -580,85 +350,6 @@ async function handleFavorite() {
   if (updated !== null) property.value.saved = updated
 }
 
-function selectImage(index: number) {
-  selectedImage.value = galleryImages.value[index] || mainImage.value
-}
-
-function previousImage() {
-  const nextIndex = (selectedImageIndex.value - 1 + galleryImages.value.length) % galleryImages.value.length
-  selectImage(nextIndex)
-}
-
-function nextImage() {
-  const nextIndex = (selectedImageIndex.value + 1) % galleryImages.value.length
-  selectImage(nextIndex)
-}
-
-function useFallbackImage(event: Event) {
-  const image = event.currentTarget as HTMLImageElement
-  const fallback = property.value ? defaultPropertyImages[property.value.category] : defaultPropertyImages.residential
-  if (image.src.endsWith(fallback)) return
-  image.src = fallback
-}
-
-async function openGallery(event?: Event) {
-  if (!import.meta.client) return
-  galleryTrigger = (event?.currentTarget as HTMLElement | null) || (document.activeElement as HTMLElement)
-  previousBodyOverflow = document.body.style.overflow
-  document.body.style.overflow = 'hidden'
-  galleryOpen.value = true
-  await nextTick()
-  lightboxClose.value?.focus()
-}
-
-function closeGallery() {
-  if (!import.meta.client) return
-  galleryOpen.value = false
-  document.body.style.overflow = previousBodyOverflow
-  nextTick(() => galleryTrigger?.focus())
-}
-
-function onGalleryKeydown(event: KeyboardEvent) {
-  if (!galleryOpen.value) return
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    closeGallery()
-    return
-  }
-  if (event.key === 'ArrowLeft') {
-    event.preventDefault()
-    previousImage()
-    return
-  }
-  if (event.key === 'ArrowRight') {
-    event.preventDefault()
-    nextImage()
-    return
-  }
-  if (event.key !== 'Tab' || !lightboxDialog.value) return
-
-  const focusable = Array.from(
-    lightboxDialog.value.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-    ),
-  )
-  if (!focusable.length) {
-    event.preventDefault()
-    lightboxDialog.value.focus()
-    return
-  }
-
-  const first = focusable[0]!
-  const last = focusable[focusable.length - 1]!
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault()
-    last.focus()
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault()
-    first.focus()
-  }
-}
-
 async function shareProperty() {
   if (!import.meta.client || !property.value) return
   const shareData = { title: property.value.name, text: property.value.description || '', url: window.location.href }
@@ -711,19 +402,11 @@ function rememberProperty(value: Property | null) {
   }
 }
 
-onMounted(() => {
-  document.addEventListener('keydown', onGalleryKeydown)
-  loadProperty()
-})
+onMounted(loadProperty)
 onBeforeUnmount(() => {
-  document.removeEventListener('keydown', onGalleryKeydown)
   if (shareStatusTimer) clearTimeout(shareStatusTimer)
-  if (galleryOpen.value) document.body.style.overflow = previousBodyOverflow
 })
 watch(id, loadProperty)
-watch(property, () => {
-  selectedImage.value = property.value?.images?.[0] || mainImage.value
-})
 </script>
 
 <style scoped>
@@ -826,121 +509,6 @@ watch(property, () => {
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
-}
-
-.gallery-stage {
-  position: relative;
-  overflow: hidden;
-  background: #e7edf4;
-}
-[data-theme='dark'] .gallery-stage {
-  background: #111a26;
-}
-
-.gallery-open {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: zoom-in;
-}
-
-.detail-image {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  transition: transform 220ms ease;
-}
-
-.gallery-open:hover .detail-image {
-  transform: scale(1.015);
-}
-.detail-image-default {
-  object-fit: cover;
-}
-
-.gallery-counter,
-.gallery-demo-badge {
-  position: absolute;
-  bottom: var(--space-md);
-  z-index: 2;
-  padding: 0.3rem 0.65rem;
-  border-radius: var(--radius-full);
-  background: rgba(7, 18, 33, 0.78);
-  color: #fff;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  backdrop-filter: blur(8px);
-}
-
-.gallery-counter {
-  inset-inline-end: var(--space-md);
-}
-.gallery-demo-badge {
-  inset-inline-start: var(--space-md);
-  background: rgba(192, 71, 28, 0.92);
-}
-
-.gallery-control,
-.lightbox-control {
-  position: absolute;
-  top: 50%;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 50%;
-  background: rgba(7, 18, 33, 0.72);
-  color: #fff;
-  font-size: 30px;
-  line-height: 1;
-  transform: translateY(-50%);
-  backdrop-filter: blur(8px);
-}
-
-.gallery-control--previous,
-.lightbox-control--previous {
-  inset-inline-start: var(--space-md);
-}
-.gallery-control--next,
-.lightbox-control--next {
-  inset-inline-end: var(--space-md);
-}
-
-.detail-thumbs {
-  display: flex;
-  gap: var(--space-sm);
-  overflow-x: auto;
-  padding: var(--space-sm);
-  scrollbar-width: thin;
-  scroll-snap-type: inline proximity;
-}
-
-.detail-thumb {
-  flex: 0 0 96px;
-  overflow: hidden;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  opacity: 0.72;
-  scroll-snap-align: start;
-}
-
-.detail-thumb.active {
-  border-color: var(--color-cta);
-  opacity: 1;
-}
-.detail-thumb img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
 }
 
 .detail-summary {
@@ -1114,8 +682,7 @@ watch(property, () => {
 .detail-section {
   margin-top: var(--space-xl);
 }
-.detail-section h2,
-.info-card h2 {
+.detail-section h2 {
   margin: 0 0 var(--space-sm);
   color: var(--color-text-primary);
   font-size: var(--fs-lg);
@@ -1143,175 +710,10 @@ watch(property, () => {
   font-weight: 700;
 }
 
-.information-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-lg);
-}
-.info-card {
-  padding: var(--space-lg);
-}
-.info-card__heading {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-sm);
-}
-.info-card__heading h2 {
-  margin-bottom: 0.15rem;
-}
-.info-card__heading p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-}
-.info-card__icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
-  background: var(--color-cta-light);
-}
-
-.map-placeholder {
-  position: relative;
-  min-height: 145px;
-  margin: var(--space-md) 0;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: #e7edf1;
-  background-image:
-    linear-gradient(
-      35deg,
-      transparent 46%,
-      rgba(255, 255, 255, 0.9) 47%,
-      rgba(255, 255, 255, 0.9) 52%,
-      transparent 53%
-    ),
-    linear-gradient(
-      120deg,
-      transparent 44%,
-      rgba(168, 187, 201, 0.7) 45%,
-      rgba(168, 187, 201, 0.7) 49%,
-      transparent 50%
-    );
-  background-size:
-    90px 70px,
-    120px 95px;
-}
-[data-theme='dark'] .map-placeholder {
-  background-color: #182432;
-  background-image:
-    linear-gradient(35deg, transparent 46%, rgba(49, 68, 87, 0.8) 47%, rgba(49, 68, 87, 0.8) 52%, transparent 53%),
-    linear-gradient(120deg, transparent 44%, rgba(22, 37, 52, 0.9) 45%, rgba(22, 37, 52, 0.9) 49%, transparent 50%);
-}
-.map-pin {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 5px solid rgba(255, 255, 255, 0.8);
-  border-radius: 50%;
-  background: var(--color-cta);
-  box-shadow: var(--shadow-md);
-  transform: translate(-50%, -50%);
-}
-.info-card__note {
-  margin: 0 0 var(--space-xs);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  line-height: 1.6;
-}
 .text-link {
   color: var(--color-primary);
   font-size: var(--fs-sm);
   font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.policy-list {
-  display: grid;
-  gap: var(--space-sm);
-  margin: var(--space-lg) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.policy-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  line-height: 1.7;
-}
-
-.host-card {
-  padding: var(--space-lg);
-}
-.host-card__header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-.host-avatar {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--color-primary);
-}
-.host-card__header p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-}
-.host-card__header h2 {
-  margin: 0.1rem 0 0;
-  color: var(--color-text-primary);
-  font-size: var(--fs-md);
-}
-.host-verification {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  margin: var(--space-md) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-}
-.host-verification.is-verified {
-  color: var(--color-success);
-}
-.host-since {
-  margin: var(--space-xs) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-}
-.contact-actions {
-  display: grid;
-  gap: var(--space-xs);
-  margin-top: var(--space-md);
-}
-.contact-actions .btn {
-  width: 100%;
-}
-.report-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  width: 100%;
-  margin-top: var(--space-md);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-xs);
-  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1365,56 +767,10 @@ watch(property, () => {
   display: none;
 }
 
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 1300;
-  display: grid;
-  place-items: center;
-  padding: clamp(var(--space-md), 5vw, var(--space-2xl));
-  background: rgba(2, 8, 17, 0.94);
-  backdrop-filter: blur(10px);
-}
-.lightbox > img {
-  display: block;
-  max-width: min(1180px, 100%);
-  max-height: calc(100vh - 6rem);
-  border-radius: var(--radius-md);
-  object-fit: contain;
-}
-.lightbox-close {
-  position: absolute;
-  inset-block-start: max(var(--space-md), env(safe-area-inset-top));
-  inset-inline-end: var(--space-md);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  font-size: 30px;
-}
-.lightbox-counter {
-  position: absolute;
-  inset-block-end: max(var(--space-md), env(safe-area-inset-bottom));
-  padding: 0.35rem 0.75rem;
-  border-radius: var(--radius-full);
-  background: rgba(0, 0, 0, 0.65);
-  color: #fff;
-  font-size: var(--fs-sm);
-  font-weight: 800;
-}
-
 @media (max-width: 980px) {
   .detail-grid {
     grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
     gap: var(--space-lg);
-  }
-  .information-grid {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -1448,19 +804,6 @@ watch(property, () => {
   .detail-surface {
     border-radius: var(--radius-md);
   }
-  .detail-image {
-    aspect-ratio: 4 / 3;
-  }
-  .gallery-control {
-    width: 38px;
-    height: 38px;
-  }
-  .detail-thumbs {
-    padding: var(--space-xs);
-  }
-  .detail-thumb {
-    flex-basis: 76px;
-  }
   .detail-summary {
     padding: var(--space-lg);
   }
@@ -1489,9 +832,6 @@ watch(property, () => {
   }
   .detail-stat small {
     font-size: 0.67rem;
-  }
-  .info-card {
-    padding: var(--space-md);
   }
   .similar-grid {
     grid-template-columns: 1fr;
@@ -1535,16 +875,6 @@ watch(property, () => {
     min-height: 44px;
     padding: 0.65rem 0.9rem;
     white-space: nowrap;
-  }
-  .lightbox-control {
-    width: 40px;
-    height: 40px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .detail-image {
-    transition: none;
   }
 }
 </style>
