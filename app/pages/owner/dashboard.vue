@@ -60,8 +60,8 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'owner', middleware: 'owner' })
 
-const { t, locale } = useI18n()
-const { formatPrice } = useUtils()
+const { t } = useI18n()
+const { formatPrice, formatDate } = useUtils()
 const { getAuthHeaders } = useAuth()
 
 useHead({ title: () => `${t('owner.stats.title')} — ${t('app.name')}` })
@@ -79,10 +79,6 @@ async function load() {
   } finally {
     isLoading.value = false
   }
-}
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString(locale.value === 'ar' ? 'ar-JO' : 'en-GB')
 }
 
 onMounted(load)

@@ -287,7 +287,7 @@ async function load() {
     })
     if (!response.success) return
 
-    const responseTiers = (response.data?.tiers || []).map(normalizeTier)
+    const responseTiers: SubscriptionTier[] = (response.data?.tiers || []).map(normalizeTier)
     tiers.value = responseTiers
     currentTier.value = response.data?.management?.tierCode || response.data?.currentSubscription?.tier_code || 'free'
     Object.assign(management, response.data?.management || {})

@@ -34,7 +34,7 @@
               <span v-if="locale === 'ar' ? n.body_ar : n.body_en" class="notif-copy">
                 {{ locale === 'ar' ? n.body_ar : n.body_en }}
               </span>
-              <small><bdi>{{ formatDate(n.created_at) }}</bdi></small>
+              <small><bdi>{{ formatDateTime(n.created_at) }}</bdi></small>
             </span>
           </button>
         </li>
@@ -47,6 +47,7 @@
 definePageMeta({ layout: 'default', middleware: 'auth' })
 
 const { locale, t } = useI18n()
+const { formatDateTime } = useUtils()
 const localePath = useLocalePath()
 const router = useRouter()
 const {
@@ -75,10 +76,6 @@ function iconFor(type: string): string {
   if (type === 'host_rejected') return 'shield'
   if (type === 'boost_activated') return 'stats'
   return 'bell'
-}
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleString(locale.value === 'ar' ? 'ar-JO' : 'en-GB')
 }
 
 onMounted(() => fetchNotifications({ limit: 50 }))

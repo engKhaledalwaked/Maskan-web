@@ -140,7 +140,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const { formatPrice, formatDate } = useUtils()
 const { getAuthHeaders } = useAuth()
 
@@ -182,7 +182,7 @@ const currentBoostExpiresAt = computed(() =>
 )
 const formattedCurrentExpiry = computed(() => {
   if (!currentBoostExpiresAt.value) return ''
-  return formatDate(currentBoostExpiresAt.value, locale.value === 'ar' ? 'ar-JO' : 'en-GB')
+  return formatDate(currentBoostExpiresAt.value, { year: 'numeric', month: 'long', day: 'numeric' })
 })
 
 function packagePrice(pkg: BoostPackage | null, level: BoostLevel): number {

@@ -67,9 +67,9 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'owner', middleware: 'owner' })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const localePath = useLocalePath()
-const { formatPrice } = useUtils()
+const { formatPrice, formatDate } = useUtils()
 const { getAuthHeaders } = useAuth()
 
 useHead({ title: () => `${t('booking.incoming_bookings')} — ${t('app.name')}` })
@@ -141,10 +141,6 @@ async function cancel(id: string) {
 
 function statusLabel(status: string) { return t(`booking.status_${status}`) || status }
 function rentalLabel(type: string) { return t(`booking.rental_${type}`) || type }
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString(locale.value === 'ar' ? 'ar-JO' : 'en-GB')
-}
-
 onMounted(loadBookings)
 </script>
 

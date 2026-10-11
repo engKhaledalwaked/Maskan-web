@@ -189,7 +189,7 @@
             :to="localePath(`/owner/${property.id}`)"
             class="owner-property"
           >
-            <img :src="property.image" :alt="propertyName(property)" />
+            <img :src="property.image ?? undefined" :alt="propertyName(property)" />
             <div class="owner-property-body">
               <span class="category-pill">{{ categoryLabel(property.category) }}</span>
               <h3>{{ propertyName(property) }}</h3>

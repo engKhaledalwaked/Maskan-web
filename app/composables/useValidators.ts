@@ -25,27 +25,5 @@ export function useValidators() {
     },
   }
 
-  function validateForm(
-    fields: Record<string, string>,
-    rules: Record<string, (v: string) => string | null>
-  ) {
-    const errors: string[] = []
-
-    for (const [field, value] of Object.entries(fields)) {
-      const validator = rules[field]
-      if (!validator) continue
-      const error = validator(value)
-      if (error) errors.push(error)
-    }
-
-    return {
-      valid: errors.length === 0,
-      errors,
-    }
-  }
-
-  return {
-    validators,
-    validateForm,
-  }
+  return { validators }
 }

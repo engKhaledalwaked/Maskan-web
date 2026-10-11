@@ -4,6 +4,7 @@ import {
   successResponse,
   errorResponse,
   validationErrorResponse,
+  normalizeJordanPhone,
 } from '../../utils/helpers'
 
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
@@ -88,11 +89,3 @@ export default defineEventHandler(async (event) => {
     user: data.user,
   }, 'تم إنشاء الحساب بنجاح')
 })
-
-function normalizeJordanPhone(phone: string) {
-  const cleaned = phone.replace(/[\s-]/g, '')
-  if (cleaned.startsWith('+')) return cleaned
-  if (cleaned.startsWith('962')) return `+${cleaned}`
-  if (cleaned.startsWith('0')) return `+962${cleaned.slice(1)}`
-  return `+962${cleaned}`
-}

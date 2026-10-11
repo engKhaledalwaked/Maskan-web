@@ -60,7 +60,8 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { formatDate } = useUtils()
 const { getAuthHeaders } = useAuth()
 
 useHead({ title: () => `${t('admin.users')} — ${t('app.name')}` })
@@ -99,10 +100,6 @@ async function toggleActive(u: any) {
   } finally {
     busy.value = ''
   }
-}
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString(locale.value === 'ar' ? 'ar-JO' : 'en-GB')
 }
 
 onMounted(load)

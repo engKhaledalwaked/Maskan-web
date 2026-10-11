@@ -6,19 +6,12 @@ import {
   successResponse,
   unauthorizedResponse,
   validationErrorResponse,
+  normalizeJordanPhone,
 } from '../../utils/helpers'
 
 interface Body {
   newPhone?: string
   code?: string
-}
-
-function normalizeJordanPhone(phone: string) {
-  const cleaned = phone.replace(/[\s-]/g, '')
-  if (cleaned.startsWith('+')) return cleaned
-  if (cleaned.startsWith('962')) return `+${cleaned}`
-  if (cleaned.startsWith('0')) return `+962${cleaned.slice(1)}`
-  return `+962${cleaned}`
 }
 
 export default defineEventHandler(async (event) => {

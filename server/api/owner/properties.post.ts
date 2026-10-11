@@ -5,6 +5,7 @@ import {
   forbiddenResponse,
   unauthorizedResponse,
   validationErrorResponse,
+  normalizeJordanPhone,
 } from '../../utils/helpers'
 import { parsePositiveLocalizedNumber } from '../../../shared/numericInput'
 
@@ -166,14 +167,6 @@ function normalizeFloors(value: unknown) {
 function nullableNumber(value: unknown) {
   const number = Number(value)
   return Number.isFinite(number) && number > 0 ? number : null
-}
-
-function normalizeJordanPhone(phone: string) {
-  const cleaned = phone.replace(/[\s-]/g, '')
-  if (cleaned.startsWith('+')) return cleaned
-  if (cleaned.startsWith('962')) return `+${cleaned}`
-  if (cleaned.startsWith('0')) return `+962${cleaned.slice(1)}`
-  return `+962${cleaned}`
 }
 
 function defaultImageFor(category: string) {

@@ -32,7 +32,7 @@
             </div>
             <p class="meta">📞 <span dir="ltr">{{ r.phone }}</span></p>
             <p v-if="r.email" class="meta">✉️ <span dir="ltr">{{ r.email }}</span></p>
-            <p class="meta">{{ formatDate(r.created_at) }}</p>
+            <p class="meta">{{ formatDateTime(r.created_at) }}</p>
             <p v-if="r.rejection_reason" class="reason">{{ r.rejection_reason }}</p>
           </div>
 
@@ -72,7 +72,8 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { formatDateTime } = useUtils()
 const { getAuthHeaders } = useAuth()
 
 useHead({ title: () => `${t('admin.host_requests')} — ${t('app.name')}` })
@@ -128,10 +129,6 @@ async function reject(request: any) {
   } finally {
     busy.value = ''
   }
-}
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleString(locale.value === 'ar' ? 'ar-JO' : 'en-GB')
 }
 
 onMounted(load)

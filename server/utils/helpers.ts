@@ -1,4 +1,4 @@
-import type { ApiResponse } from '~/app/types'
+import type { ApiResponse } from '../../app/types'
 
 export function successResponse<T>(data: T, message?: string): ApiResponse<T> {
   return {
@@ -39,4 +39,11 @@ export function validationErrorResponse(
   details: Record<string, string[]>
 ): ApiResponse {
   return errorResponse('VALIDATION_ERROR', 'بيانات غير صالحة', details)
+}
+export function normalizeJordanPhone(phone: string) {
+  const cleaned = phone.replace(/[\s-]/g, '')
+  if (cleaned.startsWith('+')) return cleaned
+  if (cleaned.startsWith('962')) return `+${cleaned}`
+  if (cleaned.startsWith('0')) return `+962${cleaned.slice(1)}`
+  return `+962${cleaned}`
 }

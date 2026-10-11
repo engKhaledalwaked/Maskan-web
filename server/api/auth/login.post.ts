@@ -3,6 +3,7 @@ import {
   successResponse,
   errorResponse,
   validationErrorResponse,
+  normalizeJordanPhone,
 } from '../../utils/helpers'
 
 export default defineEventHandler(async (event) => {
@@ -50,11 +51,3 @@ export default defineEventHandler(async (event) => {
     user: data.user,
   })
 })
-
-function normalizeJordanPhone(phone: string) {
-  const cleaned = phone.replace(/[\s-]/g, '')
-  if (cleaned.startsWith('+')) return cleaned
-  if (cleaned.startsWith('962')) return `+${cleaned}`
-  if (cleaned.startsWith('0')) return `+962${cleaned.slice(1)}`
-  return `+962${cleaned}`
-}

@@ -72,10 +72,10 @@ export default defineEventHandler(async (event) => {
   )
 
   const properties = (data || []).map((building: any) => {
-    const units = Array.isArray(building.units) ? building.units : []
+    const units: Array<{ id: string; status: string; price_monthly?: number | null; price_daily?: number | null }> = Array.isArray(building.units) ? building.units : []
     const occupiedUnits = units.filter((unit) => unit.status === 'occupied').length
     const availableUnits = units.filter((unit) => unit.status === 'available').length
-    const displayUnit = units.find((unit) => unit.status === 'available') || units[0] || {}
+    const displayUnit = units.find((unit) => unit.status === 'available') ?? units[0]
     const boostLevel = getEffectiveBoostLevel(building.boost_level, building.boost_expires_at)
 
     return {
@@ -99,8 +99,8 @@ export default defineEventHandler(async (event) => {
       managedUnitsCount: units.filter((unit) => managedIds.has(unit.id)).length,
       occupiedUnits,
       availableUnits,
-      monthlyPrice: displayUnit.price_monthly ? Number(displayUnit.price_monthly) : null,
-      dailyPrice: displayUnit.price_daily ? Number(displayUnit.price_daily) : null,
+      monthlyPrice: displayUnit?.price_monthly ? Number(displayUnit.price_monthly) : null,
+      dailyPrice: displayUnit?.price_daily ? Number(displayUnit.price_daily) : null,
       createdAt: building.created_at,
     }
   })

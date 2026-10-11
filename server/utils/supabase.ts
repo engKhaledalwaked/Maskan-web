@@ -1,9 +1,9 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createError, getHeader } from 'h3'
 import { SUPABASE_PROJECT } from '../config/supabase'
 
-let anonymousClient: ReturnType<typeof createClient> | null = null
-let serviceClient: ReturnType<typeof createClient> | null = null
+let anonymousClient: SupabaseClient<any, 'public', any> | null = null
+let serviceClient: SupabaseClient<any, 'public', any> | null = null
 
 function getSupabaseSettings() {
   const config = useRuntimeConfig()

@@ -5,6 +5,7 @@ import {
   errorResponse,
   successResponse,
   validationErrorResponse,
+  normalizeJordanPhone,
 } from '../utils/helpers'
 
 const MAX_ID_FILE_SIZE = 5 * 1024 * 1024
@@ -140,14 +141,6 @@ function validateIdFile(file: any, field: string, errors: Record<string, string[
   if (file.data.length > MAX_ID_FILE_SIZE) {
     errors[field] = ['حجم الصورة يجب ألا يتجاوز 5MB']
   }
-}
-
-function normalizeJordanPhone(phone: string) {
-  const cleaned = phone.replace(/[\s-]/g, '')
-  if (cleaned.startsWith('+')) return cleaned
-  if (cleaned.startsWith('962')) return `+${cleaned}`
-  if (cleaned.startsWith('0')) return `+962${cleaned.slice(1)}`
-  return `+962${cleaned}`
 }
 
 function fileExtension(type = '') {

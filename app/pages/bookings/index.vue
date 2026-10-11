@@ -131,7 +131,7 @@ definePageMeta({ layout: 'default', middleware: 'auth' })
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
-const { formatPrice } = useUtils()
+const { formatPrice, formatDate } = useUtils()
 const { getAuthHeaders } = useAuth()
 
 useHead({ title: () => `${t('booking.my_bookings')} — ${t('app.name')}` })
@@ -313,10 +313,6 @@ function phoneHref(phone: string) {
   if (digits.startsWith('+')) return digits
   if (digits.startsWith('962')) return `+${digits}`
   return `+962${digits.replace(/^0/, '')}`
-}
-
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString(locale.value === 'ar' ? 'ar-JO' : 'en-GB')
 }
 
 onMounted(loadBookings)
