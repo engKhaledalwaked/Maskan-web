@@ -33,9 +33,8 @@ describe('boost pricing brackets', () => {
     })
   })
 
-  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])(
-    'rejects an invalid unit count (%s)',
-    (unitCount) => expect(findBoostUnitBracket(unitCount)).toBeNull(),
+  it.each([0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY])('rejects an invalid unit count (%s)', (unitCount) =>
+    expect(findBoostUnitBracket(unitCount)).toBeNull(),
   )
 
   it('covers every bracket without gaps or overlap', () => {
@@ -84,17 +83,14 @@ describe('boost duration and level pricing', () => {
     [21, 14, 12.5, 25],
     [51, 14, 16, 32],
     [51, 30, 27, 54],
-  ])(
-    '%i units for %i days costs basic=%f and pro=%f',
-    (unitCount, duration, basic, pro) => {
-      const result = calculateBoostPackagePrices(unitCount, duration)
-      expect(result.ok).toBe(true)
-      if (!result.ok) return
-      expect(result.value.pricingVersion).toBe(BOOST_PRICING_VERSION)
-      expect(result.value.basicPriceJod).toBe(basic)
-      expect(result.value.proPriceJod).toBe(pro)
-    },
-  )
+  ])('%i units for %i days costs basic=%f and pro=%f', (unitCount, duration, basic, pro) => {
+    const result = calculateBoostPackagePrices(unitCount, duration)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value.pricingVersion).toBe(BOOST_PRICING_VERSION)
+    expect(result.value.basicPriceJod).toBe(basic)
+    expect(result.value.proPriceJod).toBe(pro)
+  })
 
   it.each([
     [3, 14, 'basic', 4.5],
@@ -179,15 +175,17 @@ describe('stored boost quote snapshot', () => {
   const packageId = '33333333-3333-4333-8333-333333333333'
 
   it('accepts the immutable server-authored fields used by callback recovery', () => {
-    expect(parseBoostQuoteSnapshot({
-      packageId,
-      pricingVersion: 'v1',
-      boostLevel: 'basic',
-      durationDays: 14,
-      unitCount: 20,
-      chargedPriceJod: 9,
-      itemName: 'ignored display value',
-    })).toEqual({
+    expect(
+      parseBoostQuoteSnapshot({
+        packageId,
+        pricingVersion: 'v1',
+        boostLevel: 'basic',
+        durationDays: 14,
+        unitCount: 20,
+        chargedPriceJod: 9,
+        itemName: 'ignored display value',
+      }),
+    ).toEqual({
       packageId,
       pricingVersion: 'v1',
       level: 'basic',
@@ -200,7 +198,14 @@ describe('stored boost quote snapshot', () => {
   it.each([
     null,
     [],
-    { packageId: 'invalid', pricingVersion: 'v1', boostLevel: 'basic', durationDays: 7, unitCount: 1, chargedPriceJod: 2 },
+    {
+      packageId: 'invalid',
+      pricingVersion: 'v1',
+      boostLevel: 'basic',
+      durationDays: 7,
+      unitCount: 1,
+      chargedPriceJod: 2,
+    },
     { packageId, pricingVersion: 'v2', boostLevel: 'basic', durationDays: 7, unitCount: 1, chargedPriceJod: 2 },
     { packageId, pricingVersion: 'v1', boostLevel: 'premium', durationDays: 7, unitCount: 1, chargedPriceJod: 2 },
     { packageId, pricingVersion: 'v1', boostLevel: 'basic', durationDays: 8, unitCount: 1, chargedPriceJod: 2 },

@@ -12,9 +12,7 @@ import {
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const requestedLimit = Number(query.limit)
-  const limit = Number.isSafeInteger(requestedLimit) && requestedLimit > 0
-    ? Math.min(requestedLimit, 12)
-    : 6
+  const limit = Number.isSafeInteger(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 12) : 6
   const rotationKey = new Date().toISOString().slice(0, 10)
   const supabase = getSupabaseClient(event)
 
@@ -26,10 +24,7 @@ export default defineEventHandler(async (event) => {
   let candidateOffset = 0
   let error: any = null
   while (true) {
-    let queryBuilder = supabase
-      .from('buildings')
-      .select(buildingSelect)
-      .eq('is_active', true)
+    let queryBuilder = supabase.from('buildings').select(buildingSelect).eq('is_active', true)
 
     if (query.category) {
       queryBuilder = queryBuilder.eq('category', String(query.category))
@@ -53,10 +48,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const fallbackSelection = selectFeaturedProperties(
-      applyPropertyQueryFilters(
-        getFallbackProperties(query.category ? String(query.category) : undefined),
-        query,
-      ),
+      applyPropertyQueryFilters(getFallbackProperties(query.category ? String(query.category) : undefined), query),
       limit,
       rotationKey,
     )

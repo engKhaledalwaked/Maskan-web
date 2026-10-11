@@ -10,7 +10,13 @@
       <form class="property-form" @submit.prevent="submitProperty">
         <section class="form-panel">
           <h2>{{ $t('owner.property_form.images') }}</h2>
-          <div class="image-picker" role="button" tabindex="0" @click="imageInput?.click()" @keydown.enter.prevent="imageInput?.click()">
+          <div
+            class="image-picker"
+            role="button"
+            tabindex="0"
+            @click="imageInput?.click()"
+            @keydown.enter.prevent="imageInput?.click()"
+          >
             <MaskanIcon name="image" size="34px" />
             <strong>{{ $t('owner.property_form.choose_images') }}</strong>
             <span>{{ $t('owner.property_form.images_hint') }}</span>
@@ -32,13 +38,25 @@
 
           <div class="form-group">
             <label class="form-label" for="property-description">{{ $t('owner.property_form.description') }}</label>
-            <textarea id="property-description" v-model="form.description" class="form-input textarea" rows="5" required></textarea>
+            <textarea
+              id="property-description"
+              v-model="form.description"
+              class="form-input textarea"
+              rows="5"
+              required
+            ></textarea>
           </div>
 
           <div class="form-group">
             <label class="form-label">{{ $t('owner.property_form.category') }}</label>
             <div class="segmented">
-              <button v-for="option in categories" :key="option.value" type="button" :class="{ active: form.category === option.value }" @click="form.category = option.value">
+              <button
+                v-for="option in categories"
+                :key="option.value"
+                type="button"
+                :class="{ active: form.category === option.value }"
+                @click="form.category = option.value"
+              >
                 {{ $t(option.label) }}
               </button>
             </div>
@@ -48,10 +66,20 @@
         <section class="form-panel">
           <h2>{{ $t('owner.property_form.units_floors') }}</h2>
           <div class="toggle-group compact-toggle">
-            <button type="button" class="toggle-btn" :class="{ active: form.unitMode === 'single' }" @click="form.unitMode = 'single'">
+            <button
+              type="button"
+              class="toggle-btn"
+              :class="{ active: form.unitMode === 'single' }"
+              @click="form.unitMode = 'single'"
+            >
               {{ $t('owner.property_form.single_unit') }}
             </button>
-            <button type="button" class="toggle-btn" :class="{ active: form.unitMode === 'multiple' }" @click="form.unitMode = 'multiple'">
+            <button
+              type="button"
+              class="toggle-btn"
+              :class="{ active: form.unitMode === 'multiple' }"
+              @click="form.unitMode = 'multiple'"
+            >
               {{ $t('owner.property_form.multiple_units') }}
             </button>
           </div>
@@ -59,21 +87,50 @@
           <div v-if="form.unitMode === 'single'" class="form-row">
             <div class="form-group">
               <label class="form-label" for="single-floor-label">{{ $t('owner.property_form.floor_label') }}</label>
-              <input id="single-floor-label" v-model="form.singleFloorLabel" class="form-input" :placeholder="$t('owner.property_form.ground')" />
+              <input
+                id="single-floor-label"
+                v-model="form.singleFloorLabel"
+                class="form-input"
+                :placeholder="$t('owner.property_form.ground')"
+              />
             </div>
             <div class="form-group">
               <label class="form-label" for="single-floor-number">{{ $t('owner.property_form.floor_number') }}</label>
-              <input id="single-floor-number" v-model.number="form.singleFloorNumber" class="form-input" type="number" min="0" />
+              <input
+                id="single-floor-number"
+                v-model.number="form.singleFloorNumber"
+                class="form-input"
+                type="number"
+                min="0"
+              />
             </div>
           </div>
 
           <div v-else class="floors-list">
             <div v-for="(floor, index) in form.floors" :key="index" class="floor-row">
-              <input v-model.number="floor.floorNumber" class="form-input" type="number" min="0" :placeholder="$t('owner.property_form.floor_number')" />
-              <input v-model="floor.floorLabel" class="form-input" :placeholder="$t('owner.property_form.floor_name')" />
-              <input v-model.number="floor.unitCount" class="form-input" type="number" min="1" :placeholder="$t('owner.property_form.unit_count')" />
+              <input
+                v-model.number="floor.floorNumber"
+                class="form-input"
+                type="number"
+                min="0"
+                :placeholder="$t('owner.property_form.floor_number')"
+              />
+              <input
+                v-model="floor.floorLabel"
+                class="form-input"
+                :placeholder="$t('owner.property_form.floor_name')"
+              />
+              <input
+                v-model.number="floor.unitCount"
+                class="form-input"
+                type="number"
+                min="1"
+                :placeholder="$t('owner.property_form.unit_count')"
+              />
             </div>
-            <button type="button" class="btn btn-secondary btn-block" @click="addFloor">+ {{ $t('owner.property_form.add_floor') }}</button>
+            <button type="button" class="btn btn-secondary btn-block" @click="addFloor">
+              + {{ $t('owner.property_form.add_floor') }}
+            </button>
           </div>
         </section>
 
@@ -86,7 +143,14 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="contact-phone">{{ $t('owner.property_form.contact_phone') }}</label>
-              <input id="contact-phone" v-model="form.contactPhone" class="form-input" dir="ltr" placeholder="7XXXXXXXX" required />
+              <input
+                id="contact-phone"
+                v-model="form.contactPhone"
+                class="form-input"
+                dir="ltr"
+                placeholder="7XXXXXXXX"
+                required
+              />
             </div>
           </div>
           <div class="form-group">
@@ -208,9 +272,7 @@ const form = reactive({
   areaSqm: null as number | null,
 })
 
-const selectedRentalOptions = computed(() =>
-  rentalOptions.filter((option) => form.rentalTypes.includes(option.value))
-)
+const selectedRentalOptions = computed(() => rentalOptions.filter((option) => form.rentalTypes.includes(option.value)))
 
 function addFloor() {
   form.floors.push({
@@ -272,7 +334,7 @@ function useBrowserLocation() {
     },
     () => {
       locationMessage.value = t('owner.property_form.geo_failed')
-    }
+    },
   )
 }
 

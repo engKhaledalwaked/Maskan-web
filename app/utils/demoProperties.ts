@@ -1,16 +1,14 @@
 import type { Property, PropertyCategory } from '~/types'
-import {
-  DEMO_OWNER_ID,
-  cloneDemoPropertySeeds,
-  isPublicDemoCatalogId,
-} from '~~/shared/demoProperties'
+import { DEMO_OWNER_ID, cloneDemoPropertySeeds, isPublicDemoCatalogId } from '~~/shared/demoProperties'
 
 export function isDemoProperty(property: Pick<Property, 'id' | 'name' | 'ownerId'> | null | undefined) {
   if (!property) return false
-  return property.id.startsWith('demo-')
-    || isPublicDemoCatalogId(property.id)
-    || property.ownerId === DEMO_OWNER_ID
-    || /(?:^|\s)(?:تجريبي(?:ة)?|demo)(?:\s|$)/i.test(property.name || '')
+  return (
+    property.id.startsWith('demo-') ||
+    isPublicDemoCatalogId(property.id) ||
+    property.ownerId === DEMO_OWNER_ID ||
+    /(?:^|\s)(?:تجريبي(?:ة)?|demo)(?:\s|$)/i.test(property.name || '')
+  )
 }
 
 export const defaultPropertyImages: Record<PropertyCategory, string> = {

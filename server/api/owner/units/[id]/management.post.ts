@@ -25,10 +25,7 @@ export default defineEventHandler(async (event) => {
 
   if (error) {
     if (error.message?.includes('managed_unit_selection_locked')) {
-      return errorResponse(
-        'MANAGEMENT_SELECTION_LOCKED',
-        'تم اعتماد الشقق المشمولة بالخطة ولا يمكن تغيير الاختيار',
-      )
+      return errorResponse('MANAGEMENT_SELECTION_LOCKED', 'تم اعتماد الشقق المشمولة بالخطة ولا يمكن تغيير الاختيار')
     }
     if (error.message?.includes('managed_unit_limit_reached')) {
       return errorResponse(

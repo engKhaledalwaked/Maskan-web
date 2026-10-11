@@ -11,21 +11,26 @@
 <script setup lang="ts">
 import { sanitizeLocalizedNumberInput } from '~~/shared/numericInput'
 
-const props = withDefaults(defineProps<{
-  modelValue?: string | number | null
-  allowDecimal?: boolean
-}>(), {
-  modelValue: '',
-  allowDecimal: true,
-})
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string | number | null
+    allowDecimal?: boolean
+  }>(),
+  {
+    modelValue: '',
+    allowDecimal: true,
+  },
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
-const displayValue = computed(() => sanitizeLocalizedNumberInput(props.modelValue, {
-  allowDecimal: props.allowDecimal,
-}))
+const displayValue = computed(() =>
+  sanitizeLocalizedNumberInput(props.modelValue, {
+    allowDecimal: props.allowDecimal,
+  }),
+)
 
 function handleInput(event: Event) {
   const input = event.target as HTMLInputElement

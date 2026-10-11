@@ -43,12 +43,16 @@ export function normalizeCityName(value: unknown): string {
   if (!normalized) return ''
 
   for (const [canonical, aliases] of CITY_ALIASES) {
-    if (aliases.some((alias) => {
-      const normalizedAlias = normalizeCityText(alias)
-      return normalized === normalizedAlias
-        || normalized.startsWith(`${normalizedAlias} `)
-        || normalized.endsWith(` ${normalizedAlias}`)
-    })) {
+    if (
+      aliases.some((alias) => {
+        const normalizedAlias = normalizeCityText(alias)
+        return (
+          normalized === normalizedAlias ||
+          normalized.startsWith(`${normalizedAlias} `) ||
+          normalized.endsWith(` ${normalizedAlias}`)
+        )
+      })
+    ) {
       return canonical
     }
   }
@@ -63,7 +67,7 @@ export function matchesCity(propertyCity: unknown, requestedCity: unknown): bool
   if (!requestedValue) return true
   if (!propertyValue) return false
 
-  return propertyValue === requestedValue
-    || propertyValue.includes(requestedValue)
-    || requestedValue.includes(propertyValue)
+  return (
+    propertyValue === requestedValue || propertyValue.includes(requestedValue) || requestedValue.includes(propertyValue)
+  )
 }

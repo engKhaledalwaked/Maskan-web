@@ -38,12 +38,7 @@
 
       <!-- Favorites Grid -->
       <div v-else class="property-grid">
-        <PropertyCard
-          v-for="prop in properties"
-          :key="prop.id"
-          :property="prop"
-          @toggle-favorite="removeFavorite"
-        />
+        <PropertyCard v-for="prop in properties" :key="prop.id" :property="prop" @toggle-favorite="removeFavorite" />
       </div>
     </div>
 
@@ -123,10 +118,23 @@ onBeforeUnmount(() => {
   color: var(--color-text-primary);
   margin-bottom: var(--space-xl);
 }
-.page-heading { margin-bottom: var(--space-xl); }
-.page-heading .page-title { margin: .1rem 0 var(--space-xs); }
-.page-heading > p:last-child { color: var(--color-text-secondary); }
-.page-kicker { margin: 0; color: var(--color-cta); font-size: var(--fs-xs); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.page-heading {
+  margin-bottom: var(--space-xl);
+}
+.page-heading .page-title {
+  margin: 0.1rem 0 var(--space-xs);
+}
+.page-heading > p:last-child {
+  color: var(--color-text-secondary);
+}
+.page-kicker {
+  margin: 0;
+  color: var(--color-cta);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
 
 .empty-state {
   display: flex;
@@ -180,24 +188,78 @@ onBeforeUnmount(() => {
   text-decoration: underline;
 }
 
-.skeleton-card { cursor: default; }
-.skeleton-card:hover { transform: none; }
-.skeleton-card__image { height: 200px; border-radius: 0; }
-.skeleton-card__body { display: grid; gap: var(--space-sm); padding: var(--space-md); }
-.skeleton-line { height: 14px; }
-.skeleton-line--wide { width: 80%; }
+.skeleton-card {
+  cursor: default;
+}
+.skeleton-card:hover {
+  transform: none;
+}
+.skeleton-card__image {
+  height: 200px;
+  border-radius: 0;
+}
+.skeleton-card__body {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+}
+.skeleton-line {
+  height: 14px;
+}
+.skeleton-line--wide {
+  width: 80%;
+}
 
-.undo-toast { position: fixed; inset-inline-start: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); translate: -50% 0; z-index: 1100; min-width: min(92vw, 360px); display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding: .8rem 1rem; border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent); border-radius: var(--radius-lg); color: var(--color-text-primary); background: var(--color-surface); box-shadow: var(--shadow-xl); font-size: var(--fs-sm); font-weight: 700; }
-.undo-toast button { padding: .25rem .45rem; border: 0; color: var(--color-cta); background: transparent; font-weight: 900; cursor: pointer; }
-.undo-toast button:disabled { opacity: .6; }
-.toast-enter-active, .toast-leave-active { transition: opacity .18s ease, translate .18s ease; }
-.toast-enter-from, .toast-leave-to { opacity: 0; translate: -50% .75rem; }
+.undo-toast {
+  position: fixed;
+  inset-inline-start: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  z-index: 1100;
+  min-width: min(92vw, 360px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: 0.8rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xl);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.undo-toast button {
+  padding: 0.25rem 0.45rem;
+  border: 0;
+  color: var(--color-cta);
+  background: transparent;
+  font-weight: 900;
+  cursor: pointer;
+}
+.undo-toast button:disabled {
+  opacity: 0.6;
+}
+.toast-enter-active,
+.toast-leave-active {
+  transition:
+    opacity 0.18s ease,
+    translate 0.18s ease;
+}
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  translate: -50% 0.75rem;
+}
 
 @media (max-width: 600px) {
   .state-banner {
     align-items: flex-start;
     flex-direction: column;
   }
-  .undo-toast { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .undo-toast {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
 }
 </style>

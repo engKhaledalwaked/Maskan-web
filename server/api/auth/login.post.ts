@@ -1,10 +1,5 @@
 import { getSupabaseRefreshClient } from '../../utils/supabase'
-import {
-  successResponse,
-  errorResponse,
-  validationErrorResponse,
-  normalizeJordanPhone,
-} from '../../utils/helpers'
+import { successResponse, errorResponse, validationErrorResponse, normalizeJordanPhone } from '../../utils/helpers'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
@@ -35,11 +30,7 @@ export default defineEventHandler(async (event) => {
     return errorResponse('AUTH_FAILED', 'البريد الإلكتروني أو كلمة المرور غير صحيحة')
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', data.user.id)
-    .single()
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).single()
 
   if (profile?.role === 'host') {
     await supabase.auth.signOut()

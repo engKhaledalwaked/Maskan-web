@@ -17,7 +17,9 @@
         </div>
       </header>
 
-      <div v-if="isLoading" class="empty-state"><p>{{ $t('common.loading') }}</p></div>
+      <div v-if="isLoading" class="empty-state">
+        <p>{{ $t('common.loading') }}</p>
+      </div>
 
       <table v-else-if="users.length" class="admin-table">
         <thead>
@@ -52,7 +54,9 @@
         </tbody>
       </table>
 
-      <div v-else class="empty-state"><p>{{ $t('admin.no_users') }}</p></div>
+      <div v-else class="empty-state">
+        <p>{{ $t('admin.no_users') }}</p>
+      </div>
     </div>
   </div>
 </template>
@@ -67,7 +71,7 @@ const { getAuthHeaders } = useAuth()
 useHead({ title: () => `${t('admin.users')} — ${t('app.name')}` })
 
 const roleFilters = ['all', 'tenant', 'host', 'admin'] as const
-const role = ref<typeof roleFilters[number]>('all')
+const role = ref<(typeof roleFilters)[number]>('all')
 const users = ref<any[]>([])
 const isLoading = ref(false)
 const busy = ref('')
@@ -84,7 +88,7 @@ async function load() {
   }
 }
 
-function setRole(next: typeof roleFilters[number]) {
+function setRole(next: (typeof roleFilters)[number]) {
   role.value = next
   load()
 }
@@ -106,10 +110,27 @@ onMounted(load)
 </script>
 
 <style scoped>
-.admin-page { min-height: 100vh; padding: var(--space-xl) 0; }
-.page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-lg); }
-.page-head h1 { font-size: var(--fs-2xl); margin: 0; color: var(--color-text-primary); }
-.filters { display: flex; gap: var(--space-xs); }
+.admin-page {
+  min-height: 100vh;
+  padding: var(--space-xl) 0;
+}
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+.page-head h1 {
+  font-size: var(--fs-2xl);
+  margin: 0;
+  color: var(--color-text-primary);
+}
+.filters {
+  display: flex;
+  gap: var(--space-xs);
+}
 .filter-btn {
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
@@ -120,9 +141,17 @@ onMounted(load)
   cursor: pointer;
   color: var(--color-text-secondary);
 }
-.filter-btn.active { border-color: var(--color-cta); background: var(--color-cta-light); color: var(--color-cta); }
+.filter-btn.active {
+  border-color: var(--color-cta);
+  background: var(--color-cta-light);
+  color: var(--color-cta);
+}
 
-.empty-state { text-align: center; padding: var(--space-2xl) 0; color: var(--color-text-secondary); }
+.empty-state {
+  text-align: center;
+  padding: var(--space-2xl) 0;
+  color: var(--color-text-secondary);
+}
 
 .admin-table {
   width: 100%;
@@ -132,10 +161,23 @@ onMounted(load)
   overflow: hidden;
   border: 1px solid var(--color-border-light);
 }
-.admin-table th, .admin-table td { padding: var(--space-sm) var(--space-md); font-size: var(--fs-sm); text-align: start; }
-.admin-table th { background: var(--color-bg); color: var(--color-text-secondary); font-weight: 700; }
-.admin-table tr { border-bottom: 1px solid var(--color-border-light); }
-.admin-table tr.inactive { opacity: 0.5; }
+.admin-table th,
+.admin-table td {
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--fs-sm);
+  text-align: start;
+}
+.admin-table th {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+.admin-table tr {
+  border-bottom: 1px solid var(--color-border-light);
+}
+.admin-table tr.inactive {
+  opacity: 0.5;
+}
 
 .status-pill {
   display: inline-flex;
@@ -144,8 +186,17 @@ onMounted(load)
   font-weight: 700;
   font-size: var(--fs-xs);
 }
-.status-pill.is-active { background: rgba(16,185,129,0.12); color: var(--color-success); }
-.status-pill.is-inactive { background: rgba(239,68,68,0.12); color: var(--color-error); }
+.status-pill.is-active {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--color-success);
+}
+.status-pill.is-inactive {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--color-error);
+}
 
-.btn-sm { padding: 0.35rem 0.75rem; font-size: var(--fs-xs); }
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: var(--fs-xs);
+}
 </style>

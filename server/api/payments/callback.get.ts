@@ -6,11 +6,7 @@ import {
   parseSubscriptionPaymentMetadata,
   validateAndCalculateSubscriptionPrice,
 } from '../../../shared/subscriptionPricing'
-import {
-  calculateBoostPrice,
-  parseBoostPaymentMetadata,
-  parseBoostQuoteSnapshot,
-} from '../../../shared/boostPricing'
+import { calculateBoostPrice, parseBoostPaymentMetadata, parseBoostQuoteSnapshot } from '../../../shared/boostPricing'
 
 /**
  * MyFatoorah redirects the user back here after payment. We do a fresh
@@ -47,8 +43,12 @@ export default defineEventHandler(async (event) => {
             .maybeSingle()
 
           const confirmedAmount = status.Data?.InvoiceValue
-          if (payment && confirmedAmount !== undefined && confirmedAmount !== null
-            && !isSameJodAmount(confirmedAmount, payment.amount)) {
+          if (
+            payment &&
+            confirmedAmount !== undefined &&
+            confirmedAmount !== null &&
+            !isSameJodAmount(confirmedAmount, payment.amount)
+          ) {
             resultFlag = 'failed'
             console.error('[payments/callback] Confirmed gateway amount does not match the payment record', {
               invoiceId: invoiceIdText,
@@ -76,10 +76,10 @@ export default defineEventHandler(async (event) => {
           // the same state again later.
           if (payment?.purpose === 'subscription') {
             const udf = String(
-              status.Data?.UserDefinedField
-                ?? payment.gateway_metadata?.UserDefinedField
-                ?? payment.gateway_metadata?.userDefinedField
-                ?? '',
+              status.Data?.UserDefinedField ??
+                payment.gateway_metadata?.UserDefinedField ??
+                payment.gateway_metadata?.userDefinedField ??
+                '',
             )
             const metadata = parseSubscriptionPaymentMetadata(udf)
             if (metadata && metadata.hostId === payment.user_id) {
@@ -92,8 +92,9 @@ export default defineEventHandler(async (event) => {
 
               if (tier) {
                 const calculation = validateAndCalculateSubscriptionPrice(tier, metadata.extraUnits)
-                const paymentAmountIsValid = metadata.legacy
-                  || (calculation.ok && isSameJodAmount(payment.amount, calculation.value.totalMonthlyPriceJod))
+                const paymentAmountIsValid =
+                  metadata.legacy ||
+                  (calculation.ok && isSameJodAmount(payment.amount, calculation.value.totalMonthlyPriceJod))
 
                 if (calculation.ok && paymentAmountIsValid) {
                   const { data: activation, error: activationError } = await admin.rpc(
@@ -141,36 +142,30 @@ export default defineEventHandler(async (event) => {
             }
           } else if (payment?.purpose === 'boost') {
             const udf = String(
-              status.Data?.UserDefinedField
-                ?? payment.gateway_metadata?.UserDefinedField
-                ?? payment.gateway_metadata?.userDefinedField
-                ?? '',
+              status.Data?.UserDefinedField ??
+                payment.gateway_metadata?.UserDefinedField ??
+                payment.gateway_metadata?.userDefinedField ??
+                '',
             )
             const metadata = parseBoostPaymentMetadata(udf)
             const storedQuote = parseBoostQuoteSnapshot(payment.gateway_metadata)
 
-            if (!metadata
-              || metadata.hostId !== payment.user_id
-              || metadata.buildingId !== payment.related_id
-            ) {
+            if (!metadata || metadata.hostId !== payment.user_id || metadata.buildingId !== payment.related_id) {
               console.error('[payments/callback] Invalid boost payment metadata or ownership', {
                 invoiceId: invoiceIdText,
               })
-            } else if (!storedQuote
-              || storedQuote.level !== metadata.level
-              || storedQuote.durationDays !== metadata.durationDays
-              || storedQuote.unitCount !== metadata.unitCount
-              || storedQuote.pricingVersion !== metadata.pricingVersion
+            } else if (
+              !storedQuote ||
+              storedQuote.level !== metadata.level ||
+              storedQuote.durationDays !== metadata.durationDays ||
+              storedQuote.unitCount !== metadata.unitCount ||
+              storedQuote.pricingVersion !== metadata.pricingVersion
             ) {
               console.error('[payments/callback] Stored boost quote does not match gateway metadata', {
                 invoiceId: invoiceIdText,
               })
             } else {
-              const calculation = calculateBoostPrice(
-                metadata.unitCount,
-                metadata.durationDays,
-                metadata.level,
-              )
+              const calculation = calculateBoostPrice(metadata.unitCount, metadata.durationDays, metadata.level)
               const [{ data: building }, { data: boostPackage }] = await Promise.all([
                 admin
                   .from('buildings')
@@ -178,21 +173,17 @@ export default defineEventHandler(async (event) => {
                   .eq('id', metadata.buildingId)
                   .eq('host_id', metadata.hostId)
                   .maybeSingle(),
-                admin
-                  .from('boost_packages')
-                  .select('id, duration_days')
-                  .eq('id', storedQuote.packageId)
-                  .maybeSingle(),
+                admin.from('boost_packages').select('id, duration_days').eq('id', storedQuote.packageId).maybeSingle(),
               ])
 
-              const priceIsValid = calculation.ok
-                && confirmedAmount !== undefined
-                && confirmedAmount !== null
-                && isSameJodAmount(confirmedAmount, calculation.value.priceJod)
-                && isSameJodAmount(payment.amount, calculation.value.priceJod)
-                && isSameJodAmount(storedQuote.chargedPriceJod, calculation.value.priceJod)
-              const packageIsValid = boostPackage
-                && Number(boostPackage.duration_days) === metadata.durationDays
+              const priceIsValid =
+                calculation.ok &&
+                confirmedAmount !== undefined &&
+                confirmedAmount !== null &&
+                isSameJodAmount(confirmedAmount, calculation.value.priceJod) &&
+                isSameJodAmount(payment.amount, calculation.value.priceJod) &&
+                isSameJodAmount(storedQuote.chargedPriceJod, calculation.value.priceJod)
+              const packageIsValid = boostPackage && Number(boostPackage.duration_days) === metadata.durationDays
 
               if (!building || !packageIsValid || !priceIsValid) {
                 console.error('[payments/callback] Boost building, package, or price validation failed', {

@@ -28,11 +28,7 @@ export function useImageOptimizer() {
   }
 
   async function optimizeImage(file: File, options: OptimizeOptions = {}): Promise<File> {
-    const {
-      maxDimension = 1920,
-      quality = 0.82,
-      mimeType = 'image/webp',
-    } = options
+    const { maxDimension = 1920, quality = 0.82, mimeType = 'image/webp' } = options
 
     // Only run in the browser and only for raster images we can safely re-encode.
     if (typeof document === 'undefined' || typeof createImageBitmap !== 'function') {
@@ -67,9 +63,7 @@ export function useImageOptimizer() {
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight)
 
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, mimeType, quality),
-      )
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mimeType, quality))
       if (!blob) return file
 
       // Keep whichever is smaller — for already-tiny images the original may win.

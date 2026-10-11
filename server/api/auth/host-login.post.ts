@@ -1,10 +1,5 @@
 import { getSupabaseRefreshClient } from '../../utils/supabase'
-import {
-  successResponse,
-  errorResponse,
-  validationErrorResponse,
-  normalizeJordanPhone,
-} from '../../utils/helpers'
+import { successResponse, errorResponse, validationErrorResponse, normalizeJordanPhone } from '../../utils/helpers'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)

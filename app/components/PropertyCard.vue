@@ -10,14 +10,10 @@
           loading="lazy"
           decoding="async"
           @error="useFallbackImage"
-        >
+        />
 
         <div v-if="highlightLevel || isDemo" class="property-card-labels">
-          <span
-            v-if="highlightLevel"
-            class="property-card-badge is-featured"
-            :class="`is-${highlightLevel}`"
-          >
+          <span v-if="highlightLevel" class="property-card-badge is-featured" :class="`is-${highlightLevel}`">
             <MaskanIcon name="tag" mode="dark" size="14px" />
             {{ $t(highlightLabelKey) }}
           </span>
@@ -37,7 +33,9 @@
 
       <div class="property-card-body">
         <div class="property-card-heading">
-          <h3 class="property-card-title"><bdi>{{ property.name }}</bdi></h3>
+          <h3 class="property-card-title">
+            <bdi>{{ property.name }}</bdi>
+          </h3>
           <span v-if="property.rating" class="property-card-rating" :aria-label="$t('property.rating')">
             <MaskanIcon name="review" size="15px" />
             <bdi>{{ property.rating.toFixed(1) }}</bdi>
@@ -113,17 +111,16 @@ const highlightLevel = computed<'basic' | 'pro' | null>(() => {
 const highlightLabelKey = computed(() => `property.featured_${highlightLevel.value || 'basic'}`)
 const isDemo = computed(() => isDemoProperty(props.property))
 
-const configuredImage = computed(() =>
-  props.property.images?.[0]
-  || defaultPropertyImages[props.property.category]
-  || defaultPropertyImages.residential,
+const configuredImage = computed(
+  () =>
+    props.property.images?.[0] || defaultPropertyImages[props.property.category] || defaultPropertyImages.residential,
 )
 
-const fallbackImage = computed(() =>
-  defaultPropertyImages[props.property.category] || defaultPropertyImages.residential,
+const fallbackImage = computed(
+  () => defaultPropertyImages[props.property.category] || defaultPropertyImages.residential,
 )
 
-const imageSrc = computed(() => imageFailed.value ? fallbackImage.value : configuredImage.value)
+const imageSrc = computed(() => (imageFailed.value ? fallbackImage.value : configuredImage.value))
 const isDefaultImage = computed(() => Object.values(defaultPropertyImages).includes(imageSrc.value))
 
 watch(configuredImage, () => {
@@ -139,13 +136,9 @@ const locationParts = computed(() => {
   if (typeof location === 'string') return [location]
 
   const cityKey = normalizeCityName(location?.city)
-  const localizedCity = cityKey && te(`cities.${cityKey}`)
-    ? t(`cities.${cityKey}`)
-    : location?.city
+  const localizedCity = cityKey && te(`cities.${cityKey}`) ? t(`cities.${cityKey}`) : location?.city
 
-  return [localizedCity, location?.district]
-    .map((part) => String(part || '').trim())
-    .filter(Boolean)
+  return [localizedCity, location?.district].map((part) => String(part || '').trim()).filter(Boolean)
 })
 
 const priceLabelKey = computed(() => {
@@ -280,11 +273,11 @@ const priceLabelKey = computed(() => {
 }
 
 .location-parts bdi + bdi::before {
-  content: "، ";
+  content: '، ';
 }
 
-[dir="ltr"] .location-parts bdi + bdi::before {
-  content: ", ";
+[dir='ltr'] .location-parts bdi + bdi::before {
+  content: ', ';
 }
 
 .property-card-footer {
@@ -321,18 +314,18 @@ const priceLabelKey = computed(() => {
   outline-offset: -3px;
 }
 
-[data-theme="dark"] .property-card--photo-first {
+[data-theme='dark'] .property-card--photo-first {
   border-color: var(--color-border);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
-[data-theme="dark"] .property-card-badge.is-featured.is-basic {
+[data-theme='dark'] .property-card-badge.is-featured.is-basic {
   border-color: rgba(116, 166, 226, 0.35);
   color: #c3ddff;
   background: rgba(25, 52, 84, 0.9);
 }
 
-[data-theme="dark"] .property-card-badge.is-featured.is-pro {
+[data-theme='dark'] .property-card-badge.is-featured.is-pro {
   border-color: rgba(255, 184, 138, 0.35);
   color: #ffd2b5;
   background: rgba(82, 45, 25, 0.9);

@@ -1,10 +1,6 @@
 import { getSupabaseServiceClient } from '../../utils/supabase'
 import { consumeVerifiedOtp } from '../../utils/otp'
-import {
-  errorResponse,
-  successResponse,
-  validationErrorResponse,
-} from '../../utils/helpers'
+import { errorResponse, successResponse, validationErrorResponse } from '../../utils/helpers'
 
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
 
@@ -32,9 +28,7 @@ export default defineEventHandler(async (event) => {
   if (Object.keys(errors).length) return validationErrorResponse(errors)
 
   const identifier = body.identifier!.trim()
-  const normalized = body.channel === 'phone'
-    ? normalizeJordanPhone(identifier)
-    : identifier.toLowerCase()
+  const normalized = body.channel === 'phone' ? normalizeJordanPhone(identifier) : identifier.toLowerCase()
 
   if (body.channel === 'phone' && !/^\+9627\d{8}$/.test(normalized)) {
     return validationErrorResponse({ identifier: ['رقم الهاتف غير صالح'] })
@@ -45,14 +39,12 @@ export default defineEventHandler(async (event) => {
 
   const admin = getSupabaseServiceClient()
 
-  const profileRequest = admin
-    .from('profiles')
-    .select('id')
-    .limit(1)
+  const profileRequest = admin.from('profiles').select('id').limit(1)
 
-  const { data: profiles, error: profileError } = body.channel === 'phone'
-    ? await profileRequest.in('phone', phoneCandidates(normalized))
-    : await profileRequest.ilike('email', escapeLikePattern(normalized))
+  const { data: profiles, error: profileError } =
+    body.channel === 'phone'
+      ? await profileRequest.in('phone', phoneCandidates(normalized))
+      : await profileRequest.ilike('email', escapeLikePattern(normalized))
 
   if (profileError) {
     return errorResponse('PASSWORD_RESET_FAILED', 'تعذّر إكمال الطلب الآن')

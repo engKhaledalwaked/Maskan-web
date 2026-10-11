@@ -23,10 +23,7 @@ export interface SubscriptionPriceCalculation extends SubscriptionTierPricing {
   totalMonthlyPriceJod: number
 }
 
-export type SubscriptionPriceErrorCode =
-  | 'INVALID_TIER_PRICING'
-  | 'INVALID_EXTRA_UNITS'
-  | 'EXTRA_UNITS_LIMIT_REACHED'
+export type SubscriptionPriceErrorCode = 'INVALID_TIER_PRICING' | 'INVALID_EXTRA_UNITS' | 'EXTRA_UNITS_LIMIT_REACHED'
 
 export type SubscriptionPriceResult =
   | { ok: true; value: SubscriptionPriceCalculation }
@@ -94,9 +91,7 @@ function nonNegativeInteger(value: unknown, fallback?: number): number | null {
 }
 
 /** Resolve database numeric strings, with an atomic fallback during schema rollout. */
-export function resolveSubscriptionTierPricing(
-  source: SubscriptionTierPricingSource,
-): SubscriptionTierPricing | null {
+export function resolveSubscriptionTierPricing(source: SubscriptionTierPricingSource): SubscriptionTierPricing | null {
   const defaults = SUBSCRIPTION_TIER_DEFAULTS[source.code as SubscriptionTierCode]
   const monthlyPriceJod = nonNegativeMoney(source.monthly_price_jod)
   const extraUnitPriceJod = nonNegativeMoney(source.extra_unit_price_jod)
@@ -104,11 +99,11 @@ export function resolveSubscriptionTierPricing(
   const maxExtraUnits = nonNegativeInteger(source.max_extra_units)
 
   if (
-    monthlyPriceJod === null
-    || extraUnitPriceJod === null
-    || baseManagedUnitsLimit === null
-    || baseManagedUnitsLimit < 1
-    || maxExtraUnits === null
+    monthlyPriceJod === null ||
+    extraUnitPriceJod === null ||
+    baseManagedUnitsLimit === null ||
+    baseManagedUnitsLimit < 1 ||
+    maxExtraUnits === null
   ) {
     return defaults ? { ...defaults } : null
   }
@@ -134,13 +129,14 @@ export function validateAndCalculateSubscriptionPrice(
   const pricing = resolveSubscriptionTierPricing(source)
   if (!pricing) return { ok: false, code: 'INVALID_TIER_PRICING' }
 
-  const extraUnits = requestedExtraUnits === undefined || requestedExtraUnits === null
-    ? 0
-    : typeof requestedExtraUnits === 'number'
-      ? requestedExtraUnits
-      : typeof requestedExtraUnits === 'string' && /^\d+$/.test(requestedExtraUnits)
-        ? Number(requestedExtraUnits)
-        : Number.NaN
+  const extraUnits =
+    requestedExtraUnits === undefined || requestedExtraUnits === null
+      ? 0
+      : typeof requestedExtraUnits === 'number'
+        ? requestedExtraUnits
+        : typeof requestedExtraUnits === 'string' && /^\d+$/.test(requestedExtraUnits)
+          ? Number(requestedExtraUnits)
+          : Number.NaN
   if (!Number.isInteger(extraUnits) || extraUnits < 0) {
     return { ok: false, code: 'INVALID_EXTRA_UNITS' }
   }
@@ -161,11 +157,7 @@ export function validateAndCalculateSubscriptionPrice(
   }
 }
 
-export function buildSubscriptionPaymentMetadata(
-  tierCode: string,
-  extraUnits: number,
-  hostId: string,
-): string {
+export function buildSubscriptionPaymentMetadata(tierCode: string, extraUnits: number, hostId: string): string {
   return `subscription:${tierCode}:${extraUnits}:${hostId}`
 }
 
@@ -200,11 +192,7 @@ export function isSameJodAmount(left: unknown, right: unknown): boolean {
 }
 
 /** A null period end represents the permanent free tier; paid periods expire. */
-export function isSubscriptionPeriodCurrent(
-  status: unknown,
-  currentPeriodEnd: unknown,
-  nowMs = Date.now(),
-): boolean {
+export function isSubscriptionPeriodCurrent(status: unknown, currentPeriodEnd: unknown, nowMs = Date.now()): boolean {
   if (status !== 'active' && status !== 'trialing') return false
   if (currentPeriodEnd === null || currentPeriodEnd === undefined || currentPeriodEnd === '') {
     return true

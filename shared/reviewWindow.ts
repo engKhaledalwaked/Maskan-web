@@ -18,10 +18,7 @@ export function reviewWindowBounds(booking: ReviewableBooking) {
   return { startMs, closesAtMs }
 }
 
-export function isWithinReviewWindow(
-  booking: ReviewableBooking,
-  nowMs: number = Date.now(),
-): boolean {
+export function isWithinReviewWindow(booking: ReviewableBooking, nowMs: number = Date.now()): boolean {
   const { startMs, closesAtMs } = reviewWindowBounds(booking)
   const afterStart = !Number.isFinite(startMs) || nowMs >= startMs
   const beforeClose = !Number.isFinite(closesAtMs) || nowMs <= closesAtMs

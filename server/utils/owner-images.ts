@@ -5,14 +5,8 @@ const genericSectionImages = new Set([
 ])
 
 const fallbackImages = {
-  tourist: [
-    '/images/properties/tourist-hotel-downtown.png',
-    '/images/properties/tourist-chalet-aqaba.png',
-  ],
-  student: [
-    '/images/properties/student-studio-jubeiha.png',
-    '/images/properties/student-housing-irbid.png',
-  ],
+  tourist: ['/images/properties/tourist-hotel-downtown.png', '/images/properties/tourist-chalet-aqaba.png'],
+  student: ['/images/properties/student-studio-jubeiha.png', '/images/properties/student-housing-irbid.png'],
   residential: [
     '/images/properties/residential-abdoun.png',
     '/images/properties/residential-house-irbid.png',

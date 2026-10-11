@@ -1,16 +1,8 @@
 import { getSupabaseClient } from '../../../utils/supabase'
 import { getCurrentUser } from '../../../utils/auth'
-import {
-  errorResponse,
-  notFoundResponse,
-  successResponse,
-  unauthorizedResponse,
-} from '../../../utils/helpers'
+import { errorResponse, notFoundResponse, successResponse, unauthorizedResponse } from '../../../utils/helpers'
 import { resolveOwnerImage } from '../../../utils/owner-images'
-import {
-  getEffectiveManagedUnitIds,
-  getOwnerManagementEntitlements,
-} from '../../../utils/owner-subscription'
+import { getEffectiveManagedUnitIds, getOwnerManagementEntitlements } from '../../../utils/owner-subscription'
 import { getEffectiveBoostLevel } from '../../../../shared/boostPricing'
 
 export default defineEventHandler(async (event) => {
@@ -23,7 +15,9 @@ export default defineEventHandler(async (event) => {
 
   const { data: building, error: buildingError } = await supabase
     .from('buildings')
-    .select('id, host_id, name_ar, category, address_text, city, main_image, images, boost_level, boost_expires_at, avg_rating')
+    .select(
+      'id, host_id, name_ar, category, address_text, city, main_image, images, boost_level, boost_expires_at, avg_rating',
+    )
     .eq('id', propertyId)
     .eq('host_id', user.id)
     .maybeSingle()
@@ -35,13 +29,12 @@ export default defineEventHandler(async (event) => {
     getOwnerManagementEntitlements(supabase, user.id),
     supabase
       .from('units')
-      .select('id, floor_id, unit_number, status, bedrooms, bathrooms, area_sqm, price_daily, price_weekly, price_monthly, price_yearly')
+      .select(
+        'id, floor_id, unit_number, status, bedrooms, bathrooms, area_sqm, price_daily, price_weekly, price_monthly, price_yearly',
+      )
       .eq('building_id', building.id)
       .order('unit_number', { ascending: true }),
-    supabase
-      .from('floors')
-      .select('id, floor_number, floor_label')
-      .eq('building_id', building.id),
+    supabase.from('floors').select('id, floor_number, floor_label').eq('building_id', building.id),
   ])
 
   if (unitsResult.error) return errorResponse('UNITS_FETCH_FAILED', 'تعذر جلب شقق العقار')
@@ -57,7 +50,9 @@ export default defineEventHandler(async (event) => {
       getEffectiveManagedUnitIds(supabase, user.id, entitlements.managedUnitsLimit),
       supabase
         .from('bookings')
-        .select('id, unit_id, start_date, end_date, total_price, rental_type, status, created_at, tenant:profiles!bookings_tenant_id_fkey(first_name, last_name, phone, email, avatar_url)')
+        .select(
+          'id, unit_id, start_date, end_date, total_price, rental_type, status, created_at, tenant:profiles!bookings_tenant_id_fkey(first_name, last_name, phone, email, avatar_url)',
+        )
         .in('unit_id', unitIds)
         .order('created_at', { ascending: false }),
     ])
@@ -68,11 +63,14 @@ export default defineEventHandler(async (event) => {
   const mappedUnits = units.map((unit) => {
     const managed = managedIds.has(unit.id)
     const unitBookings = bookings.filter((booking) => booking.unit_id === unit.id)
-    const activeBooking = unitBookings.find((booking) => booking.status === 'confirmed')
-      || unitBookings.find((booking) => booking.status === 'pending')
-      || null
+    const activeBooking =
+      unitBookings.find((booking) => booking.status === 'confirmed') ||
+      unitBookings.find((booking) => booking.status === 'pending') ||
+      null
     const tenant = activeBooking
-      ? (Array.isArray(activeBooking.tenant) ? activeBooking.tenant[0] : activeBooking.tenant)
+      ? Array.isArray(activeBooking.tenant)
+        ? activeBooking.tenant[0]
+        : activeBooking.tenant
       : null
     const floor = floorMap.get(unit.floor_id)
     const revenue = entitlements.advancedAccess
@@ -96,23 +94,30 @@ export default defineEventHandler(async (event) => {
         monthly: unit.price_monthly ? Number(unit.price_monthly) : null,
         yearly: unit.price_yearly ? Number(unit.price_yearly) : null,
       },
-      management: managed ? {
-        tenant: tenant ? {
-          name: [tenant.first_name, tenant.last_name].filter(Boolean).join(' ') || '—',
-          phone: tenant.phone || '—',
-          email: tenant.email || null,
-          avatar: tenant.avatar_url || null,
-        } : null,
-        rentalType: activeBooking?.rental_type || null,
-        startDate: activeBooking?.start_date || null,
-        endDate: activeBooking?.end_date || null,
-        rentAmount: activeBooking ? Number(activeBooking.total_price || 0) : null,
-        bookingStatus: activeBooking?.status || null,
-      } : null,
-      advanced: managed && entitlements.advancedAccess ? {
-        totalRevenue: revenue,
-        complaints: [],
-      } : null,
+      management: managed
+        ? {
+            tenant: tenant
+              ? {
+                  name: [tenant.first_name, tenant.last_name].filter(Boolean).join(' ') || '—',
+                  phone: tenant.phone || '—',
+                  email: tenant.email || null,
+                  avatar: tenant.avatar_url || null,
+                }
+              : null,
+            rentalType: activeBooking?.rental_type || null,
+            startDate: activeBooking?.start_date || null,
+            endDate: activeBooking?.end_date || null,
+            rentAmount: activeBooking ? Number(activeBooking.total_price || 0) : null,
+            bookingStatus: activeBooking?.status || null,
+          }
+        : null,
+      advanced:
+        managed && entitlements.advancedAccess
+          ? {
+              totalRevenue: revenue,
+              complaints: [],
+            }
+          : null,
     }
   })
 
@@ -120,7 +125,10 @@ export default defineEventHandler(async (event) => {
   const currentMonth = new Date().toISOString().slice(0, 7)
   const currentMonthRevenue = entitlements.advancedAccess
     ? managedBookings
-        .filter((booking) => ['confirmed', 'completed'].includes(booking.status) && String(booking.created_at).startsWith(currentMonth))
+        .filter(
+          (booking) =>
+            ['confirmed', 'completed'].includes(booking.status) && String(booking.created_at).startsWith(currentMonth),
+        )
         .reduce((sum, booking) => sum + Number(booking.total_price || 0), 0)
     : null
   const boostLevel = getEffectiveBoostLevel(building.boost_level, building.boost_expires_at)

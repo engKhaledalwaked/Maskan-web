@@ -44,7 +44,7 @@ const { toggleTheme } = useTheme()
 
 useHead({
   htmlAttrs: {
-    dir: () => locale.value === 'ar' ? 'rtl' : 'ltr',
+    dir: () => (locale.value === 'ar' ? 'rtl' : 'ltr'),
     lang: () => locale.value,
   },
 })
@@ -60,7 +60,10 @@ function toggleLocale() {
 </script>
 
 <style scoped>
-.admin-layout { min-height: 100vh; background: var(--color-bg); }
+.admin-layout {
+  min-height: 100vh;
+  background: var(--color-bg);
+}
 
 .admin-topbar {
   position: fixed;
@@ -77,24 +80,47 @@ function toggleLocale() {
   box-shadow: var(--shadow-md);
 }
 
-.admin-logo { display: inline-flex; align-items: center; gap: var(--space-sm); color: #fff; font-weight: 800; font-size: var(--fs-md); }
+.admin-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: #fff;
+  font-weight: 800;
+  font-size: var(--fs-md);
+}
 
-.admin-nav { display: flex; gap: var(--space-xs); }
+.admin-nav {
+  display: flex;
+  gap: var(--space-xs);
+}
 .admin-nav-link {
-  color: rgba(255,255,255,0.85);
+  color: rgba(255, 255, 255, 0.85);
   padding: 0.5rem 0.85rem;
   border-radius: var(--radius-sm);
   font-size: var(--fs-sm);
   font-weight: 700;
 }
-.admin-nav-link:hover, .admin-nav-link.active { background: rgba(255,255,255,0.12); color: #fff; }
+.admin-nav-link:hover,
+.admin-nav-link.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
 
-.admin-actions { display: flex; gap: var(--space-sm); }
+.admin-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
 .admin-icon-btn {
-  width: 38px; height: 38px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: rgba(255,255,255,0.12); color: #fff;
-  font-weight: 700; border: none; cursor: pointer;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
 }
 
 .admin-main {
@@ -104,7 +130,11 @@ function toggleLocale() {
 }
 
 @media (max-width: 760px) {
-  .admin-topbar { padding: 0 var(--space-md); }
-  .admin-nav { overflow-x: auto; }
+  .admin-topbar {
+    padding: 0 var(--space-md);
+  }
+  .admin-nav {
+    overflow-x: auto;
+  }
 }
 </style>

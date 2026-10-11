@@ -62,7 +62,6 @@
       <!-- Notifications -->
       <NotificationBell v-if="isAuthenticated" />
 
-
       <!-- Auth Button -->
       <NuxtLink
         v-if="!isAuthenticated"
@@ -83,7 +82,7 @@ const { toggleTheme } = useTheme()
 const { isAuthenticated } = useAuth()
 
 const otherLocaleName = computed(() =>
-  locale.value === 'ar' ? t('common.language_english') : t('common.language_arabic')
+  locale.value === 'ar' ? t('common.language_english') : t('common.language_arabic'),
 )
 
 const toggleLocale = () => {
@@ -102,25 +101,25 @@ const toggleLocale = () => {
   justify-content: center;
   font-size: 1rem;
   font-weight: 700;
-  color: rgba(255,255,255,0.9);
-  background: rgba(255,255,255,0.1);
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.1);
   border: none;
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
 .navbar-action-btn:hover {
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   transform: translateY(-1px);
 }
 
-[data-theme="dark"] .navbar-action-btn {
+[data-theme='dark'] .navbar-action-btn {
   color: var(--color-text-secondary);
-  background: rgba(255,255,255,0.05);
+  background: rgba(255, 255, 255, 0.05);
 }
 
-[data-theme="dark"] .navbar-action-btn:hover {
-  background: rgba(255,255,255,0.1);
+[data-theme='dark'] .navbar-action-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .btn-nav {
@@ -134,7 +133,7 @@ const toggleLocale = () => {
   }
 
   .navbar-action-btn {
-    background: rgba(255,255,255,0.08);
+    background: rgba(255, 255, 255, 0.08);
   }
 }
 

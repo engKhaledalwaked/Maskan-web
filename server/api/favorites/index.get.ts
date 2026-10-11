@@ -27,9 +27,7 @@ export default defineEventHandler(async (event) => {
     return errorResponse('FETCH_ERROR', 'فشل في جلب العقارات المحفوظة')
   }
 
-  const favoriteIds = favoritesError
-    ? metadataIds
-    : (favorites || []).map((favorite) => favorite.building_id)
+  const favoriteIds = favoritesError ? metadataIds : (favorites || []).map((favorite) => favorite.building_id)
 
   if (!favoriteIds.length) {
     return successResponse({ properties: [] })

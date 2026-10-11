@@ -7,11 +7,7 @@ import {
   unauthorizedResponse,
   validationErrorResponse,
 } from '../utils/helpers'
-import {
-  BOOST_PRICING_VERSION,
-  calculateBoostPackagePrices,
-  getEffectiveBoostLevel,
-} from '../../shared/boostPricing'
+import { BOOST_PRICING_VERSION, calculateBoostPackagePrices, getEffectiveBoostLevel } from '../../shared/boostPricing'
 
 export default defineEventHandler(async (event) => {
   const supabase = getSupabaseClient(event)
@@ -35,10 +31,7 @@ export default defineEventHandler(async (event) => {
   if (!building || building.host_id !== user.id) return forbiddenResponse()
 
   const [{ count: unitCount, error: unitsError }, { data, error }] = await Promise.all([
-    supabase
-      .from('units')
-      .select('id', { count: 'exact', head: true })
-      .eq('building_id', building.id),
+    supabase.from('units').select('id', { count: 'exact', head: true }).eq('building_id', building.id),
     supabase
       .from('boost_packages')
       .select('id, duration_days, name_ar, name_en, is_active, sort_order')
@@ -58,13 +51,15 @@ export default defineEventHandler(async (event) => {
     const prices = calculateBoostPackagePrices(normalizedUnitCount, Number(pkg.duration_days))
     if (!prices.ok) return []
 
-    return [{
-      ...pkg,
-      pricing_version: prices.value.pricingVersion,
-      bracket_code: prices.value.bracketCode,
-      basic_price_jod: prices.value.basicPriceJod,
-      pro_price_jod: prices.value.proPriceJod,
-    }]
+    return [
+      {
+        ...pkg,
+        pricing_version: prices.value.pricingVersion,
+        bracket_code: prices.value.bracketCode,
+        basic_price_jod: prices.value.basicPriceJod,
+        pro_price_jod: prices.value.proPriceJod,
+      },
+    ]
   })
   const boostLevel = getEffectiveBoostLevel(building.boost_level, building.boost_expires_at)
 

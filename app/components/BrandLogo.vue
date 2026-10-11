@@ -25,9 +25,7 @@ const props = withDefaults(
   },
 )
 
-const cssSize = computed(() =>
-  typeof props.size === 'number' ? `${props.size}px` : props.size,
-)
+const cssSize = computed(() => (typeof props.size === 'number' ? `${props.size}px` : props.size))
 
 const numericSize = computed(() => {
   const value = typeof props.size === 'number' ? props.size : parseInt(props.size, 10)

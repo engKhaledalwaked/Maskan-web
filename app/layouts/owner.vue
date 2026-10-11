@@ -33,7 +33,12 @@
           <MaskanIcon name="addHome" mode="light" size="20px" />
           {{ $t('owner.layout.add_property') }}
         </NuxtLink>
-        <button class="owner-icon-btn owner-lang-btn" type="button" @click="toggleLocale" :aria-label="$t('owner.layout.switch_language')">
+        <button
+          class="owner-icon-btn owner-lang-btn"
+          type="button"
+          @click="toggleLocale"
+          :aria-label="$t('owner.layout.switch_language')"
+        >
           {{ locale === 'ar' ? 'EN' : 'ع' }}
         </button>
         <button class="owner-icon-btn" type="button" @click="toggleTheme" :aria-label="$t('owner.layout.toggle_theme')">
@@ -74,16 +79,36 @@
     </nav>
 
     <Transition name="owner-menu">
-      <nav v-if="moreMenuOpen" id="owner-more-menu" class="owner-more-menu" :aria-label="$t('owner.layout.owner_navigation')">
-        <NuxtLink :to="localePath('/owner/bookings')" class="owner-more-link" active-class="active" @click="closeMoreMenu">
+      <nav
+        v-if="moreMenuOpen"
+        id="owner-more-menu"
+        class="owner-more-menu"
+        :aria-label="$t('owner.layout.owner_navigation')"
+      >
+        <NuxtLink
+          :to="localePath('/owner/bookings')"
+          class="owner-more-link"
+          active-class="active"
+          @click="closeMoreMenu"
+        >
           <MaskanIcon name="calendar" size="22px" />
           <span>{{ $t('booking.incoming_bookings') }}</span>
         </NuxtLink>
-        <NuxtLink :to="localePath('/owner/subscription')" class="owner-more-link" active-class="active" @click="closeMoreMenu">
+        <NuxtLink
+          :to="localePath('/owner/subscription')"
+          class="owner-more-link"
+          active-class="active"
+          @click="closeMoreMenu"
+        >
           <MaskanIcon name="stats" size="22px" />
           <span>{{ $t('subscription.title') }}</span>
         </NuxtLink>
-        <NuxtLink :to="localePath('/owner/billing')" class="owner-more-link" active-class="active" @click="closeMoreMenu">
+        <NuxtLink
+          :to="localePath('/owner/billing')"
+          class="owner-more-link"
+          active-class="active"
+          @click="closeMoreMenu"
+        >
           <MaskanIcon name="wallet" size="22px" />
           <span>{{ $t('billing.title') }}</span>
         </NuxtLink>
@@ -99,19 +124,20 @@ const { toggleTheme } = useTheme()
 const route = useRoute()
 const moreMenuOpen = ref(false)
 
-const isMoreRoute = computed(() => [
-  '/owner/bookings',
-  '/owner/subscription',
-  '/owner/billing',
-].some(path => route.path.endsWith(path)))
+const isMoreRoute = computed(() =>
+  ['/owner/bookings', '/owner/subscription', '/owner/billing'].some((path) => route.path.endsWith(path)),
+)
 
-watch(() => route.fullPath, () => {
-  moreMenuOpen.value = false
-})
+watch(
+  () => route.fullPath,
+  () => {
+    moreMenuOpen.value = false
+  },
+)
 
 useHead({
   htmlAttrs: {
-    dir: () => locale.value === 'ar' ? 'rtl' : 'ltr',
+    dir: () => (locale.value === 'ar' ? 'rtl' : 'ltr'),
     lang: () => locale.value,
   },
 })
@@ -150,7 +176,7 @@ function closeMoreMenu() {
   box-shadow: var(--shadow-md);
 }
 
-[data-theme="dark"] .owner-topbar {
+[data-theme='dark'] .owner-topbar {
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
@@ -165,7 +191,7 @@ function closeMoreMenu() {
   min-width: 0;
 }
 
-[data-theme="dark"] .owner-logo {
+[data-theme='dark'] .owner-logo {
   color: var(--color-primary);
 }
 
@@ -194,12 +220,12 @@ function closeMoreMenu() {
   background: rgba(255, 255, 255, 0.12);
 }
 
-[data-theme="dark"] .owner-nav-link {
+[data-theme='dark'] .owner-nav-link {
   color: var(--color-text-secondary);
 }
 
-[data-theme="dark"] .owner-nav-link:hover,
-[data-theme="dark"] .owner-nav-link.active {
+[data-theme='dark'] .owner-nav-link:hover,
+[data-theme='dark'] .owner-nav-link.active {
   color: var(--color-primary);
   background: rgba(92, 133, 197, 0.12);
 }
@@ -336,7 +362,9 @@ function closeMoreMenu() {
 
   .owner-menu-enter-active,
   .owner-menu-leave-active {
-    transition: opacity var(--transition-fast), transform var(--transition-fast);
+    transition:
+      opacity var(--transition-fast),
+      transform var(--transition-fast);
   }
 
   .owner-menu-enter-from,

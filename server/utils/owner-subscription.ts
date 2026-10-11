@@ -1,8 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import {
-  isSubscriptionPeriodCurrent,
-  resolveSubscriptionTierPricing,
-} from '../../shared/subscriptionPricing'
+import { isSubscriptionPeriodCurrent, resolveSubscriptionTierPricing } from '../../shared/subscriptionPricing'
 
 export interface OwnerManagementEntitlements {
   tierCode: string
@@ -42,35 +39,21 @@ export async function getOwnerManagementEntitlements(
   supabase: SupabaseClient,
   hostId: string,
 ): Promise<OwnerManagementEntitlements> {
-  const { data: subscription } = await supabase
-    .from('subscriptions')
-    .select('*')
-    .eq('host_id', hostId)
-    .maybeSingle()
+  const { data: subscription } = await supabase.from('subscriptions').select('*').eq('host_id', hostId).maybeSingle()
 
   const subscriptionIsCurrent = Boolean(
-    subscription
-      && isSubscriptionPeriodCurrent(subscription.status, subscription.current_period_end),
+    subscription && isSubscriptionPeriodCurrent(subscription.status, subscription.current_period_end),
   )
 
-  const activeTierCode = subscriptionIsCurrent
-    ? subscription.tier_code
-    : 'free'
+  const activeTierCode = subscriptionIsCurrent ? subscription.tier_code : 'free'
 
-  const { data: tier } = await supabase
-    .from('subscription_tiers')
-    .select('*')
-    .eq('code', activeTierCode)
-    .maybeSingle()
+  const { data: tier } = await supabase.from('subscription_tiers').select('*').eq('code', activeTierCode).maybeSingle()
 
-  const pricing = resolveSubscriptionTierPricing(tier || { code: 'free' })
-    || resolveSubscriptionTierPricing({ code: 'free' })!
-  const rawExtraUnits = subscriptionIsCurrent
-    ? Number(subscription.extra_units ?? 0)
-    : 0
-  const extraUnits = Number.isInteger(rawExtraUnits) && rawExtraUnits >= 0
-    ? Math.min(rawExtraUnits, pricing.maxExtraUnits)
-    : 0
+  const pricing =
+    resolveSubscriptionTierPricing(tier || { code: 'free' }) || resolveSubscriptionTierPricing({ code: 'free' })!
+  const rawExtraUnits = subscriptionIsCurrent ? Number(subscription.extra_units ?? 0) : 0
+  const extraUnits =
+    Number.isInteger(rawExtraUnits) && rawExtraUnits >= 0 ? Math.min(rawExtraUnits, pricing.maxExtraUnits) : 0
 
   const { count } = await supabase
     .from('managed_units')

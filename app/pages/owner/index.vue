@@ -40,7 +40,9 @@
             <div class="operation-icon"><MaskanIcon name="calendar" size="22px" /></div>
             <p>{{ $t('owner.home.pending_bookings') }}</p>
             <strong>{{ stats.pendingBookings }}</strong>
-            <span>{{ stats.pendingBookings ? $t('owner.home.pending_bookings_hint') : $t('owner.home.no_pending_bookings') }}</span>
+            <span>{{
+              stats.pendingBookings ? $t('owner.home.pending_bookings_hint') : $t('owner.home.no_pending_bookings')
+            }}</span>
             <NuxtLink :to="localePath('/owner/bookings')" class="operation-action">
               {{ $t('owner.home.review_bookings') }}
             </NuxtLink>
@@ -50,12 +52,16 @@
             <div class="operation-icon"><MaskanIcon name="wallet" size="22px" /></div>
             <p>{{ $t('owner.home.monthly_booking_value') }}</p>
             <template v-if="stats.advancedAccess">
-              <strong class="operation-price">{{ stats.currentMonthRevenue ? formatPrice(stats.currentMonthRevenue) : '—' }}</strong>
+              <strong class="operation-price">{{
+                stats.currentMonthRevenue ? formatPrice(stats.currentMonthRevenue) : '—'
+              }}</strong>
               <span>{{ $t('owner.home.monthly_booking_value_hint') }}</span>
             </template>
             <template v-else>
               <strong class="blurred-value">{{ formatPrice(1280) }}</strong>
-              <NuxtLink :to="localePath('/owner/subscription')" class="locked-action"><MaskanIcon name="shield" size="16px" /> {{ $t('owner.home.unlock_advanced') }}</NuxtLink>
+              <NuxtLink :to="localePath('/owner/subscription')" class="locked-action"
+                ><MaskanIcon name="shield" size="16px" /> {{ $t('owner.home.unlock_advanced') }}</NuxtLink
+              >
             </template>
           </article>
 
@@ -65,7 +71,9 @@
             <strong>{{ stats.managedUnitsCount }}</strong>
             <span v-if="stats.managedUnitsLimit === -1">{{ $t('owner.home.managed_units_unlimited') }}</span>
             <span v-else>{{ $t('owner.home.managed_units_limit', { limit: stats.managedUnitsLimit }) }}</span>
-            <NuxtLink :to="localePath('/owner/subscription')" class="operation-action">{{ $t('owner.home.choose_units') }}</NuxtLink>
+            <NuxtLink :to="localePath('/owner/subscription')" class="operation-action">{{
+              $t('owner.home.choose_units')
+            }}</NuxtLink>
           </article>
 
           <article class="operation-card">
@@ -117,7 +125,10 @@
               <h3>{{ $t('owner.home.no_bookings_title') }}</h3>
               <p>{{ $t('owner.home.no_bookings_desc') }}</p>
             </div>
-            <NuxtLink :to="localePath(properties.length ? '/owner/manage' : '/owner/properties/new')" class="btn btn-secondary btn-sm">
+            <NuxtLink
+              :to="localePath(properties.length ? '/owner/manage' : '/owner/properties/new')"
+              class="btn btn-secondary btn-sm"
+            >
               {{ properties.length ? $t('owner.layout.manage') : $t('owner.home.add_first_property') }}
             </NuxtLink>
           </div>
@@ -132,12 +143,16 @@
           </div>
 
           <div v-if="!stats.advancedAccess" class="revenue-paywall">
-            <div class="fake-chart" aria-hidden="true"><span v-for="height in [35,55,42,74,64,88]" :key="height" :style="{ height: `${height}%` }"></span></div>
+            <div class="fake-chart" aria-hidden="true">
+              <span v-for="height in [35, 55, 42, 74, 64, 88]" :key="height" :style="{ height: `${height}%` }"></span>
+            </div>
             <div class="paywall-message">
               <MaskanIcon name="shield" size="30px" />
               <strong>{{ $t('owner.home.advanced_reports_locked') }}</strong>
               <p>{{ $t('owner.home.advanced_reports_desc') }}</p>
-              <NuxtLink :to="localePath('/owner/subscription')" class="btn btn-primary btn-sm">{{ $t('owner.home.view_management_plans') }}</NuxtLink>
+              <NuxtLink :to="localePath('/owner/subscription')" class="btn btn-primary btn-sm">{{
+                $t('owner.home.view_management_plans')
+              }}</NuxtLink>
             </div>
           </div>
           <RevenueChart v-else-if="hasRevenueData" :data="stats.monthlyRevenueSeries" />
@@ -156,7 +171,13 @@
           <div>
             <h2>{{ $t('owner.home.my_properties') }}</h2>
             <p v-if="stats.totalProperties" class="section-summary">
-              {{ $t('owner.home.portfolio_summary', { properties: stats.totalProperties, available: stats.availableUnits, occupied: stats.occupiedUnits }) }}
+              {{
+                $t('owner.home.portfolio_summary', {
+                  properties: stats.totalProperties,
+                  available: stats.availableUnits,
+                  occupied: stats.occupiedUnits,
+                })
+              }}
             </p>
           </div>
           <NuxtLink :to="localePath('/owner/manage')" class="section-link">{{ $t('owner.layout.manage') }}</NuxtLink>
@@ -585,7 +606,9 @@ function formatDate(value?: string | null) {
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-sm);
   color: var(--color-text-primary);
-  transition: border-color var(--transition-base), background var(--transition-base);
+  transition:
+    border-color var(--transition-base),
+    background var(--transition-base);
 }
 
 .recent-booking:hover {
@@ -648,15 +671,67 @@ function formatDate(value?: string | null) {
   background: var(--color-bg);
 }
 
-.operation-card--locked { position: relative; overflow: hidden; border-style: dashed; }
-.blurred-value { filter: blur(6px); user-select: none; opacity: 0.55; }
-.locked-action { display: inline-flex; align-items: center; gap: 4px; color: var(--color-cta); font-size: var(--fs-xs); font-weight: 800; }
-.revenue-paywall { position: relative; min-height: 250px; overflow: hidden; border-radius: var(--radius-md); background: var(--color-bg); }
-.fake-chart { position: absolute; inset: var(--space-lg); display: flex; align-items: end; justify-content: space-around; gap: var(--space-sm); filter: blur(6px); opacity: 0.45; }
-.fake-chart span { flex: 1; max-width: 46px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: linear-gradient(180deg, var(--color-cta), var(--color-primary)); }
-.paywall-message { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: var(--space-xs); padding: var(--space-lg); text-align: center; background: color-mix(in srgb, var(--color-surface) 66%, transparent); backdrop-filter: blur(2px); }
-.paywall-message strong { color: var(--color-text-primary); }
-.paywall-message p { max-width: 390px; color: var(--color-text-secondary); font-size: var(--fs-sm); }
+.operation-card--locked {
+  position: relative;
+  overflow: hidden;
+  border-style: dashed;
+}
+.blurred-value {
+  filter: blur(6px);
+  user-select: none;
+  opacity: 0.55;
+}
+.locked-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-cta);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.revenue-paywall {
+  position: relative;
+  min-height: 250px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+.fake-chart {
+  position: absolute;
+  inset: var(--space-lg);
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: var(--space-sm);
+  filter: blur(6px);
+  opacity: 0.45;
+}
+.fake-chart span {
+  flex: 1;
+  max-width: 46px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: linear-gradient(180deg, var(--color-cta), var(--color-primary));
+}
+.paywall-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  text-align: center;
+  background: color-mix(in srgb, var(--color-surface) 66%, transparent);
+  backdrop-filter: blur(2px);
+}
+.paywall-message strong {
+  color: var(--color-text-primary);
+}
+.paywall-message p {
+  max-width: 390px;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
 
 .insight-empty {
   min-height: 154px;
@@ -699,7 +774,9 @@ function formatDate(value?: string | null) {
 .owner-property {
   overflow: hidden;
   color: var(--color-text-primary);
-  transition: box-shadow var(--transition-base), transform var(--transition-base);
+  transition:
+    box-shadow var(--transition-base),
+    transform var(--transition-base);
 }
 
 .owner-property:hover {

@@ -1,9 +1,5 @@
 import { getSupabaseClient } from '../../utils/supabase'
-import {
-  successResponse,
-  unauthorizedResponse,
-  errorResponse,
-} from '../../utils/helpers'
+import { successResponse, unauthorizedResponse, errorResponse } from '../../utils/helpers'
 import { isDatabaseSchemaMissingError } from '../../utils/properties'
 
 export default defineEventHandler(async (event) => {
@@ -18,11 +14,7 @@ export default defineEventHandler(async (event) => {
     return unauthorizedResponse()
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
+  const { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).single()
 
   if (profileError) {
     if (!isDatabaseSchemaMissingError(profileError) && profileError.code !== 'PGRST116') {

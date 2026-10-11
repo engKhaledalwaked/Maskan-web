@@ -23,12 +23,7 @@
       <div v-if="bookingUnits.length > 1" class="booking-row">
         <label class="booking-label" for="bp-unit">{{ $t('booking.select_unit') }}</label>
         <select id="bp-unit" v-model="selectedUnitId" class="form-input booking-select">
-          <option
-            v-for="unit in bookingUnits"
-            :key="unit.id"
-            :value="unit.id"
-            :disabled="!unit.available"
-          >
+          <option v-for="unit in bookingUnits" :key="unit.id" :value="unit.id" :disabled="!unit.available">
             {{ unitOptionLabel(unit) }}
           </option>
         </select>
@@ -71,17 +66,11 @@
             type="date"
             class="form-input booking-date-input"
             :min="minStartDate"
-          >
+          />
         </div>
         <div class="booking-row">
           <label class="booking-label" for="bp-end">{{ $t('booking.end_date') }}</label>
-          <input
-            id="bp-end"
-            v-model="endDate"
-            type="date"
-            class="form-input booking-date-input"
-            :min="minEndDate"
-          >
+          <input id="bp-end" v-model="endDate" type="date" class="form-input booking-date-input" :min="minEndDate" />
         </div>
       </div>
 
@@ -92,11 +81,13 @@
       <div v-if="totalPrice" class="booking-summary" aria-live="polite">
         <div class="booking-summary__row">
           <span>
-            {{ $t('booking.price_breakdown', {
-              count: periodCount,
-              price: formatPrice(unitPrice),
-              period: rentalLabel(rentalType),
-            }) }}
+            {{
+              $t('booking.price_breakdown', {
+                count: periodCount,
+                price: formatPrice(unitPrice),
+                period: rentalLabel(rentalType),
+              })
+            }}
           </span>
           <strong>{{ formatPrice(totalPrice) }}</strong>
         </div>
@@ -134,12 +125,7 @@
     </template>
 
     <Teleport to="body">
-      <div
-        v-if="showIdRequired"
-        class="idreq-overlay"
-        role="presentation"
-        @click.self="closeIdRequired"
-      >
+      <div v-if="showIdRequired" class="idreq-overlay" role="presentation" @click.self="closeIdRequired">
         <div
           ref="idRequiredModal"
           class="idreq-modal"
@@ -223,14 +209,17 @@ interface BookingDraft {
   updatedAt: number
 }
 
-const props = withDefaults(defineProps<{
-  property: BookableProperty
-  units?: BookingUnit[]
-  demo?: boolean
-}>(), {
-  units: () => [],
-  demo: false,
-})
+const props = withDefaults(
+  defineProps<{
+    property: BookableProperty
+    units?: BookingUnit[]
+    demo?: boolean
+  }>(),
+  {
+    units: () => [],
+    demo: false,
+  },
+)
 const emit = defineEmits<{
   booked: [bookingId: string]
   unitChanged: [unitId: string]
@@ -274,7 +263,7 @@ const fallbackUnit = computed<BookingUnit | null>(() => {
 })
 
 const bookingUnits = computed<BookingUnit[]>(() => {
-  return props.units.length ? props.units : (fallbackUnit.value ? [fallbackUnit.value] : [])
+  return props.units.length ? props.units : fallbackUnit.value ? [fallbackUnit.value] : []
 })
 const availableUnitsCount = computed(() => bookingUnits.value.filter((unit) => unit.available).length)
 const selectedUnitId = ref(props.property.unitId || '')
@@ -307,12 +296,9 @@ const minEndDate = computed(() => minimumEndDate(startDate.value, rentalType.val
 const stayDays = computed(() => stayLengthInDays(startDate.value, endDate.value))
 const periodCount = computed(() => billingPeriodCount(rentalType.value, startDate.value, endDate.value))
 const unitPrice = computed(() => Number(selectedUnit.value?.prices[rentalType.value] || 0))
-const totalPrice = computed(() => estimatedBookingTotal(
-  unitPrice.value,
-  rentalType.value,
-  startDate.value,
-  endDate.value,
-))
+const totalPrice = computed(() =>
+  estimatedBookingTotal(unitPrice.value, rentalType.value, startDate.value, endDate.value),
+)
 const dateError = computed(() => {
   const startIndex = dateOnlyToDayIndex(startDate.value)
   const todayIndex = dateOnlyToDayIndex(todayInAmman)
@@ -323,30 +309,34 @@ const dateError = computed(() => {
   }
   return ''
 })
-const canBook = computed(() =>
-  !props.demo &&
-  isAvailable.value &&
-  !dateError.value &&
-  totalPrice.value > 0 &&
-  Boolean(selectedUnitId.value),
+const canBook = computed(
+  () => !props.demo && isAvailable.value && !dateError.value && totalPrice.value > 0 && Boolean(selectedUnitId.value),
 )
 
-watch(bookingUnits, (units) => {
-  const current = units.find((unit) => unit.id === selectedUnitId.value && unit.available)
-  if (!current) {
-    selectedUnitId.value = units.find((unit) => unit.available)?.id || units[0]?.id || ''
-  }
-}, { immediate: true })
+watch(
+  bookingUnits,
+  (units) => {
+    const current = units.find((unit) => unit.id === selectedUnitId.value && unit.available)
+    if (!current) {
+      selectedUnitId.value = units.find((unit) => unit.available)?.id || units[0]?.id || ''
+    }
+  },
+  { immediate: true },
+)
 
 watch(selectedUnitId, (unitId) => {
   if (unitId) emit('unitChanged', unitId)
 })
 
-watch(rentalOptions, (options) => {
-  if (!options.some((option) => option.value === rentalType.value)) {
-    rentalType.value = options[0]?.value || 'monthly'
-  }
-}, { immediate: true })
+watch(
+  rentalOptions,
+  (options) => {
+    if (!options.some((option) => option.value === rentalType.value)) {
+      rentalType.value = options[0]?.value || 'monthly'
+    }
+  },
+  { immediate: true },
+)
 
 watch([startDate, rentalType], () => {
   if (isRestoringDraft.value) return
@@ -364,12 +354,9 @@ watch(rentalType, (_next, previous) => {
   endDate.value = minimumEndDate(startDate.value, rentalType.value)
 })
 
-watch(
-  [selectedUnitId, rentalType, startDate, endDate],
-  () => {
-    if (!isRestoringDraft.value && !props.demo) persistDraft()
-  },
-)
+watch([selectedUnitId, rentalType, startDate, endDate], () => {
+  if (!isRestoringDraft.value && !props.demo) persistDraft()
+})
 
 watch(showIdRequired, async (open) => {
   if (!open) return
@@ -540,9 +527,7 @@ async function submit() {
 
     clearDraft()
     const bookingCode = response.data?.bookingCode
-    successMessage.value = bookingCode
-      ? `${t('booking.success')} (#${bookingCode})`
-      : t('booking.success')
+    successMessage.value = bookingCode ? `${t('booking.success')} (#${bookingCode})` : t('booking.success')
     emit('booked', response.data?.bookingId)
     redirectTimer = setTimeout(() => router.push(localePath('/bookings')), 900)
   } catch (error: any) {
@@ -687,7 +672,9 @@ onBeforeUnmount(() => {
   color: var(--color-cta);
 }
 
-.rental-pill.active small { color: inherit; }
+.rental-pill.active small {
+  color: inherit;
+}
 
 .booking-dates {
   display: grid;
@@ -730,7 +717,10 @@ onBeforeUnmount(() => {
   font-size: var(--fs-sm);
 }
 
-.booking-summary__row strong { color: var(--color-text-primary); white-space: nowrap; }
+.booking-summary__row strong {
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
 
 .booking-summary__total {
   padding-top: var(--space-sm);
@@ -738,8 +728,15 @@ onBeforeUnmount(() => {
   font-weight: 800;
 }
 
-.booking-summary__total strong { color: var(--color-cta); font-size: var(--fs-lg); white-space: nowrap; }
-.booking-summary small { color: var(--color-text-secondary); line-height: 1.6; }
+.booking-summary__total strong {
+  color: var(--color-cta);
+  font-size: var(--fs-lg);
+  white-space: nowrap;
+}
+.booking-summary small {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
 
 .booking-message {
   margin: 0;
@@ -748,10 +745,18 @@ onBeforeUnmount(() => {
   font-size: var(--fs-sm);
 }
 
-.booking-message--error { background: rgba(239, 68, 68, 0.12); color: var(--color-error); }
-.booking-message--success { background: rgba(16, 185, 129, 0.12); color: var(--color-success); }
+.booking-message--error {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--color-error);
+}
+.booking-message--success {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--color-success);
+}
 
-.booking-submit { min-height: 50px; }
+.booking-submit {
+  min-height: 50px;
+}
 
 .booking-note {
   display: flex;
@@ -793,9 +798,20 @@ onBeforeUnmount(() => {
   text-align: center;
 }
 
-.idreq-icon { color: var(--color-cta); }
-.idreq-title { margin: 0; color: var(--color-text-primary); font-size: var(--fs-lg); }
-.idreq-desc { margin: 0 0 var(--space-sm); color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.7; }
+.idreq-icon {
+  color: var(--color-cta);
+}
+.idreq-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--fs-lg);
+}
+.idreq-desc {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
 
 .idreq-actions {
   display: flex;
@@ -803,11 +819,20 @@ onBeforeUnmount(() => {
   width: 100%;
 }
 
-.idreq-actions .btn { flex: 1; }
+.idreq-actions .btn {
+  flex: 1;
+}
 
 @media (max-width: 420px) {
-  .booking-dates { grid-template-columns: 1fr; }
-  .booking-heading { align-items: flex-start; }
-  .availability-count { max-width: 42%; text-align: center; }
+  .booking-dates {
+    grid-template-columns: 1fr;
+  }
+  .booking-heading {
+    align-items: flex-start;
+  }
+  .availability-count {
+    max-width: 42%;
+    text-align: center;
+  }
 }
 </style>

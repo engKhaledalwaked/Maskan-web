@@ -83,7 +83,8 @@ export default defineEventHandler(async (event) => {
   const priceField = PRICE_FIELDS[rentalType]
   const { data: rawUnit, error: unitErr } = await supabase
     .from('units')
-    .select(`
+    .select(
+      `
       id,
       building_id,
       status,
@@ -94,7 +95,8 @@ export default defineEventHandler(async (event) => {
       price_monthly,
       price_yearly,
       building:buildings (id, host_id, is_active, name_ar, name_en)
-    `)
+    `,
+    )
     .eq('id', body.unitId)
     .maybeSingle()
 
@@ -107,9 +109,7 @@ export default defineEventHandler(async (event) => {
   if (unit.is_locked) {
     return errorResponse('UNIT_LOCKED', 'الشقة مقفلة حالياً لمعالجة حجز آخر')
   }
-  const building = Array.isArray((unit as any).building)
-    ? (unit as any).building[0]
-    : (unit as any).building
+  const building = Array.isArray((unit as any).building) ? (unit as any).building[0] : (unit as any).building
   if (!building?.is_active) {
     return errorResponse('PROPERTY_UNAVAILABLE', 'العقار غير متاح للحجز حالياً')
   }
@@ -117,9 +117,7 @@ export default defineEventHandler(async (event) => {
     return errorResponse('DEMO_PROPERTY', 'هذا إعلان تجريبي ولا يقبل طلبات حجز حقيقية')
   }
 
-  const allowedRentalTypes = Array.isArray((unit as any).rental_types)
-    ? (unit as any).rental_types
-    : []
+  const allowedRentalTypes = Array.isArray((unit as any).rental_types) ? (unit as any).rental_types : []
   if (allowedRentalTypes.length && !allowedRentalTypes.includes(rentalType)) {
     return validationErrorResponse({ rentalType: ['نوع الإيجار غير متاح لهذه الشقة'] })
   }
@@ -129,12 +127,7 @@ export default defineEventHandler(async (event) => {
     return errorResponse('PRICE_UNAVAILABLE', 'لا يتوفر سعر لهذا النوع من الإيجار')
   }
 
-  const totalPrice = estimatedBookingTotal(
-    unitPrice,
-    rentalType,
-    body.startDate!,
-    body.endDate!,
-  )
+  const totalPrice = estimatedBookingTotal(unitPrice, rentalType, body.startDate!, body.endDate!)
 
   const { data: bookingId, error: rpcErr } = await supabase.rpc('initiate_booking_with_lock', {
     p_unit_id: unit.id,
@@ -162,6 +155,5 @@ export default defineEventHandler(async (event) => {
 
 function isDemoBuilding(building: Record<string, any>) {
   const name = [building.name_ar, building.name_en].filter(Boolean).join(' ')
-  return isPublicDemoCatalogId(building.id)
-    || /(?:^|\s)(?:تجريبي(?:ة)?|demo)(?:\s|$)/i.test(name)
+  return isPublicDemoCatalogId(building.id) || /(?:^|\s)(?:تجريبي(?:ة)?|demo)(?:\s|$)/i.test(name)
 }

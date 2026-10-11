@@ -85,13 +85,9 @@ describe('local demo property catalogue', () => {
   })
 
   it('makes every demo city directly selectable in the location filter', () => {
-    const selectableCities = new Set(
-      PROPERTY_CITY_OPTIONS.map(({ value }) => normalizeCityName(value)),
-    )
+    const selectableCities = new Set(PROPERTY_CITY_OPTIONS.map(({ value }) => normalizeCityName(value)))
 
-    expect(demoProperties.every(({ location }) =>
-      selectableCities.has(normalizeCityName(location.city)),
-    )).toBe(true)
+    expect(demoProperties.every(({ location }) => selectableCities.has(normalizeCityName(location.city)))).toBe(true)
   })
 
   it('replaces legacy QA tier names with natural bilingual tenant copy', () => {
@@ -140,10 +136,7 @@ describe('demo property filters and ordering', () => {
     })
     const boosted = applyPropertyQueryFilters(fallbackProperties, { boosted: 'true' })
 
-    expect(filtered.map(({ id }) => id).sort()).toEqual([
-      'demo-student-organic-2',
-      'demo-tourist-pro-2',
-    ])
+    expect(filtered.map(({ id }) => id).sort()).toEqual(['demo-student-organic-2', 'demo-tourist-pro-2'])
     expect(boosted).toHaveLength(12)
     expect(boosted.every(({ boosted: isBoosted }) => isBoosted)).toBe(true)
   })

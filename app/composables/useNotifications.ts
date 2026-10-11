@@ -52,9 +52,7 @@ export function useNotifications() {
       headers: await getAuthHeaders(),
       body: { ids },
     })
-    notifications.value = notifications.value.map((n) =>
-      ids.includes(n.id) ? { ...n, is_read: true } : n,
-    )
+    notifications.value = notifications.value.map((n) => (ids.includes(n.id) ? { ...n, is_read: true } : n))
     unreadCount.value = notifications.value.filter((n) => !n.is_read).length
   }
 

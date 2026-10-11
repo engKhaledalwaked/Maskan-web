@@ -3,7 +3,13 @@
     <div class="container-md">
       <!-- Profile Header -->
       <div class="profile-header" id="profile-header">
-        <button type="button" class="avatar-wrapper" :aria-label="$t('account_page.change_avatar')" :disabled="isUploadingAvatar" @click="triggerAvatarPicker">
+        <button
+          type="button"
+          class="avatar-wrapper"
+          :aria-label="$t('account_page.change_avatar')"
+          :disabled="isUploadingAvatar"
+          @click="triggerAvatarPicker"
+        >
           <div class="avatar">
             <img v-if="user.avatar" :src="user.avatar" :alt="user.name" class="avatar-img" />
             <span v-else class="avatar-placeholder">{{ user.initials }}</span>
@@ -32,12 +38,20 @@
             @blur="saveName"
             @keyup.enter="saveName"
           />
-          <button v-else type="button" class="profile-name" :aria-label="$t('account_page.edit_name')" @click="editingName = true">
+          <button
+            v-else
+            type="button"
+            class="profile-name"
+            :aria-label="$t('account_page.edit_name')"
+            @click="editingName = true"
+          >
             {{ user.name }} <MaskanIcon name="editHome" size="18px" />
           </button>
         </div>
         <div class="profile-badges">
-          <span class="profile-role-badge"><MaskanIcon name="account" size="16px" /> {{ $t('account_page.tenant_role') }}</span>
+          <span class="profile-role-badge"
+            ><MaskanIcon name="account" size="16px" /> {{ $t('account_page.tenant_role') }}</span
+          >
           <span class="profile-verification-badge" :class="`is-${identityStatus}`">
             <MaskanIcon :name="identityStatus === 'verified' ? 'check' : 'shield'" size="16px" />
             {{ identityLabel }}
@@ -49,7 +63,12 @@
       <div class="settings-section" id="settings-section">
         <h3 class="section-label">{{ $t('account_page.settings') }}</h3>
 
-        <div v-if="statusMessage" class="status-message" :class="{ error: statusIsError }" :role="statusIsError ? 'alert' : 'status'">
+        <div
+          v-if="statusMessage"
+          class="status-message"
+          :class="{ error: statusIsError }"
+          :role="statusIsError ? 'alert' : 'status'"
+        >
           {{ statusMessage }}
         </div>
 
@@ -60,11 +79,23 @@
             {{ $t('account_page.theme') }}
           </span>
           <div class="toggle-group toggle-sm" role="group" :aria-label="$t('account_page.theme')">
-            <button type="button" class="toggle-btn" :class="{ active: theme === 'light' }" :aria-pressed="theme === 'light'" @click="setAndPersistTheme('light')">
+            <button
+              type="button"
+              class="toggle-btn"
+              :class="{ active: theme === 'light' }"
+              :aria-pressed="theme === 'light'"
+              @click="setAndPersistTheme('light')"
+            >
               <ThemeModeIcon mode="light" size="20px" />
               {{ $t('account_page.theme_light') }}
             </button>
-            <button type="button" class="toggle-btn" :class="{ active: theme === 'dark' }" :aria-pressed="theme === 'dark'" @click="setAndPersistTheme('dark')">
+            <button
+              type="button"
+              class="toggle-btn"
+              :class="{ active: theme === 'dark' }"
+              :aria-pressed="theme === 'dark'"
+              @click="setAndPersistTheme('dark')"
+            >
               <ThemeModeIcon mode="dark" size="20px" />
               {{ $t('account_page.theme_dark') }}
             </button>
@@ -78,8 +109,24 @@
             {{ $t('account_page.language') }}
           </span>
           <div class="toggle-group toggle-sm" role="group" :aria-label="$t('account_page.language')">
-            <button type="button" class="toggle-btn" :class="{ active: locale === 'ar' }" :aria-pressed="locale === 'ar'" @click="switchLang('ar')">العربية</button>
-            <button type="button" class="toggle-btn" :class="{ active: locale === 'en' }" :aria-pressed="locale === 'en'" @click="switchLang('en')">English</button>
+            <button
+              type="button"
+              class="toggle-btn"
+              :class="{ active: locale === 'ar' }"
+              :aria-pressed="locale === 'ar'"
+              @click="switchLang('ar')"
+            >
+              العربية
+            </button>
+            <button
+              type="button"
+              class="toggle-btn"
+              :class="{ active: locale === 'en' }"
+              :aria-pressed="locale === 'en'"
+              @click="switchLang('en')"
+            >
+              English
+            </button>
           </div>
         </div>
       </div>
@@ -111,11 +158,17 @@
       <div class="settings-section" id="id-verification">
         <h3 class="section-label">{{ $t('id_docs.section_title') }}</h3>
 
-        <div v-if="identityStatus === 'missing' || identityStatus === 'rejected'" class="id-warning" :class="{ rejected: identityStatus === 'rejected' }">
+        <div
+          v-if="identityStatus === 'missing' || identityStatus === 'rejected'"
+          class="id-warning"
+          :class="{ rejected: identityStatus === 'rejected' }"
+        >
           <MaskanIcon name="shield" size="22px" />
           <span>
             {{ identityStatus === 'rejected' ? $t('id_docs.rejected_warning') : $t('id_docs.required_warning') }}
-            <small v-if="identityStatus === 'rejected' && authUser?.identityRejectionReason">{{ authUser.identityRejectionReason }}</small>
+            <small v-if="identityStatus === 'rejected' && authUser?.identityRejectionReason">{{
+              authUser.identityRejectionReason
+            }}</small>
           </span>
         </div>
 
@@ -138,15 +191,21 @@
           <span class="chevron" aria-hidden="true">‹</span>
         </NuxtLink>
         <NuxtLink :to="localePath('/bookings')" class="setting-card">
-          <span class="setting-card-label"><MaskanIcon name="calendar" size="24px" />{{ $t('booking.my_bookings') }}</span>
+          <span class="setting-card-label"
+            ><MaskanIcon name="calendar" size="24px" />{{ $t('booking.my_bookings') }}</span
+          >
           <span class="chevron" aria-hidden="true">‹</span>
         </NuxtLink>
         <button type="button" class="setting-card" @click="showPrivacy = true">
-          <span class="setting-card-label"><MaskanIcon name="shield" size="24px" />{{ $t('account_page.privacy') }}</span>
+          <span class="setting-card-label"
+            ><MaskanIcon name="shield" size="24px" />{{ $t('account_page.privacy') }}</span
+          >
           <span class="chevron" aria-hidden="true">‹</span>
         </button>
         <a class="setting-card" href="mailto:support@maskan.app">
-          <span class="setting-card-label"><MaskanIcon name="support" size="24px" />{{ $t('account_page.contact_support') }}</span>
+          <span class="setting-card-label"
+            ><MaskanIcon name="support" size="24px" />{{ $t('account_page.contact_support') }}</span
+          >
           <bdi class="support-email">support@maskan.app</bdi>
         </a>
       </div>
@@ -159,9 +218,22 @@
 
     <!-- Account Info Modal -->
     <Teleport to="body">
-      <div v-if="showAccountInfo" class="modal-overlay" @click.self="showAccountInfo = false" @keydown.esc="showAccountInfo = false">
+      <div
+        v-if="showAccountInfo"
+        class="modal-overlay"
+        @click.self="showAccountInfo = false"
+        @keydown.esc="showAccountInfo = false"
+      >
         <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="account-info-title">
-          <button type="button" autofocus class="modal-close" :aria-label="$t('common.close')" @click="showAccountInfo = false">✕</button>
+          <button
+            type="button"
+            autofocus
+            class="modal-close"
+            :aria-label="$t('common.close')"
+            @click="showAccountInfo = false"
+          >
+            ✕
+          </button>
           <h2 id="account-info-title" class="modal-title">{{ $t('account_page.account_info') }}</h2>
 
           <!-- Phone -->
@@ -221,7 +293,9 @@
                 autocomplete="email"
               />
               <div class="info-edit-actions">
-                <button v-if="editingEmail" type="button" class="btn btn-ghost" @click="cancelEditEmail">{{ $t('common.cancel') }}</button>
+                <button v-if="editingEmail" type="button" class="btn btn-ghost" @click="cancelEditEmail">
+                  {{ $t('common.cancel') }}
+                </button>
                 <button
                   type="button"
                   class="btn btn-primary"
@@ -239,9 +313,22 @@
 
     <!-- Change Password Modal -->
     <Teleport to="body">
-      <div v-if="showChangePassword" class="modal-overlay" @click.self="closeChangePassword" @keydown.esc="closeChangePassword">
+      <div
+        v-if="showChangePassword"
+        class="modal-overlay"
+        @click.self="closeChangePassword"
+        @keydown.esc="closeChangePassword"
+      >
         <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="change-password-title">
-          <button type="button" autofocus class="modal-close" :aria-label="$t('common.close')" @click="closeChangePassword">✕</button>
+          <button
+            type="button"
+            autofocus
+            class="modal-close"
+            :aria-label="$t('common.close')"
+            @click="closeChangePassword"
+          >
+            ✕
+          </button>
           <h2 id="change-password-title" class="modal-title">{{ $t('account_page.change_password') }}</h2>
 
           <p class="info-helper">{{ $t('account_actions.change_password_otp_intro') }}</p>
@@ -277,9 +364,27 @@
     <IdVerificationModal v-model="showIdModal" @verified="onIdVerified" />
 
     <Teleport to="body">
-      <div v-if="showPrivacy" class="modal-overlay" @click.self="showPrivacy = false" @keydown.esc="showPrivacy = false">
-        <section class="modal-content privacy-dialog" role="dialog" aria-modal="true" aria-labelledby="privacy-dialog-title">
-          <button type="button" autofocus class="modal-close" :aria-label="$t('common.close')" @click="showPrivacy = false">✕</button>
+      <div
+        v-if="showPrivacy"
+        class="modal-overlay"
+        @click.self="showPrivacy = false"
+        @keydown.esc="showPrivacy = false"
+      >
+        <section
+          class="modal-content privacy-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="privacy-dialog-title"
+        >
+          <button
+            type="button"
+            autofocus
+            class="modal-close"
+            :aria-label="$t('common.close')"
+            @click="showPrivacy = false"
+          >
+            ✕
+          </button>
           <h2 id="privacy-dialog-title" class="modal-title">{{ $t('account_page.privacy') }}</h2>
           <p>{{ $t('account_page.privacy_summary') }}</p>
           <ul>
@@ -376,14 +481,15 @@ const otpTitle = computed(() => {
 
 const isNewPhoneValid = computed(() => /^[0-9]{9}$/.test(newPhone.value))
 const isNewEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail.value))
-const isPwFormValid = computed(() =>
-  pwForm.current.length >= 8 &&
-  pwForm.newPw.length >= 8 &&
-  pwForm.newPw === pwForm.confirm &&
-  /[a-z]/.test(pwForm.newPw) &&
-  /[A-Z]/.test(pwForm.newPw) &&
-  /\d/.test(pwForm.newPw) &&
-  /[^A-Za-z0-9]/.test(pwForm.newPw),
+const isPwFormValid = computed(
+  () =>
+    pwForm.current.length >= 8 &&
+    pwForm.newPw.length >= 8 &&
+    pwForm.newPw === pwForm.confirm &&
+    /[a-z]/.test(pwForm.newPw) &&
+    /[A-Z]/.test(pwForm.newPw) &&
+    /\d/.test(pwForm.newPw) &&
+    /[^A-Za-z0-9]/.test(pwForm.newPw),
 )
 
 onMounted(async () => {
@@ -396,9 +502,7 @@ async function onIdVerified() {
   await loadStoredSession()
   showStatus(t('id_docs.saved'), false)
 
-  const returnTo = Array.isArray(route.query.returnTo)
-    ? route.query.returnTo[0]
-    : route.query.returnTo
+  const returnTo = Array.isArray(route.query.returnTo) ? route.query.returnTo[0] : route.query.returnTo
   if (typeof returnTo === 'string' && isSafeTenantPath(returnTo)) {
     await navigateTo(returnTo)
   }
@@ -685,7 +789,9 @@ const handleLogout = async () => {
   background: transparent;
 }
 
-.avatar-wrapper:disabled { cursor: wait; }
+.avatar-wrapper:disabled {
+  cursor: wait;
+}
 
 .avatar {
   width: 100px;
@@ -750,13 +856,15 @@ const handleLogout = async () => {
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-  padding: .2rem .45rem;
+  padding: 0.2rem 0.45rem;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
 }
 
-.profile-name:hover { background: var(--color-bg); }
+.profile-name:hover {
+  background: var(--color-bg);
+}
 
 .edit-icon {
   font-size: 14px;
@@ -775,14 +883,42 @@ const handleLogout = async () => {
   padding: 4px 0;
 }
 
-.profile-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-xs); }
+.profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+}
 .profile-role-badge,
-.profile-verification-badge { display: inline-flex; align-items: center; gap: 4px; padding: 0.3rem 0.65rem; border-radius: var(--radius-full); font-size: var(--fs-xs); font-weight: 800; }
-.profile-role-badge { color: var(--color-primary); background: var(--color-bg); }
-.profile-verification-badge.is-verified { color: var(--color-success); background: rgba(16,185,129,0.12); }
-.profile-verification-badge.is-missing { color: var(--color-warning); background: rgba(245,158,11,0.12); }
-.profile-verification-badge.is-pending { color: var(--color-cta); background: color-mix(in srgb, var(--color-cta) 13%, transparent); }
-.profile-verification-badge.is-rejected { color: var(--color-error); background: color-mix(in srgb, var(--color-error) 12%, transparent); }
+.profile-verification-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.profile-role-badge {
+  color: var(--color-primary);
+  background: var(--color-bg);
+}
+.profile-verification-badge.is-verified {
+  color: var(--color-success);
+  background: rgba(16, 185, 129, 0.12);
+}
+.profile-verification-badge.is-missing {
+  color: var(--color-warning);
+  background: rgba(245, 158, 11, 0.12);
+}
+.profile-verification-badge.is-pending {
+  color: var(--color-cta);
+  background: color-mix(in srgb, var(--color-cta) 13%, transparent);
+}
+.profile-verification-badge.is-rejected {
+  color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+}
 
 .settings-section {
   margin-bottom: var(--space-xl);
@@ -885,7 +1021,7 @@ const handleLogout = async () => {
   font-size: var(--fs-lg);
 }
 
-[dir="ltr"] .chevron {
+[dir='ltr'] .chevron {
   transform: rotate(180deg);
 }
 
@@ -980,9 +1116,19 @@ const handleLogout = async () => {
   font-weight: 600;
 }
 
-.id-warning.rejected { color: var(--color-error); border-color: color-mix(in srgb, var(--color-error) 28%, transparent); background: color-mix(in srgb, var(--color-error) 11%, transparent); }
-.id-warning span { display: grid; gap: .25rem; }
-.id-warning small { color: inherit; font-weight: 500; }
+.id-warning.rejected {
+  color: var(--color-error);
+  border-color: color-mix(in srgb, var(--color-error) 28%, transparent);
+  background: color-mix(in srgb, var(--color-error) 11%, transparent);
+}
+.id-warning span {
+  display: grid;
+  gap: 0.25rem;
+}
+.id-warning small {
+  color: inherit;
+  font-weight: 500;
+}
 
 .id-status {
   font-size: var(--fs-xs);
@@ -1002,10 +1148,30 @@ const handleLogout = async () => {
   color: var(--color-warning);
 }
 
-.id-status.pending { color: var(--color-cta); background: color-mix(in srgb, var(--color-cta) 13%, transparent); }
-.id-status.rejected { color: var(--color-error); background: color-mix(in srgb, var(--color-error) 12%, transparent); }
-.support-email { color: var(--color-text-tertiary); font-size: var(--fs-xs); }
-.privacy-dialog { max-width: 520px; }
-.privacy-dialog p, .privacy-dialog li { color: var(--color-text-secondary); line-height: 1.75; }
-.privacy-dialog ul { display: grid; gap: var(--space-sm); margin: 0 0 var(--space-xl); padding-inline-start: 1.25rem; }
+.id-status.pending {
+  color: var(--color-cta);
+  background: color-mix(in srgb, var(--color-cta) 13%, transparent);
+}
+.id-status.rejected {
+  color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+}
+.support-email {
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-xs);
+}
+.privacy-dialog {
+  max-width: 520px;
+}
+.privacy-dialog p,
+.privacy-dialog li {
+  color: var(--color-text-secondary);
+  line-height: 1.75;
+}
+.privacy-dialog ul {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-xl);
+  padding-inline-start: 1.25rem;
+}
 </style>

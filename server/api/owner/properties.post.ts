@@ -68,9 +68,10 @@ export default defineEventHandler(async (event) => {
   const category = String(body.category)
   const isSingleUnit = body.unitMode !== 'multiple'
   const defaultImage = defaultImageFor(category)
-  const images = Array.isArray(body.images) && body.images.length
-    ? body.images.filter((image: unknown) => typeof image === 'string')
-    : [defaultImage]
+  const images =
+    Array.isArray(body.images) && body.images.length
+      ? body.images.filter((image: unknown) => typeof image === 'string')
+      : [defaultImage]
 
   const { data: building, error: buildingError } = await supabase
     .from('buildings')
@@ -98,11 +99,13 @@ export default defineEventHandler(async (event) => {
   }
 
   const floorInputs = isSingleUnit
-    ? [{
-        floorNumber: Number(body.singleFloorNumber || 0),
-        floorLabel: String(body.singleFloorLabel || 'أرضي'),
-        unitCount: 1,
-      }]
+    ? [
+        {
+          floorNumber: Number(body.singleFloorNumber || 0),
+          floorLabel: String(body.singleFloorLabel || 'أرضي'),
+          unitCount: 1,
+        },
+      ]
     : normalizeFloors(body.floors)
 
   for (const floorInput of floorInputs) {
@@ -147,9 +150,7 @@ export default defineEventHandler(async (event) => {
 
 function normalizeRentalTypes(value: unknown): RentalType[] {
   if (!Array.isArray(value)) return []
-  return value.filter((item): item is RentalType =>
-    ['daily', 'weekly', 'monthly', 'yearly'].includes(String(item))
-  )
+  return value.filter((item): item is RentalType => ['daily', 'weekly', 'monthly', 'yearly'].includes(String(item)))
 }
 
 function normalizeFloors(value: unknown) {

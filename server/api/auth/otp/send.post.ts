@@ -1,9 +1,5 @@
 import { invokeEdgeFunction } from '../../../utils/edge-functions'
-import {
-  errorResponse,
-  successResponse,
-  validationErrorResponse,
-} from '../../../utils/helpers'
+import { errorResponse, successResponse, validationErrorResponse } from '../../../utils/helpers'
 
 interface SendOtpBody {
   identifier?: string

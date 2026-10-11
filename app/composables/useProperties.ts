@@ -49,14 +49,16 @@ export function useProperties() {
 
     try {
       await ensureValidToken()
-      const response = await $fetch<ApiResponse<{
-        properties: Property[]
-        total: number
-        page: number
-        perPage: number
-        totalPages: number
-        fallback?: boolean
-      }>>('/api/properties', {
+      const response = await $fetch<
+        ApiResponse<{
+          properties: Property[]
+          total: number
+          page: number
+          perPage: number
+          totalPages: number
+          fallback?: boolean
+        }>
+      >('/api/properties', {
         headers: await getAuthHeaders(),
         query: {
           category: filters?.category,
@@ -81,9 +83,7 @@ export function useProperties() {
         return
       }
 
-      properties.value = options.append
-        ? [...properties.value, ...response.data.properties]
-        : response.data.properties
+      properties.value = options.append ? [...properties.value, ...response.data.properties] : response.data.properties
       pagination.value.total = response.data.total
       pagination.value.page = response.data.page
       pagination.value.perPage = response.data.perPage
@@ -107,7 +107,7 @@ export function useProperties() {
 
     try {
       await ensureValidToken()
-      const response = await $fetch<ApiResponse<{ property: Property, fallback?: boolean }>>(`/api/properties/${id}`, {
+      const response = await $fetch<ApiResponse<{ property: Property; fallback?: boolean }>>(`/api/properties/${id}`, {
         headers: await getAuthHeaders(),
         query: { locale: locale.value },
       })

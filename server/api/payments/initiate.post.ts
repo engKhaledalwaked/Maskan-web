@@ -112,11 +112,7 @@ export default defineEventHandler(async (event) => {
       return errorResponse('FREE_TIER', 'الخطة المجانية لا تتطلب الدفع')
     }
     itemName = `Maskan Subscription — ${tier.name_ar} — ${calculation.value.managedUnitsLimit} units`
-    userDefinedField = buildSubscriptionPaymentMetadata(
-      tier.code,
-      calculation.value.extraUnits,
-      user.id,
-    )
+    userDefinedField = buildSubscriptionPaymentMetadata(tier.code, calculation.value.extraUnits, user.id)
   } else {
     // boost
     const { data: pkg, error: pkgErr } = await supabase
@@ -141,10 +137,7 @@ export default defineEventHandler(async (event) => {
       return errorResponse('BUILDING_INACTIVE', 'لا يمكن تمييز عقار غير نشط')
     }
 
-    const currentBoostLevel = getEffectiveBoostLevel(
-      building.boost_level,
-      building.boost_expires_at,
-    )
+    const currentBoostLevel = getEffectiveBoostLevel(building.boost_level, building.boost_expires_at)
     if (currentBoostLevel === 'pro' && body.boostLevel === 'basic') {
       return errorResponse(
         'ACTIVE_PRO_BOOST',
@@ -160,11 +153,7 @@ export default defineEventHandler(async (event) => {
       return errorResponse('UNITS_FETCH_FAILED', 'تعذّر حساب عدد شقق العقار')
     }
 
-    const calculation = calculateBoostPrice(
-      unitCount || 0,
-      Number(pkg.duration_days),
-      body.boostLevel,
-    )
+    const calculation = calculateBoostPrice(unitCount || 0, Number(pkg.duration_days), body.boostLevel)
     if (!calculation.ok) {
       if (calculation.code === 'INVALID_UNIT_COUNT') {
         return errorResponse('BOOST_UNIT_COUNT_INVALID', 'لا يمكن تمييز عقار لا يحتوي على شقق')
@@ -234,15 +223,16 @@ export default defineEventHandler(async (event) => {
       status: 'pending',
       gateway_provider: 'myfatoorah',
       gateway_invoice_id: String(invoice.invoiceId),
-      gateway_metadata: body.purpose === 'subscription'
-        ? {
-            userDefinedField,
-            itemName,
-            tierCode: body.tierCode,
-            extraUnits: body.extraUnits ?? 0,
-            monthlyPriceJod: amount,
-          }
-        : boostPaymentDetails,
+      gateway_metadata:
+        body.purpose === 'subscription'
+          ? {
+              userDefinedField,
+              itemName,
+              tierCode: body.tierCode,
+              extraUnits: body.extraUnits ?? 0,
+              monthlyPriceJod: amount,
+            }
+          : boostPaymentDetails,
     })
     .select('id')
     .single()

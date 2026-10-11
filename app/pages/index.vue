@@ -35,7 +35,7 @@
     <section class="hero" id="hero-section">
       <div class="hero-bg">
         <picture>
-          <source srcset="/images/hero.webp" type="image/webp">
+          <source srcset="/images/hero.webp" type="image/webp" />
           <img src="/images/hero.png" :alt="$t('app.name')" class="hero-bg-image" width="1024" height="1024" />
         </picture>
         <div class="hero-overlay"></div>
@@ -48,7 +48,11 @@
             <NuxtLink :to="localePath('/home')" class="btn btn-primary btn-lg" id="cta-tenant">
               {{ $t('welcome.cta_tenant') }}
             </NuxtLink>
-            <NuxtLink :to="localePath('/auth/host-login')" class="btn btn-secondary btn-lg hero-btn-secondary" id="cta-host">
+            <NuxtLink
+              :to="localePath('/auth/host-login')"
+              class="btn btn-secondary btn-lg hero-btn-secondary"
+              id="cta-host"
+            >
               {{ $t('welcome.cta_host') }}
             </NuxtLink>
           </div>
@@ -61,9 +65,13 @@
       <div class="container">
         <h2 class="features-title">{{ $t('welcome.features_title') }}</h2>
         <div class="features-grid">
-          <div class="feature-card" v-for="(feature, i) in features" :key="i"
-               :style="{ animationDelay: `${i * 0.15}s` }"
-               :class="{ 'animate-fade-in-up': mounted }">
+          <div
+            class="feature-card"
+            v-for="(feature, i) in features"
+            :key="i"
+            :style="{ animationDelay: `${i * 0.15}s` }"
+            :class="{ 'animate-fade-in-up': mounted }"
+          >
             <div class="feature-icon">
               <MaskanIcon :name="feature.icon" size="46px" />
             </div>
@@ -79,14 +87,13 @@
       <div class="container">
         <h2 class="features-title">{{ $t('welcome.feature_3_title') }}</h2>
         <div class="categories-row">
-          <NuxtLink class="category-card" v-for="cat in categories" :key="cat.key"
-               :to="localePath(`/properties/${cat.key}`)">
-            <img
-              :src="cat.image"
-              :alt="$t(cat.label)"
-              class="category-card-image"
-              loading="lazy"
-            >
+          <NuxtLink
+            class="category-card"
+            v-for="cat in categories"
+            :key="cat.key"
+            :to="localePath(`/properties/${cat.key}`)"
+          >
+            <img :src="cat.image" :alt="$t(cat.label)" class="category-card-image" loading="lazy" />
             <div class="category-card-overlay">
               <span class="category-card-icon">
                 <MaskanIcon :name="cat.icon" mode="light" size="40px" />
@@ -124,9 +131,7 @@ const mounted = ref(false)
 
 useHead({
   title: () => `${t('app.name')} — ${t('welcome.title')}`,
-  meta: [
-    { name: 'description', content: () => t('welcome.subtitle') }
-  ]
+  meta: [{ name: 'description', content: () => t('welcome.subtitle') }],
 })
 
 const toggleLocale = () => {
@@ -143,11 +148,18 @@ const features = [
 const categories = [
   { key: 'tourist', icon: 'bed', label: 'categories.tourist', image: '/images/sections/tourist-apartments-rooms.webp' },
   { key: 'student', icon: 'student', label: 'categories.student', image: '/images/sections/student-housing.webp' },
-  { key: 'residential', icon: 'building', label: 'categories.residential', image: '/images/sections/residential-apartments.webp' },
+  {
+    key: 'residential',
+    icon: 'building',
+    label: 'categories.residential',
+    image: '/images/sections/residential-apartments.webp',
+  },
 ]
 
 onMounted(() => {
-  setTimeout(() => { mounted.value = true }, 100)
+  setTimeout(() => {
+    mounted.value = true
+  }, 100)
 })
 </script>
 
@@ -169,11 +181,11 @@ onMounted(() => {
   background: rgba(11, 43, 86, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   padding-top: env(safe-area-inset-top);
 }
 
-[data-theme="dark"] .welcome-nav {
+[data-theme='dark'] .welcome-nav {
   background: color-mix(in srgb, var(--color-surface-raised) 92%, transparent);
   border-bottom-color: var(--color-border-light);
 }
@@ -193,14 +205,14 @@ onMounted(() => {
   gap: var(--space-sm);
   font-size: var(--fs-xl);
   font-weight: 800;
-  color: #FFFFFF;
+  color: #ffffff;
   min-width: 0;
   max-width: 52vw;
   white-space: nowrap;
 }
 
-[data-theme="dark"] .welcome-nav-logo {
-  color: #FFFFFF;
+[data-theme='dark'] .welcome-nav-logo {
+  color: #ffffff;
 }
 
 .welcome-nav-actions {
@@ -209,8 +221,18 @@ onMounted(() => {
   gap: var(--space-sm);
 }
 
-.welcome-login-link { color: #fff; font-size: var(--fs-sm); font-weight: 800; padding: 0.45rem 0.75rem; border-radius: var(--radius-full); background: rgba(255,255,255,0.1); }
-.welcome-login-link:hover { color: #fff; background: rgba(255,255,255,0.2); }
+.welcome-login-link {
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.1);
+}
+.welcome-login-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+}
 
 .welcome-nav-btn {
   width: 40px;
@@ -219,19 +241,19 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255,255,255,0.9);
-  background: rgba(255,255,255,0.1);
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.1);
   font-weight: 700;
   font-size: 0.95rem;
   transition: all var(--transition-fast);
 }
 
 .welcome-nav-btn:hover {
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.2);
   transform: translateY(-1px);
 }
 
-[data-theme="dark"] .welcome-nav-btn {
+[data-theme='dark'] .welcome-nav-btn {
   color: var(--color-text-primary);
   background: var(--color-surface-hover);
 }
@@ -276,7 +298,7 @@ onMounted(() => {
   );
 }
 
-[dir="ltr"] .hero-overlay {
+[dir='ltr'] .hero-overlay {
   background: linear-gradient(
     to right,
     rgba(7, 29, 59, 0.96) 0%,
@@ -285,7 +307,7 @@ onMounted(() => {
   );
 }
 
-[data-theme="dark"] .hero-overlay {
+[data-theme='dark'] .hero-overlay {
   background: linear-gradient(
     to left,
     rgba(7, 14, 24, 0.97) 0%,
@@ -294,7 +316,7 @@ onMounted(() => {
   );
 }
 
-[dir="ltr"][data-theme="dark"] .hero-overlay {
+[dir='ltr'][data-theme='dark'] .hero-overlay {
   background: linear-gradient(
     to right,
     rgba(7, 14, 24, 0.97) 0%,
@@ -318,10 +340,10 @@ onMounted(() => {
 .hero-title {
   font-size: clamp(2rem, 5vw, var(--fs-4xl));
   font-weight: 800;
-  color: #FFFFFF;
+  color: #ffffff;
   margin-bottom: var(--space-lg);
   line-height: 1.3;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.24);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
   overflow-wrap: anywhere;
 }
 
@@ -341,14 +363,14 @@ onMounted(() => {
 }
 
 .hero-btn-secondary {
-  color: #FFFFFF;
-  border-color: rgba(255,255,255,0.5);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
 .hero-btn-secondary:hover {
-  background: rgba(255,255,255,0.15);
-  border-color: #FFFFFF;
-  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #ffffff;
+  color: #ffffff;
 }
 
 @media (min-width: 600px) {
@@ -368,7 +390,10 @@ onMounted(() => {
     gap: 0.35rem;
   }
 
-  .welcome-login-link { padding-inline: 0.6rem; font-size: var(--fs-xs); }
+  .welcome-login-link {
+    padding-inline: 0.6rem;
+    font-size: var(--fs-xs);
+  }
 
   .welcome-nav-logo {
     font-size: var(--fs-lg);
@@ -473,7 +498,7 @@ onMounted(() => {
   padding: var(--space-xl) 0;
 }
 
-[data-theme="dark"] .welcome-footer {
+[data-theme='dark'] .welcome-footer {
   background: var(--color-surface-raised);
   border-top: 1px solid var(--color-border);
 }
@@ -491,19 +516,19 @@ onMounted(() => {
   gap: var(--space-sm);
   font-size: var(--fs-lg);
   font-weight: 700;
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .welcome-footer-copy {
   font-size: var(--fs-sm);
-  color: rgba(255,255,255,0.7);
+  color: rgba(255, 255, 255, 0.7);
 }
 
-[data-theme="dark"] .welcome-footer-logo {
+[data-theme='dark'] .welcome-footer-logo {
   color: var(--color-primary);
 }
 
-[data-theme="dark"] .welcome-footer-copy {
+[data-theme='dark'] .welcome-footer-copy {
   color: var(--color-text-tertiary);
 }
 

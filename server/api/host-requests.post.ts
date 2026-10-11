@@ -1,12 +1,7 @@
 import { createHash } from 'node:crypto'
 import { getSupabaseServiceClient } from '../utils/supabase'
 import { consumeVerifiedOtp } from '../utils/otp'
-import {
-  errorResponse,
-  successResponse,
-  validationErrorResponse,
-  normalizeJordanPhone,
-} from '../utils/helpers'
+import { errorResponse, successResponse, validationErrorResponse, normalizeJordanPhone } from '../utils/helpers'
 
 const MAX_ID_FILE_SIZE = 5 * 1024 * 1024
 const ALLOWED_ID_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
@@ -57,10 +52,7 @@ export default defineEventHandler(async (event) => {
     purpose: 'registration',
   })
   if (!phoneVerified) {
-    return errorResponse(
-      'OTP_REQUIRED',
-      'يجب التحقق من رقم الهاتف عبر رمز التحقق قبل إرسال الطلب',
-    )
+    return errorResponse('OTP_REQUIRED', 'يجب التحقق من رقم الهاتف عبر رمز التحقق قبل إرسال الطلب')
   }
 
   if (email) {
@@ -70,10 +62,7 @@ export default defineEventHandler(async (event) => {
       purpose: 'registration',
     })
     if (!emailVerified) {
-      return errorResponse(
-        'OTP_REQUIRED',
-        'يجب التحقق من البريد الإلكتروني عبر رمز التحقق قبل إرسال الطلب',
-      )
+      return errorResponse('OTP_REQUIRED', 'يجب التحقق من البريد الإلكتروني عبر رمز التحقق قبل إرسال الطلب')
     }
   }
 

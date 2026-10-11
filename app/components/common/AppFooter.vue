@@ -13,34 +13,48 @@
         <div class="app-footer__column">
           <h4 class="app-footer__heading">{{ $t('nav.home') }}</h4>
           <ul class="app-footer__list">
-            <li><NuxtLink :to="localePath('/home')">{{ $t('nav.home') }}</NuxtLink></li>
-            <li><NuxtLink :to="localePath('/favorites')">{{ $t('nav.favorites') }}</NuxtLink></li>
-            <li><NuxtLink :to="localePath('/account')">{{ $t('nav.account') }}</NuxtLink></li>
+            <li>
+              <NuxtLink :to="localePath('/home')">{{ $t('nav.home') }}</NuxtLink>
+            </li>
+            <li>
+              <NuxtLink :to="localePath('/favorites')">{{ $t('nav.favorites') }}</NuxtLink>
+            </li>
+            <li>
+              <NuxtLink :to="localePath('/account')">{{ $t('nav.account') }}</NuxtLink>
+            </li>
           </ul>
         </div>
 
         <div class="app-footer__column">
           <h4 class="app-footer__heading">{{ $t('welcome.feature_3_title') }}</h4>
           <ul class="app-footer__list">
-            <li><NuxtLink :to="localePath('/properties/tourist')">{{ $t('categories.tourist') }}</NuxtLink></li>
-            <li><NuxtLink :to="localePath('/properties/student')">{{ $t('categories.student') }}</NuxtLink></li>
-            <li><NuxtLink :to="localePath('/properties/residential')">{{ $t('categories.residential') }}</NuxtLink></li>
+            <li>
+              <NuxtLink :to="localePath('/properties/tourist')">{{ $t('categories.tourist') }}</NuxtLink>
+            </li>
+            <li>
+              <NuxtLink :to="localePath('/properties/student')">{{ $t('categories.student') }}</NuxtLink>
+            </li>
+            <li>
+              <NuxtLink :to="localePath('/properties/residential')">{{ $t('categories.residential') }}</NuxtLink>
+            </li>
           </ul>
         </div>
 
         <div class="app-footer__column">
           <h4 class="app-footer__heading">{{ $t('auth.host_badge') }}</h4>
           <ul class="app-footer__list">
-            <li><NuxtLink :to="localePath('/auth/host-login')">{{ $t('auth.login_btn') }}</NuxtLink></li>
-            <li><NuxtLink :to="localePath('/auth/host-register')">{{ $t('auth.host_request_btn') }}</NuxtLink></li>
+            <li>
+              <NuxtLink :to="localePath('/auth/host-login')">{{ $t('auth.login_btn') }}</NuxtLink>
+            </li>
+            <li>
+              <NuxtLink :to="localePath('/auth/host-register')">{{ $t('auth.host_request_btn') }}</NuxtLink>
+            </li>
           </ul>
         </div>
       </div>
 
       <div class="app-footer__bottom">
-        <p class="app-footer__copyright">
-          © {{ currentYear }} {{ $t('app.name') }}
-        </p>
+        <p class="app-footer__copyright">© {{ currentYear }} {{ $t('app.name') }}</p>
       </div>
     </div>
   </footer>
@@ -58,7 +72,7 @@ const currentYear = new Date().getFullYear()
   margin-top: auto;
 }
 
-[data-theme="dark"] .app-footer {
+[data-theme='dark'] .app-footer {
   background: var(--color-surface-raised);
   border-top: 1px solid var(--color-border);
 }
@@ -82,16 +96,16 @@ const currentYear = new Date().getFullYear()
   text-decoration: none;
 }
 
-[data-theme="dark"] .app-footer__logo {
+[data-theme='dark'] .app-footer__logo {
   color: var(--color-primary);
 }
 
-[data-theme="dark"] .app-footer__tagline,
-[data-theme="dark"] .app-footer__list a {
+[data-theme='dark'] .app-footer__tagline,
+[data-theme='dark'] .app-footer__list a {
   color: var(--color-text-secondary);
 }
 
-[data-theme="dark"] .app-footer__heading {
+[data-theme='dark'] .app-footer__heading {
   color: var(--color-text-primary);
 }
 
@@ -134,7 +148,7 @@ const currentYear = new Date().getFullYear()
   color: #fff;
 }
 
-[data-theme="dark"] .app-footer__list a:hover {
+[data-theme='dark'] .app-footer__list a:hover {
   color: var(--color-primary-light);
 }
 
@@ -151,7 +165,7 @@ const currentYear = new Date().getFullYear()
   font-size: var(--fs-sm);
 }
 
-[data-theme="dark"] .app-footer__copyright {
+[data-theme='dark'] .app-footer__copyright {
   color: var(--color-text-tertiary);
 }
 

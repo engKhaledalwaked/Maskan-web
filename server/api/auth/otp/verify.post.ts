@@ -1,9 +1,5 @@
 import { invokeEdgeFunction } from '../../../utils/edge-functions'
-import {
-  errorResponse,
-  successResponse,
-  validationErrorResponse,
-} from '../../../utils/helpers'
+import { errorResponse, successResponse, validationErrorResponse } from '../../../utils/helpers'
 
 interface VerifyOtpBody {
   identifier?: string
@@ -48,9 +44,7 @@ export default defineEventHandler(async (event) => {
       return errorResponse(
         codeFor(data.error || ''),
         messageFor(data.error || ''),
-        data.attempts_remaining !== undefined
-          ? { attemptsRemaining: [String(data.attempts_remaining)] }
-          : undefined,
+        data.attempts_remaining !== undefined ? { attemptsRemaining: [String(data.attempts_remaining)] } : undefined,
       )
     }
 
@@ -66,20 +60,30 @@ export default defineEventHandler(async (event) => {
 
 function codeFor(error: string) {
   switch (error) {
-    case 'invalid_code': return 'OTP_INVALID'
-    case 'expired': return 'OTP_EXPIRED'
-    case 'too_many_attempts': return 'OTP_TOO_MANY'
-    case 'not_found': return 'OTP_NOT_FOUND'
-    default: return 'OTP_VERIFY_FAILED'
+    case 'invalid_code':
+      return 'OTP_INVALID'
+    case 'expired':
+      return 'OTP_EXPIRED'
+    case 'too_many_attempts':
+      return 'OTP_TOO_MANY'
+    case 'not_found':
+      return 'OTP_NOT_FOUND'
+    default:
+      return 'OTP_VERIFY_FAILED'
   }
 }
 
 function messageFor(error: string) {
   switch (error) {
-    case 'invalid_code': return 'الرمز غير صحيح'
-    case 'expired': return 'انتهت صلاحية الرمز'
-    case 'too_many_attempts': return 'محاولات كثيرة، أعد طلب الرمز'
-    case 'not_found': return 'لم يتم العثور على رمز نشط'
-    default: return ''
+    case 'invalid_code':
+      return 'الرمز غير صحيح'
+    case 'expired':
+      return 'انتهت صلاحية الرمز'
+    case 'too_many_attempts':
+      return 'محاولات كثيرة، أعد طلب الرمز'
+    case 'not_found':
+      return 'لم يتم العثور على رمز نشط'
+    default:
+      return ''
   }
 }

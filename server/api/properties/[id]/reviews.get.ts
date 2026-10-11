@@ -9,7 +9,8 @@ export default defineEventHandler(async (event) => {
 
   const { data, error } = await supabase
     .from('reviews')
-    .select(`
+    .select(
+      `
       id,
       rating,
       comment,
@@ -20,7 +21,8 @@ export default defineEventHandler(async (event) => {
         last_name,
         avatar_url
       )
-    `)
+    `,
+    )
     .eq('building_id', id)
     .order('created_at', { ascending: false })
     .limit(50)

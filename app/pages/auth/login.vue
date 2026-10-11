@@ -96,7 +96,10 @@
               :aria-pressed="showPassword"
               @click="showPassword = !showPassword"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.4-6 9.8-6 9.8 6 9.8 6-3.4 6-9.8 6-9.8-6-9.8-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2.2 12s3.4-6 9.8-6 9.8 6 9.8 6-3.4 6-9.8 6-9.8-6-9.8-6Z" />
+                <circle cx="12" cy="12" r="2.7" />
+              </svg>
             </button>
           </div>
           <p v-if="errors.password" class="form-error">{{ errors.password }}</p>
@@ -113,12 +116,7 @@
         </div>
 
         <!-- Login Button -->
-        <button
-          type="submit"
-          class="btn btn-primary btn-block btn-lg"
-          id="login-submit"
-          :disabled="isLoading"
-        >
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit" :disabled="isLoading">
           <span v-if="isLoading" class="btn-spinner"></span>
           {{ isLoading ? $t('common.loading') : $t('auth.login_btn') }}
         </button>
@@ -155,13 +153,13 @@ const email = ref('')
 const password = ref('')
 const showPassword = ref(false)
 const errors = ref<Record<string, string>>({})
-const backArrow = computed(() => locale.value === 'ar' ? '→' : '←')
+const backArrow = computed(() => (locale.value === 'ar' ? '→' : '←'))
 const redirectValue = computed(() => {
   const value = route.query.redirect || route.query.returnTo
   const first = Array.isArray(value) ? value[0] : value
   return typeof first === 'string' && first.startsWith('/') && !first.startsWith('//') ? first : undefined
 })
-const redirectQuery = computed(() => redirectValue.value ? { redirect: redirectValue.value } : undefined)
+const redirectQuery = computed(() => (redirectValue.value ? { redirect: redirectValue.value } : undefined))
 const forgotPasswordTarget = computed(() => ({ path: localePath('/auth/forgot-password'), query: redirectQuery.value }))
 const registerTarget = computed(() => ({ path: localePath('/auth/register'), query: redirectQuery.value }))
 
@@ -317,10 +315,18 @@ const handleLogin = async () => {
   border-radius: var(--radius-sm);
 }
 
-.password-toggle:hover { color: var(--color-primary); background: var(--color-bg); }
-.password-toggle svg { width: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.password-toggle:hover {
+  color: var(--color-primary);
+  background: var(--color-bg);
+}
+.password-toggle svg {
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
 
-[dir="ltr"] .password-toggle {
+[dir='ltr'] .password-toggle {
   left: auto;
   right: 12px;
 }
@@ -363,7 +369,7 @@ const handleLogin = async () => {
   display: inline-block;
   width: 18px;
   height: 18px;
-  border: 2.5px solid rgba(255,255,255,0.3);
+  border: 2.5px solid rgba(255, 255, 255, 0.3);
   border-top-color: #fff;
   border-radius: 50%;
   animation: spin 0.6s linear infinite;
@@ -371,11 +377,24 @@ const handleLogin = async () => {
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 520px) {
-  .auth-page { padding: 0; background: var(--color-surface); align-items: stretch; }
-  .auth-container { max-width: none; min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; padding-top: var(--space-lg); }
+  .auth-page {
+    padding: 0;
+    background: var(--color-surface);
+    align-items: stretch;
+  }
+  .auth-container {
+    max-width: none;
+    min-height: 100vh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: var(--space-lg);
+  }
 }
 </style>

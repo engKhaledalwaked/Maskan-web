@@ -6,12 +6,7 @@
         <p class="review-form-helper">{{ $t('reviews.write_helper') }}</p>
       </div>
 
-      <div
-        ref="ratingGroup"
-        class="rating-input"
-        role="radiogroup"
-        :aria-label="$t('reviews.rating_label')"
-      >
+      <div ref="ratingGroup" class="rating-input" role="radiogroup" :aria-label="$t('reviews.rating_label')">
         <button
           v-for="star in 5"
           :key="star"
@@ -44,12 +39,7 @@
 
       <p v-if="errorMessage" class="status-message error" role="alert">{{ errorMessage }}</p>
 
-      <button
-        type="button"
-        class="btn btn-primary review-submit"
-        :disabled="!rating || isSubmitting"
-        @click="submit"
-      >
+      <button type="button" class="btn btn-primary review-submit" :disabled="!rating || isSubmitting" @click="submit">
         {{ isSubmitting ? $t('common.loading') : $t('reviews.submit') }}
       </button>
     </template>
@@ -94,12 +84,13 @@ async function findEligibleBooking() {
     })
     if (requestId !== eligibilityRequest || !response.success) return
     const bookings = response.data?.bookings || []
-    eligibleBooking.value = bookings.find(
-      (booking: any) =>
-        booking.building?.id === props.propertyId &&
-        ['confirmed', 'completed'].includes(booking.status) &&
-        isWithinReviewWindow(booking),
-    ) || null
+    eligibleBooking.value =
+      bookings.find(
+        (booking: any) =>
+          booking.building?.id === props.propertyId &&
+          ['confirmed', 'completed'].includes(booking.status) &&
+          isWithinReviewWindow(booking),
+      ) || null
   } catch {
     eligibleBooking.value = null
   }
@@ -178,27 +169,105 @@ watch([() => props.propertyId, isAuthenticated], findEligibleBooking)
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
-.review-form h3 { margin: 0; color: var(--color-text-primary); font-size: var(--fs-lg); }
-.review-form-helper { margin: .15rem 0 0; color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.7; }
-.rating-input { display: flex; width: fit-content; gap: .15rem; direction: ltr; }
-.rating-star { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-border); font-size: 29px; }
+.review-form h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--fs-lg);
+}
+.review-form-helper {
+  margin: 0.15rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+.rating-input {
+  display: flex;
+  width: fit-content;
+  gap: 0.15rem;
+  direction: ltr;
+}
+.rating-star {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-border);
+  font-size: 29px;
+}
 .rating-star:hover,
-.rating-star.filled { color: var(--color-cta); }
-.comment-field { display: grid; gap: var(--space-xs); }
-.comment-field label { color: var(--color-text-secondary); font-size: var(--fs-xs); font-weight: 800; }
-.comment-field small { justify-self: end; color: var(--color-text-secondary); font-size: var(--fs-xs); }
-.review-textarea { resize: vertical; min-height: 108px; }
-.status-message { margin: 0; padding: var(--space-sm); border-radius: var(--radius-sm); font-size: var(--fs-sm); }
-.status-message.error { background: rgba(239, 68, 68, 0.12); color: var(--color-error); }
-.review-submit { justify-self: start; min-width: 150px; }
-.review-success { display: flex; align-items: center; gap: var(--space-sm); }
-.review-success > span { display: grid; place-items: center; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--color-success); }
-.review-success h3 { font-size: var(--fs-md); }
-.review-success p { margin: .15rem 0 0; color: var(--color-text-secondary); font-size: var(--fs-sm); }
+.rating-star.filled {
+  color: var(--color-cta);
+}
+.comment-field {
+  display: grid;
+  gap: var(--space-xs);
+}
+.comment-field label {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.comment-field small {
+  justify-self: end;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
+.review-textarea {
+  resize: vertical;
+  min-height: 108px;
+}
+.status-message {
+  margin: 0;
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+.status-message.error {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--color-error);
+}
+.review-submit {
+  justify-self: start;
+  min-width: 150px;
+}
+.review-success {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.review-success > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+.review-success h3 {
+  font-size: var(--fs-md);
+}
+.review-success p {
+  margin: 0.15rem 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
 
 @media (max-width: 520px) {
-  .review-form { padding: var(--space-md); border-radius: var(--radius-md); }
-  .rating-star { width: 38px; height: 38px; }
-  .review-submit { width: 100%; }
+  .review-form {
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+  }
+  .rating-star {
+    width: 38px;
+    height: 38px;
+  }
+  .review-submit {
+    width: 100%;
+  }
 }
 </style>

@@ -17,16 +17,10 @@ export function requireAuthResponse() {
 
 export function getMetadataFavoriteIds(user: any) {
   const ids = user?.user_metadata?.maskan_favorites
-  return Array.isArray(ids)
-    ? ids.filter((id) => typeof id === 'string')
-    : []
+  return Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : []
 }
 
-export async function setMetadataFavoriteIds(
-  supabase: SupabaseClient,
-  user: any,
-  ids: string[]
-) {
+export async function setMetadataFavoriteIds(supabase: SupabaseClient, user: any, ids: string[]) {
   const uniqueIds = [...new Set(ids.filter((id) => typeof id === 'string' && id.length > 0))]
   const metadata = user?.user_metadata || {}
 

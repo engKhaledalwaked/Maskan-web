@@ -44,18 +44,13 @@ export interface BoostPrice extends BoostPackagePrices {
   priceJod: number
 }
 
-export type BoostPriceErrorCode =
-  | 'INVALID_BOOST_LEVEL'
-  | 'INVALID_DURATION'
-  | 'INVALID_UNIT_COUNT'
+export type BoostPriceErrorCode = 'INVALID_BOOST_LEVEL' | 'INVALID_DURATION' | 'INVALID_UNIT_COUNT'
 
 export type BoostPackagePricesResult =
   | { ok: true; value: BoostPackagePrices }
   | { ok: false; code: Exclude<BoostPriceErrorCode, 'INVALID_BOOST_LEVEL'> }
 
-export type BoostPriceResult =
-  | { ok: true; value: BoostPrice }
-  | { ok: false; code: BoostPriceErrorCode }
+export type BoostPriceResult = { ok: true; value: BoostPrice } | { ok: false; code: BoostPriceErrorCode }
 
 export interface BoostPaymentMetadata {
   pricingVersion: typeof BOOST_PRICING_VERSION
@@ -82,8 +77,7 @@ export function isBoostLevel(value: unknown): value is BoostLevel {
 }
 
 export function isBoostDuration(value: unknown): value is BoostDurationDays {
-  return typeof value === 'number'
-    && BOOST_DURATIONS.includes(value as BoostDurationDays)
+  return typeof value === 'number' && BOOST_DURATIONS.includes(value as BoostDurationDays)
 }
 
 export function roundToNearestHalfJod(value: number): number {
@@ -92,16 +86,14 @@ export function roundToNearestHalfJod(value: number): number {
 
 export function findBoostUnitBracket(unitCount: number): BoostUnitBracket | null {
   if (!Number.isSafeInteger(unitCount) || unitCount < 1) return null
-  return BOOST_UNIT_BRACKETS.find((bracket) =>
-    unitCount >= bracket.minUnits
-    && (bracket.maxUnits === null || unitCount <= bracket.maxUnits)
-  ) || null
+  return (
+    BOOST_UNIT_BRACKETS.find(
+      (bracket) => unitCount >= bracket.minUnits && (bracket.maxUnits === null || unitCount <= bracket.maxUnits),
+    ) || null
+  )
 }
 
-export function calculateBoostPackagePrices(
-  unitCount: unknown,
-  durationDays: unknown,
-): BoostPackagePricesResult {
+export function calculateBoostPackagePrices(unitCount: unknown, durationDays: unknown): BoostPackagePricesResult {
   if (!Number.isSafeInteger(unitCount) || Number(unitCount) < 1) {
     return { ok: false, code: 'INVALID_UNIT_COUNT' }
   }
@@ -114,9 +106,7 @@ export function calculateBoostPackagePrices(
   if (!bracket) return { ok: false, code: 'INVALID_UNIT_COUNT' }
 
   const durationMultiplier = DURATION_MULTIPLIERS[durationDays]
-  const basicPriceJod = roundToNearestHalfJod(
-    bracket.weeklyBasicPriceJod * durationMultiplier,
-  )
+  const basicPriceJod = roundToNearestHalfJod(bracket.weeklyBasicPriceJod * durationMultiplier)
 
   return {
     ok: true,
@@ -133,11 +123,7 @@ export function calculateBoostPackagePrices(
   }
 }
 
-export function calculateBoostPrice(
-  unitCount: unknown,
-  durationDays: unknown,
-  level: unknown,
-): BoostPriceResult {
+export function calculateBoostPrice(unitCount: unknown, durationDays: unknown, level: unknown): BoostPriceResult {
   if (!isBoostLevel(level)) return { ok: false, code: 'INVALID_BOOST_LEVEL' }
 
   const prices = calculateBoostPackagePrices(unitCount, durationDays)
@@ -153,11 +139,7 @@ export function calculateBoostPrice(
   }
 }
 
-export function getEffectiveBoostLevel(
-  level: unknown,
-  expiresAt: unknown,
-  nowMs = Date.now(),
-): BoostLevel | null {
+export function getEffectiveBoostLevel(level: unknown, expiresAt: unknown, nowMs = Date.now()): BoostLevel | null {
   if (!isBoostLevel(level) || typeof expiresAt !== 'string') return null
   const expiresAtMs = Date.parse(expiresAt)
   return Number.isFinite(expiresAtMs) && expiresAtMs > nowMs ? level : null
@@ -170,13 +152,7 @@ export function buildBoostPaymentMetadata(
   buildingId: unknown,
   hostId: unknown,
 ): string {
-  const metadata = validateBoostMetadataParts(
-    level,
-    durationDays,
-    unitCount,
-    buildingId,
-    hostId,
-  )
+  const metadata = validateBoostMetadataParts(level, durationDays, unitCount, buildingId, hostId)
   if (!metadata) throw new TypeError('Invalid boost payment metadata')
 
   return [
@@ -203,13 +179,7 @@ export function parseBoostPaymentMetadata(raw: unknown): BoostPaymentMetadata | 
     return null
   }
 
-  return validateBoostMetadataParts(
-    parts[2],
-    Number(durationText),
-    Number(unitCountText),
-    parts[5],
-    parts[6],
-  )
+  return validateBoostMetadataParts(parts[2], Number(durationText), Number(unitCountText), parts[5], parts[6])
 }
 
 export function parseBoostQuoteSnapshot(value: unknown): BoostQuoteSnapshot | null {
@@ -223,15 +193,15 @@ export function parseBoostQuoteSnapshot(value: unknown): BoostQuoteSnapshot | nu
   const chargedPriceJod = Number(quote.chargedPriceJod)
 
   if (
-    typeof packageId !== 'string'
-    || !UUID_PATTERN.test(packageId)
-    || pricingVersion !== BOOST_PRICING_VERSION
-    || !isBoostLevel(level)
-    || !isBoostDuration(durationDays)
-    || !Number.isSafeInteger(unitCount)
-    || unitCount < 1
-    || !Number.isFinite(chargedPriceJod)
-    || chargedPriceJod <= 0
+    typeof packageId !== 'string' ||
+    !UUID_PATTERN.test(packageId) ||
+    pricingVersion !== BOOST_PRICING_VERSION ||
+    !isBoostLevel(level) ||
+    !isBoostDuration(durationDays) ||
+    !Number.isSafeInteger(unitCount) ||
+    unitCount < 1 ||
+    !Number.isFinite(chargedPriceJod) ||
+    chargedPriceJod <= 0
   ) {
     return null
   }
@@ -254,14 +224,14 @@ function validateBoostMetadataParts(
   hostId: unknown,
 ): BoostPaymentMetadata | null {
   if (
-    !isBoostLevel(level)
-    || !isBoostDuration(durationDays)
-    || !Number.isSafeInteger(unitCount)
-    || Number(unitCount) < 1
-    || typeof buildingId !== 'string'
-    || !UUID_PATTERN.test(buildingId)
-    || typeof hostId !== 'string'
-    || !UUID_PATTERN.test(hostId)
+    !isBoostLevel(level) ||
+    !isBoostDuration(durationDays) ||
+    !Number.isSafeInteger(unitCount) ||
+    Number(unitCount) < 1 ||
+    typeof buildingId !== 'string' ||
+    !UUID_PATTERN.test(buildingId) ||
+    typeof hostId !== 'string' ||
+    !UUID_PATTERN.test(hostId)
   ) {
     return null
   }

@@ -1,7 +1,7 @@
 <template>
   <div id="maskan-app">
     <NuxtLayout>
-      <NuxtPage :page-key="route => route.path" />
+      <NuxtPage :page-key="(route) => route.path" />
     </NuxtLayout>
   </div>
 </template>
@@ -10,8 +10,8 @@
 const { locale } = useI18n()
 const { theme, initTheme } = useTheme()
 
-const documentDirection = computed(() => locale.value === 'ar' ? 'rtl' : 'ltr')
-const browserThemeColor = computed(() => theme.value === 'dark' ? '#0C1420' : '#0B2B56')
+const documentDirection = computed(() => (locale.value === 'ar' ? 'rtl' : 'ltr'))
+const browserThemeColor = computed(() => (theme.value === 'dark' ? '#0C1420' : '#0B2B56'))
 
 useHead({
   htmlAttrs: {
@@ -20,7 +20,7 @@ useHead({
   },
   meta: [
     { name: 'theme-color', content: browserThemeColor },
-    { name: 'color-scheme', content: () => theme.value === 'dark' ? 'dark' : 'light' },
+    { name: 'color-scheme', content: () => (theme.value === 'dark' ? 'dark' : 'light') },
   ],
   script: [
     {

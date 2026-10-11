@@ -11,8 +11,8 @@ export interface SanitizeLocalizedNumberOptions {
 /** Convert Arabic-Indic and Eastern Arabic-Indic numerals to ASCII digits. */
 export function toLatinDigits(value: unknown): string {
   return String(value ?? '')
-    .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
 }
 
 /** Normalize separators while preserving invalid characters for strict parsing. */
@@ -27,10 +27,7 @@ export function normalizeLocalizedNumberText(value: unknown): string {
  * Normalize a value while the user types. Invalid characters are discarded and
  * only the first decimal separator is kept.
  */
-export function sanitizeLocalizedNumberInput(
-  value: unknown,
-  options: SanitizeLocalizedNumberOptions = {},
-): string {
+export function sanitizeLocalizedNumberInput(value: unknown, options: SanitizeLocalizedNumberOptions = {}): string {
   const allowDecimal = options.allowDecimal !== false
   const normalized = normalizeLocalizedNumberText(value)
 
@@ -48,10 +45,7 @@ export function sanitizeLocalizedNumberInput(
 }
 
 /** Strictly parse a localized numeric field after converting its digits. */
-export function parseLocalizedNumber(
-  value: unknown,
-  options: ParseLocalizedNumberOptions = {},
-): number | null {
+export function parseLocalizedNumber(value: unknown, options: ParseLocalizedNumberOptions = {}): number | null {
   if (typeof value === 'number') {
     return isAllowedNumber(value, options) ? value : null
   }

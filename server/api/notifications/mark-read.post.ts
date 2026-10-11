@@ -1,10 +1,6 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
-import {
-  errorResponse,
-  successResponse,
-  unauthorizedResponse,
-} from '../../utils/helpers'
+import { errorResponse, successResponse, unauthorizedResponse } from '../../utils/helpers'
 
 interface Body {
   ids?: string[]

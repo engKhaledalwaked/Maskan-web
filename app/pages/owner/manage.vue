@@ -15,8 +15,17 @@
         <div class="management-plan-icon"><MaskanIcon name="settings" size="26px" /></div>
         <div>
           <strong>{{ $t('owner.manage.management_plan_title') }}</strong>
-          <p v-if="subscription.managedUnitsLimit === -1">{{ $t('owner.manage.unlimited_managed_note', { count: subscription.managedUnitsCount }) }}</p>
-          <p v-else>{{ $t('owner.manage.managed_limit_note', { count: subscription.managedUnitsCount, limit: subscription.managedUnitsLimit }) }}</p>
+          <p v-if="subscription.managedUnitsLimit === -1">
+            {{ $t('owner.manage.unlimited_managed_note', { count: subscription.managedUnitsCount }) }}
+          </p>
+          <p v-else>
+            {{
+              $t('owner.manage.managed_limit_note', {
+                count: subscription.managedUnitsCount,
+                limit: subscription.managedUnitsLimit,
+              })
+            }}
+          </p>
           <small v-if="subscription.tierCode === 'free'">{{ $t('owner.manage.free_three_units_note') }}</small>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" @click="openUnitSelector()">
@@ -29,11 +38,7 @@
       </div>
 
       <div v-else class="manage-list">
-        <article
-          v-for="property in properties"
-          :key="property.id"
-          class="manage-item"
-        >
+        <article v-for="property in properties" :key="property.id" class="manage-item">
           <img class="manage-image" :src="property.image" :alt="displayText(property.name)" />
           <div class="manage-content">
             <div class="manage-title-row">
@@ -45,7 +50,11 @@
                 class="status-pill"
                 :class="property.featured ? ['boosted', `is-${property.boostLevel === 'pro' ? 'pro' : 'basic'}`] : []"
               >
-                {{ property.featured ? $t(`owner.manage.boosted_${property.boostLevel === 'pro' ? 'pro' : 'basic'}`) : $t('owner.manage.normal') }}
+                {{
+                  property.featured
+                    ? $t(`owner.manage.boosted_${property.boostLevel === 'pro' ? 'pro' : 'basic'}`)
+                    : $t('owner.manage.normal')
+                }}
               </span>
             </div>
             <div class="manage-metrics">
@@ -71,11 +80,7 @@
                 <MaskanIcon name="settings" mode="light" size="18px" />
                 {{ $t('owner.manage.manage_property') }}
               </NuxtLink>
-              <button
-                type="button"
-                class="btn btn-secondary btn-sm"
-                @click="openBoost(property)"
-              >
+              <button type="button" class="btn btn-secondary btn-sm" @click="openBoost(property)">
                 <MaskanIcon name="stats" size="16px" />
                 {{ $t('boost.title') }}
               </button>
@@ -96,10 +101,7 @@
     </div>
 
     <BoostModal v-model="boostOpen" :building="boostBuilding" />
-    <ManagedUnitsModal
-      v-model="unitSelectorOpen"
-      @saved="fetchOwnerProperties"
-    />
+    <ManagedUnitsModal v-model="unitSelectorOpen" @saved="fetchOwnerProperties" />
 
     <Teleport to="body">
       <div v-if="showIntro" class="modal-overlay" @click.self="closeIntro">
@@ -108,7 +110,9 @@
           <MaskanIcon name="stats" size="62px" />
           <h2>{{ $t('owner.manage.intro_title') }}</h2>
           <p>{{ $t('owner.manage.intro_desc') }}</p>
-          <button class="btn btn-primary btn-block" type="button" @click="closeIntro">{{ $t('owner.manage.understood') }}</button>
+          <button class="btn btn-primary btn-block" type="button" @click="closeIntro">
+            {{ $t('owner.manage.understood') }}
+          </button>
         </div>
       </div>
     </Teleport>
@@ -184,10 +188,7 @@ function displayText(value: unknown, fallback = t('property.unknown')) {
 }
 
 function propertyLocation(property: any) {
-  const location = [
-    displayText(property.city, ''),
-    displayText(property.address, ''),
-  ].filter(Boolean)
+  const location = [displayText(property.city, ''), displayText(property.address, '')].filter(Boolean)
 
   return location.length ? location.join(' - ') : t('property.unknown')
 }
@@ -230,7 +231,9 @@ function propertyLocation(property: any) {
   grid-template-columns: clamp(180px, 22vw, 240px) minmax(0, 1fr);
   overflow: hidden;
   color: var(--color-text-primary);
-  transition: box-shadow var(--transition-base), transform var(--transition-base);
+  transition:
+    box-shadow var(--transition-base),
+    transform var(--transition-base);
 }
 
 .manage-item:hover {
@@ -265,7 +268,10 @@ function propertyLocation(property: any) {
   font-weight: 800;
 }
 
-.manage-units-btn:hover { color: #fff; background: var(--color-cta-hover); }
+.manage-units-btn:hover {
+  color: #fff;
+  background: var(--color-cta-hover);
+}
 
 .management-plan-note {
   display: grid;
@@ -279,11 +285,29 @@ function propertyLocation(property: any) {
   background: var(--color-surface);
 }
 
-.management-plan-note.is-free { border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.06); }
-.management-plan-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--color-bg); }
-.management-plan-note strong { color: var(--color-text-primary); }
-.management-plan-note p { color: var(--color-text-secondary); font-size: var(--fs-sm); }
-.management-plan-note small { color: var(--color-warning); font-weight: 700; }
+.management-plan-note.is-free {
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.06);
+}
+.management-plan-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+.management-plan-note strong {
+  color: var(--color-text-primary);
+}
+.management-plan-note p {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
+.management-plan-note small {
+  color: var(--color-warning);
+  font-weight: 700;
+}
 
 .manage-item > .manage-image {
   width: 100%;
@@ -351,12 +375,12 @@ function propertyLocation(property: any) {
   background: linear-gradient(135deg, rgba(252, 211, 77, 0.34), rgba(245, 158, 11, 0.18));
 }
 
-[data-theme="dark"] .status-pill.boosted.is-basic {
+[data-theme='dark'] .status-pill.boosted.is-basic {
   color: #ff8a5c;
   background: rgba(255, 107, 53, 0.16);
 }
 
-[data-theme="dark"] .status-pill.boosted.is-pro {
+[data-theme='dark'] .status-pill.boosted.is-pro {
   border-color: rgba(251, 191, 36, 0.36);
   color: #fcd34d;
   background: rgba(245, 158, 11, 0.14);
@@ -431,8 +455,13 @@ function propertyLocation(property: any) {
     flex-direction: column;
   }
 
-  .management-plan-note { grid-template-columns: auto 1fr; }
-  .management-plan-note .btn { grid-column: 1 / -1; width: 100%; }
+  .management-plan-note {
+    grid-template-columns: auto 1fr;
+  }
+  .management-plan-note .btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 
   .manage-item {
     grid-template-columns: 1fr;

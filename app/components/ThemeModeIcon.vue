@@ -6,26 +6,27 @@
     alt=""
     aria-hidden="true"
     draggable="false"
-  >
+  />
 </template>
 
 <script setup lang="ts">
-const props = withDefaults(defineProps<{
-  mode?: 'current' | 'light' | 'dark'
-  size?: string
-}>(), {
-  mode: 'current',
-  size: '24px',
-})
+const props = withDefaults(
+  defineProps<{
+    mode?: 'current' | 'light' | 'dark'
+    size?: string
+  }>(),
+  {
+    mode: 'current',
+    size: '24px',
+  },
+)
 
 const { theme } = useTheme()
 
-const activeMode = computed(() => props.mode === 'current' ? theme.value : props.mode)
+const activeMode = computed(() => (props.mode === 'current' ? theme.value : props.mode))
 
 const iconSrc = computed(() =>
-  activeMode.value === 'dark'
-    ? '/images/maskan/dark_mode_icon.png'
-    : '/images/maskan/light_mode_icon.png'
+  activeMode.value === 'dark' ? '/images/maskan/dark_mode_icon.png' : '/images/maskan/light_mode_icon.png',
 )
 </script>
 

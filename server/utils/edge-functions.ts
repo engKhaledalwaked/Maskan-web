@@ -14,9 +14,7 @@ export async function invokeEdgeFunction<T = unknown>(
   const config = useRuntimeConfig()
   const baseUrl = (config.supabaseUrl as string) || SUPABASE_PROJECT.url
   const anonKey =
-    (config.supabasePublishableKey as string) ||
-    (config.supabaseAnonKey as string) ||
-    SUPABASE_PROJECT.publishableKey
+    (config.supabasePublishableKey as string) || (config.supabaseAnonKey as string) || SUPABASE_PROJECT.publishableKey
 
   if (!baseUrl) {
     throw createError({ statusCode: 500, statusMessage: 'Supabase URL is not configured' })

@@ -1,14 +1,7 @@
 import { parseLocalizedNumber } from '../../shared/numericInput'
-import {
-  type BoostLevel,
-  getEffectiveBoostLevel,
-} from '../../shared/boostPricing'
+import { type BoostLevel, getEffectiveBoostLevel } from '../../shared/boostPricing'
 import { matchesCity, normalizeCityName } from '../../shared/cities'
-import {
-  DEMO_OWNER_ID,
-  cloneDemoPropertySeeds,
-  getPublicDemoCatalogCopy,
-} from '../../shared/demoProperties'
+import { DEMO_OWNER_ID, cloneDemoPropertySeeds, getPublicDemoCatalogCopy } from '../../shared/demoProperties'
 
 export { matchesCity, normalizeCityName }
 
@@ -62,9 +55,7 @@ export const fallbackProperties = cloneDemoPropertySeeds().map((seed) => ({
 }))
 
 export function getFallbackProperties(category?: string) {
-  const source = category
-    ? fallbackProperties.filter((property) => property.category === category)
-    : fallbackProperties
+  const source = category ? fallbackProperties.filter((property) => property.category === category) : fallbackProperties
 
   return source.map((property) => ({
     ...property,
@@ -107,9 +98,7 @@ export function applyPropertyQueryFilters(properties: any[], query: Record<strin
 }
 
 export function mapBuildingToProperty(building: Record<string, any>) {
-  const units = Array.isArray(building.units)
-    ? [...building.units].sort(compareUnitsForDisplay)
-    : []
+  const units = Array.isArray(building.units) ? [...building.units].sort(compareUnitsForDisplay) : []
   const displayUnit = units.find((unit) => unit.status === 'available') || units[0] || {}
   const priceInfo = pickDisplayPrice(displayUnit)
   const images = Array.isArray(building.images) ? building.images : []
@@ -159,17 +148,23 @@ export function mapBuildingToProperty(building: Record<string, any>) {
 
 export function localizeBuildingProperty(building: Record<string, any>, requestedLocale: unknown) {
   const property = mapBuildingToProperty(building)
-  const useEnglish = String(requestedLocale || '').toLowerCase().startsWith('en')
+  const useEnglish = String(requestedLocale || '')
+    .toLowerCase()
+    .startsWith('en')
   const publicDemoCopy = getPublicDemoCatalogCopy(building.id, building.category, requestedLocale)
 
   return {
     ...property,
-    name: publicDemoCopy?.name || (useEnglish
-      ? building.name_en || building.name_ar || property.name
-      : building.name_ar || building.name_en || property.name),
-    description: publicDemoCopy?.description || (useEnglish
-      ? building.description_en || building.description_ar || property.description
-      : building.description_ar || building.description_en || property.description),
+    name:
+      publicDemoCopy?.name ||
+      (useEnglish
+        ? building.name_en || building.name_ar || property.name
+        : building.name_ar || building.name_en || property.name),
+    description:
+      publicDemoCopy?.description ||
+      (useEnglish
+        ? building.description_en || building.description_ar || property.description
+        : building.description_ar || building.description_en || property.description),
   }
 }
 
@@ -207,14 +202,11 @@ export function sortPropertiesByBoostPriority<T>(properties: T[]): T[] {
   return [...properties].sort(comparePropertiesByBoostPriority)
 }
 
-export function rotatePropertiesForKey<T extends { id?: unknown }>(
-  properties: T[],
-  rotationKey: string,
-): T[] {
+export function rotatePropertiesForKey<T extends { id?: unknown }>(properties: T[], rotationKey: string): T[] {
   if (properties.length < 2) return [...properties]
 
   const stableSource = [...properties].sort((left, right) =>
-    String(left.id || '').localeCompare(String(right.id || ''))
+    String(left.id || '').localeCompare(String(right.id || '')),
   )
   const start = stableHash(rotationKey) % stableSource.length
   return [...stableSource.slice(start), ...stableSource.slice(0, start)]

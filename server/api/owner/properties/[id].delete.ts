@@ -62,17 +62,10 @@ export default defineEventHandler(async (event) => {
   }
 
   if ((bookingsCount || 0) > 0) {
-    return errorResponse(
-      'PROPERTY_HAS_BOOKINGS',
-      'لا يمكن حذف عقار مرتبط بحجوزات حفاظاً على سجل الحجوزات.'
-    )
+    return errorResponse('PROPERTY_HAS_BOOKINGS', 'لا يمكن حذف عقار مرتبط بحجوزات حفاظاً على سجل الحجوزات.')
   }
 
-  const { error: deleteError } = await supabase
-    .from('buildings')
-    .delete()
-    .eq('id', propertyId)
-    .eq('host_id', user.id)
+  const { error: deleteError } = await supabase.from('buildings').delete().eq('id', propertyId).eq('host_id', user.id)
 
   if (deleteError) {
     return errorResponse('DELETE_PROPERTY_FAILED', 'تعذر حذف العقار، حاول مرة أخرى')

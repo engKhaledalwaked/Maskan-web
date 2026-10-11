@@ -1,10 +1,6 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
-import {
-  errorResponse,
-  successResponse,
-  unauthorizedResponse,
-} from '../../utils/helpers'
+import { errorResponse, successResponse, unauthorizedResponse } from '../../utils/helpers'
 import { resolveOwnerImage } from '../../utils/owner-images'
 
 export default defineEventHandler(async (event) => {
@@ -35,10 +31,7 @@ export default defineEventHandler(async (event) => {
     request = request.eq('tenant_id', user.id)
   } else {
     // Host scope: list bookings on buildings owned by this user
-    const { data: ownedBuildings, error: ownErr } = await supabase
-      .from('buildings')
-      .select('id')
-      .eq('host_id', user.id)
+    const { data: ownedBuildings, error: ownErr } = await supabase.from('buildings').select('id').eq('host_id', user.id)
 
     if (ownErr) return errorResponse('BUILDINGS_LOOKUP_FAILED', ownErr.message)
 

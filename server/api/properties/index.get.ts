@@ -33,13 +33,17 @@ function applyExplorerFilters(properties: any[], query: Record<string, any>) {
 
   return properties.filter((property) => {
     if (search) {
-      const searchable = normalizeSearchText([
-        property.name,
-        property.description,
-        property.location?.city,
-        property.location?.district,
-        property.location?.address,
-      ].filter(Boolean).join(' '))
+      const searchable = normalizeSearchText(
+        [
+          property.name,
+          property.description,
+          property.location?.city,
+          property.location?.district,
+          property.location?.address,
+        ]
+          .filter(Boolean)
+          .join(' '),
+      )
       if (!searchable.includes(search)) return false
     }
 
@@ -49,8 +53,9 @@ function applyExplorerFilters(properties: any[], query: Record<string, any>) {
 
     if (amenities.length) {
       const propertyAmenities = new Set(
-        (Array.isArray(property.amenities) ? property.amenities : [])
-          .map((amenity: unknown) => String(amenity).toLowerCase()),
+        (Array.isArray(property.amenities) ? property.amenities : []).map((amenity: unknown) =>
+          String(amenity).toLowerCase(),
+        ),
       )
       if (!amenities.every((amenity) => propertyAmenities.has(amenity))) return false
     }
@@ -71,8 +76,10 @@ function sortExplorerResults(properties: any[], requestedSort: unknown) {
       return Number(right.price || 0) - Number(left.price || 0)
     }
     if (sort === 'rating') {
-      return Number(right.rating || 0) - Number(left.rating || 0)
-        || Number(right.reviewCount || 0) - Number(left.reviewCount || 0)
+      return (
+        Number(right.rating || 0) - Number(left.rating || 0) ||
+        Number(right.reviewCount || 0) - Number(left.reviewCount || 0)
+      )
     }
 
     const newest = Date.parse(String(right.createdAt || '')) - Date.parse(String(left.createdAt || ''))
@@ -86,9 +93,7 @@ export default defineEventHandler(async (event) => {
   const requestedPage = Number(query.page)
   const requestedPerPage = Number(query.perPage)
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
-  const perPage = Number.isSafeInteger(requestedPerPage) && requestedPerPage > 0
-    ? Math.min(requestedPerPage, 48)
-    : 12
+  const perPage = Number.isSafeInteger(requestedPerPage) && requestedPerPage > 0 ? Math.min(requestedPerPage, 48) : 12
   const from = (page - 1) * perPage
   const to = from + perPage - 1
   const user = await getCurrentUser(supabase)
@@ -103,10 +108,7 @@ export default defineEventHandler(async (event) => {
   let candidateOffset = 0
   let error: any = null
   while (true) {
-    let queryBuilder = supabase
-      .from('buildings')
-      .select(buildingSelect)
-      .eq('is_active', true)
+    let queryBuilder = supabase.from('buildings').select(buildingSelect).eq('is_active', true)
 
     if (query.category) {
       queryBuilder = queryBuilder.eq('category', query.category)
@@ -132,10 +134,7 @@ export default defineEventHandler(async (event) => {
 
     const allFallbackProperties = sortExplorerResults(
       applyExplorerFilters(
-        applyPropertyQueryFilters(
-          getFallbackProperties(query.category ? String(query.category) : undefined),
-          query,
-        ),
+        applyPropertyQueryFilters(getFallbackProperties(query.category ? String(query.category) : undefined), query),
         query,
       ),
       query.sort,
@@ -172,7 +171,10 @@ export default defineEventHandler(async (event) => {
       .from('favorites')
       .select('building_id')
       .eq('user_id', user.id)
-      .in('building_id', properties.map((property) => property.id))
+      .in(
+        'building_id',
+        properties.map((property) => property.id),
+      )
 
     const savedIds = isDatabaseSchemaMissingError(favoritesError)
       ? metadataSavedIds

@@ -51,16 +51,9 @@ export default defineEventHandler(async (event) => {
     return errorResponse('PHONE_UPDATE_FAILED', updateErr.message)
   }
 
-  await admin
-    .from('profiles')
-    .update({ phone: newPhone })
-    .eq('id', user.id)
+  await admin.from('profiles').update({ phone: newPhone }).eq('id', user.id)
 
-  const { data: profile } = await admin
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .maybeSingle()
+  const { data: profile } = await admin.from('profiles').select('*').eq('id', user.id).maybeSingle()
 
   return successResponse({ user: profile }, 'تم تغيير رقم الهاتف بنجاح')
 })

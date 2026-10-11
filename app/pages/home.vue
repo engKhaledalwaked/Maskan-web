@@ -58,12 +58,7 @@
             :to="{ path: localePath('/explore'), query: { category: cat.key, sort: 'recommended' } }"
             class="category-card"
           >
-            <img
-              :src="cat.image"
-              :alt="$t(cat.label)"
-              class="category-card-image"
-              loading="eager"
-            >
+            <img :src="cat.image" :alt="$t(cat.label)" class="category-card-image" loading="eager" />
             <div class="category-card-overlay">
               <span class="category-card-icon">
                 <MaskanIcon :name="cat.icon" mode="light" size="40px" />
@@ -93,7 +88,10 @@
             <p class="recommendations-subtitle">{{ $t('tenant_home.recommended_subtitle') }}</p>
           </div>
           <div class="recommendations-heading-actions">
-            <NuxtLink :to="{ path: localePath('/explore'), query: { category: 'all', sort: 'recommended' } }" class="view-all-link">
+            <NuxtLink
+              :to="{ path: localePath('/explore'), query: { category: 'all', sort: 'recommended' } }"
+              class="view-all-link"
+            >
               {{ $t('tenant_home.view_all') }}
             </NuxtLink>
             <div
@@ -112,11 +110,7 @@
                   <path d="m15 18-6-6 6-6" />
                 </svg>
               </button>
-              <span
-                class="rotation-status"
-                aria-live="polite"
-                aria-atomic="true"
-              >
+              <span class="rotation-status" aria-live="polite" aria-atomic="true">
                 <template v-if="announcedFeaturedPage !== null">
                   {{ $t('tenant_home.rotation_status', { current: announcedFeaturedPage, total: featuredPageCount }) }}
                 </template>
@@ -168,11 +162,7 @@
           </div>
         </div>
 
-        <div
-          v-else
-          class="recommendations-viewport"
-          :class="{ 'is-previous': transitionDirection === -1 }"
-        >
+        <div v-else class="recommendations-viewport" :class="{ 'is-previous': transitionDirection === -1 }">
           <Transition name="recommendations-swap">
             <div
               :key="featuredPageIndex"
@@ -228,7 +218,12 @@ definePageMeta({
 const categories = [
   { key: 'tourist', icon: 'bed', label: 'categories.tourist', image: '/images/sections/tourist-apartments-rooms.webp' },
   { key: 'student', icon: 'student', label: 'categories.student', image: '/images/sections/student-housing.webp' },
-  { key: 'residential', icon: 'building', label: 'categories.residential', image: '/images/sections/residential-apartments.webp' },
+  {
+    key: 'residential',
+    icon: 'building',
+    label: 'categories.residential',
+    image: '/images/sections/residential-apartments.webp',
+  },
 ]
 
 const search = reactive({
@@ -250,13 +245,11 @@ const {
 
 const featuredProperties = computed<Property[]>(() => {
   if (!featuredResponse.value?.success) return []
-  return Array.isArray(featuredResponse.value.data?.properties)
-    ? featuredResponse.value.data.properties
-    : []
+  return Array.isArray(featuredResponse.value.data?.properties) ? featuredResponse.value.data.properties : []
 })
 
 const featuredLoadError = computed(() =>
-  Boolean(featuredRequestError.value || (featuredResponse.value && !featuredResponse.value.success))
+  Boolean(featuredRequestError.value || (featuredResponse.value && !featuredResponse.value.success)),
 )
 
 const FEATURED_PAGE_SIZE = 3
@@ -279,15 +272,16 @@ const visibleFeaturedProperties = computed(() => {
   const start = (featuredPageIndex.value * FEATURED_PAGE_SIZE) % properties.length
   return Array.from({ length: visibleCount }, (_, offset) => properties[(start + offset) % properties.length]!)
 })
-const canAutoRotate = computed(() =>
-  hasMultipleFeaturedPages.value
-  && !rotationPausedByUser.value
-  && !isRotationFocusWithin.value
-  && !isRotationPointerActive.value
-  && pageIsVisible.value
-  && !prefersReducedMotion.value
-  && !isFeaturedLoading.value
-  && !featuredLoadError.value
+const canAutoRotate = computed(
+  () =>
+    hasMultipleFeaturedPages.value &&
+    !rotationPausedByUser.value &&
+    !isRotationFocusWithin.value &&
+    !isRotationPointerActive.value &&
+    pageIsVisible.value &&
+    !prefersReducedMotion.value &&
+    !isFeaturedLoading.value &&
+    !featuredLoadError.value,
 )
 
 let rotationTimer: ReturnType<typeof setInterval> | null = null
@@ -310,9 +304,7 @@ function startRotationTimer() {
 
 function changeFeaturedPage(direction: -1 | 1) {
   transitionDirection.value = direction
-  featuredPageIndex.value = (
-    featuredPageIndex.value + direction + featuredPageCount.value
-  ) % featuredPageCount.value
+  featuredPageIndex.value = (featuredPageIndex.value + direction + featuredPageCount.value) % featuredPageCount.value
   announcedFeaturedPage.value = null
   nextTick(() => {
     announcedFeaturedPage.value = featuredPageIndex.value + 1
@@ -436,11 +428,28 @@ async function handleRecentFavorite(property: Property) {
   box-shadow: var(--shadow-lg);
 }
 
-.discovery-copy { position: relative; z-index: 1; }
+.discovery-copy {
+  position: relative;
+  z-index: 1;
+}
 .discovery-kicker,
-.section-kicker { color: var(--color-cta); font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.discovery-copy h1 { color: #fff; font-size: clamp(1.75rem, 3vw, var(--fs-3xl)); line-height: 1.35; margin: var(--space-xs) 0 var(--space-sm); }
-.discovery-copy > p:last-child { color: rgba(255,255,255,0.78); line-height: 1.8; }
+.section-kicker {
+  color: var(--color-cta);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.discovery-copy h1 {
+  color: #fff;
+  font-size: clamp(1.75rem, 3vw, var(--fs-3xl));
+  line-height: 1.35;
+  margin: var(--space-xs) 0 var(--space-sm);
+}
+.discovery-copy > p:last-child {
+  color: rgba(255, 255, 255, 0.78);
+  line-height: 1.8;
+}
 
 .property-search {
   position: relative;
@@ -450,15 +459,28 @@ async function handleRecentFavorite(property: Property) {
   align-items: end;
   gap: var(--space-sm);
   padding: var(--space-md);
-  border: 1px solid rgba(255,255,255,0.22);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-xl);
 }
 
-.search-field { display: grid; gap: 4px; color: var(--color-text-secondary); font-size: var(--fs-xs); font-weight: 800; }
-.search-field .form-input { min-width: 0; background: var(--color-bg); }
-.search-submit { min-height: 48px; padding-inline: var(--space-lg); white-space: nowrap; }
+.search-field {
+  display: grid;
+  gap: 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+.search-field .form-input {
+  min-width: 0;
+  background: var(--color-bg);
+}
+.search-submit {
+  min-height: 48px;
+  padding-inline: var(--space-lg);
+  white-space: nowrap;
+}
 
 .property-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -534,7 +556,10 @@ async function handleRecentFavorite(property: Property) {
   border-radius: 50%;
   color: var(--color-text-secondary);
   background: transparent;
-  transition: color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .rotation-button:hover {
@@ -589,12 +614,12 @@ async function handleRecentFavorite(property: Property) {
   --recommendations-leave-x: 32px;
 }
 
-[dir="rtl"] .recommendations-viewport {
+[dir='rtl'] .recommendations-viewport {
   --recommendations-enter-x: -32px;
   --recommendations-leave-x: 32px;
 }
 
-[dir="rtl"] .recommendations-viewport.is-previous {
+[dir='rtl'] .recommendations-viewport.is-previous {
   --recommendations-enter-x: 32px;
   --recommendations-leave-x: -32px;
 }
@@ -625,11 +650,17 @@ async function handleRecentFavorite(property: Property) {
   pointer-events: none;
 }
 
-[dir="rtl"] .rotation-direction-icon {
+[dir='rtl'] .rotation-direction-icon {
   transform: scaleX(-1);
 }
 
-.section-heading { display: flex; align-items: end; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
 
 .section-title {
   font-size: var(--fs-xl);
@@ -638,7 +669,9 @@ async function handleRecentFavorite(property: Property) {
   margin-bottom: 0;
 }
 
-.recent-grid { grid-template-columns: repeat(4, 1fr); }
+.recent-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
 
 .state-banner {
   display: flex;
@@ -700,16 +733,54 @@ async function handleRecentFavorite(property: Property) {
 }
 
 @media (max-width: 600px) {
-  .discovery-hero { grid-template-columns: 1fr; margin-inline: calc(var(--space-md) * -1); border-radius: 0 0 var(--radius-xl) var(--radius-xl); padding: var(--space-xl) var(--space-md); }
-  .property-search { grid-template-columns: 1fr; }
-  .search-submit { width: 100%; }
-  .property-grid { grid-template-columns: 1fr; }
-  .recent-grid { display: flex; overflow-x: auto; margin-inline: calc(var(--space-md) * -1); padding: 0 var(--space-md) var(--space-sm); scroll-snap-type: x mandatory; }
-  .recent-grid :deep(.property-card) { flex: 0 0 min(82vw, 320px); scroll-snap-align: start; }
-  .recommendations-heading { align-items: flex-start; flex-direction: column; }
-  .recommendations-heading-actions { width: 100%; align-items: center; flex-direction: row; justify-content: space-between; }
-  .recommendations-grid { display: flex; overflow-x: auto; margin-inline: calc(var(--space-md) * -1); padding: 0 var(--space-md) var(--space-sm); scroll-padding-inline: var(--space-md); scroll-snap-type: x mandatory; }
-  .recommendations-grid :deep(.property-card) { flex: 0 0 min(82vw, 320px); scroll-snap-align: start; }
+  .discovery-hero {
+    grid-template-columns: 1fr;
+    margin-inline: calc(var(--space-md) * -1);
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    padding: var(--space-xl) var(--space-md);
+  }
+  .property-search {
+    grid-template-columns: 1fr;
+  }
+  .search-submit {
+    width: 100%;
+  }
+  .property-grid {
+    grid-template-columns: 1fr;
+  }
+  .recent-grid {
+    display: flex;
+    overflow-x: auto;
+    margin-inline: calc(var(--space-md) * -1);
+    padding: 0 var(--space-md) var(--space-sm);
+    scroll-snap-type: x mandatory;
+  }
+  .recent-grid :deep(.property-card) {
+    flex: 0 0 min(82vw, 320px);
+    scroll-snap-align: start;
+  }
+  .recommendations-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .recommendations-heading-actions {
+    width: 100%;
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .recommendations-grid {
+    display: flex;
+    overflow-x: auto;
+    margin-inline: calc(var(--space-md) * -1);
+    padding: 0 var(--space-md) var(--space-sm);
+    scroll-padding-inline: var(--space-md);
+    scroll-snap-type: x mandatory;
+  }
+  .recommendations-grid :deep(.property-card) {
+    flex: 0 0 min(82vw, 320px);
+    scroll-snap-align: start;
+  }
 
   .state-banner {
     align-items: flex-start;
@@ -726,8 +797,14 @@ async function handleRecentFavorite(property: Property) {
 }
 
 @media (min-width: 601px) and (max-width: 1050px) {
-  .discovery-hero { grid-template-columns: 1fr; }
-  .property-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .recent-grid { grid-template-columns: repeat(2, 1fr); }
+  .discovery-hero {
+    grid-template-columns: 1fr;
+  }
+  .property-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .recent-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 </style>

@@ -1,11 +1,5 @@
 <template>
-  <img
-    class="maskan-icon"
-    :src="iconSrc"
-    alt=""
-    aria-hidden="true"
-    draggable="false"
-  >
+  <img class="maskan-icon" :src="iconSrc" alt="" aria-hidden="true" draggable="false" />
 </template>
 
 <script setup lang="ts">
@@ -48,15 +42,18 @@ const iconIds: Record<string, number> = {
   support: 36,
 }
 
-const props = withDefaults(defineProps<{
-  name?: keyof typeof iconIds | string
-  mode?: 'auto' | 'light' | 'dark'
-  size?: string
-}>(), {
-  name: 'home',
-  mode: 'auto',
-  size: '32px',
-})
+const props = withDefaults(
+  defineProps<{
+    name?: keyof typeof iconIds | string
+    mode?: 'auto' | 'light' | 'dark'
+    size?: string
+  }>(),
+  {
+    name: 'home',
+    mode: 'auto',
+    size: '32px',
+  },
+)
 
 const { theme } = useTheme()
 

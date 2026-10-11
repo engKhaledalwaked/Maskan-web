@@ -13,7 +13,17 @@
     </button>
 
     <Transition name="bell-pop">
-      <div id="notification-panel" v-if="open" ref="panel" class="bell-panel" role="dialog" aria-modal="false" :aria-label="$t('notifications.title')" tabindex="-1" @keydown.esc.stop="close(true)">
+      <div
+        id="notification-panel"
+        v-if="open"
+        ref="panel"
+        class="bell-panel"
+        role="dialog"
+        aria-modal="false"
+        :aria-label="$t('notifications.title')"
+        tabindex="-1"
+        @keydown.esc.stop="close(true)"
+      >
         <header class="bell-head">
           <h3>{{ $t('notifications.title') }}</h3>
           <button v-if="unreadCount > 0" class="btn-link" type="button" @click="markAllRead">
@@ -28,7 +38,9 @@
               <span v-if="locale === 'ar' ? n.body_ar : n.body_en" class="bell-copy">
                 {{ locale === 'ar' ? n.body_ar : n.body_en }}
               </span>
-              <small><bdi>{{ formatRelative(n.created_at) }}</bdi></small>
+              <small
+                ><bdi>{{ formatRelative(n.created_at) }}</bdi></small
+              >
             </button>
           </li>
         </ul>
@@ -47,14 +59,7 @@
 const { locale, t } = useI18n()
 const localePath = useLocalePath()
 const router = useRouter()
-const {
-  notifications,
-  unreadCount,
-  fetchNotifications,
-  markRead,
-  markAllRead,
-  startRealtime,
-} = useNotifications()
+const { notifications, unreadCount, fetchNotifications, markRead, markAllRead, startRealtime } = useNotifications()
 const { isAuthenticated } = useAuth()
 
 const open = ref(false)
@@ -131,7 +136,9 @@ watch(isAuthenticated, (auth) => {
 </script>
 
 <style scoped>
-.bell-wrapper { position: relative; }
+.bell-wrapper {
+  position: relative;
+}
 .bell-btn {
   background: transparent;
   border: none;
@@ -144,7 +151,9 @@ watch(isAuthenticated, (auth) => {
   align-items: center;
   justify-content: center;
 }
-.bell-btn:hover { background: var(--color-surface-hover); }
+.bell-btn:hover {
+  background: var(--color-surface-hover);
+}
 
 .bell-badge {
   position: absolute;
@@ -216,11 +225,25 @@ watch(isAuthenticated, (auth) => {
   font: inherit;
   text-align: start;
 }
-.bell-item:hover { background: var(--color-surface-hover); }
-.bell-item.unread { background: rgba(255, 107, 53, 0.06); }
-.bell-item strong { color: var(--color-text-primary); font-size: var(--fs-sm); }
-.bell-copy { color: var(--color-text-secondary); font-size: var(--fs-xs); line-height: 1.5; }
-.bell-item small { color: var(--color-text-tertiary); font-size: 11px; }
+.bell-item:hover {
+  background: var(--color-surface-hover);
+}
+.bell-item.unread {
+  background: rgba(255, 107, 53, 0.06);
+}
+.bell-item strong {
+  color: var(--color-text-primary);
+  font-size: var(--fs-sm);
+}
+.bell-copy {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.bell-item small {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+}
 
 .bell-empty {
   padding: var(--space-lg);
@@ -238,10 +261,19 @@ watch(isAuthenticated, (auth) => {
   border-top: 1px solid var(--color-border-light);
 }
 
-.bell-pop-enter-active, .bell-pop-leave-active { transition: all 0.15s ease; }
-.bell-pop-enter-from, .bell-pop-leave-to { opacity: 0; transform: translateY(-4px); }
+.bell-pop-enter-active,
+.bell-pop-leave-active {
+  transition: all 0.15s ease;
+}
+.bell-pop-enter-from,
+.bell-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
 
 @media (max-width: 600px) {
-  .bell-panel { width: 280px; }
+  .bell-panel {
+    width: 280px;
+  }
 }
 </style>

@@ -20,12 +20,7 @@
 
       <ul v-else class="notif-list">
         <li v-for="n in notifications" :key="n.id">
-          <button
-            type="button"
-            class="notif-item"
-            :class="{ unread: !n.is_read }"
-            @click="open(n)"
-          >
+          <button type="button" class="notif-item" :class="{ unread: !n.is_read }" @click="open(n)">
             <span class="notif-icon">
               <MaskanIcon :name="iconFor(n.type)" size="22px" />
             </span>
@@ -34,7 +29,9 @@
               <span v-if="locale === 'ar' ? n.body_ar : n.body_en" class="notif-copy">
                 {{ locale === 'ar' ? n.body_ar : n.body_en }}
               </span>
-              <small><bdi>{{ formatDateTime(n.created_at) }}</bdi></small>
+              <small
+                ><bdi>{{ formatDateTime(n.created_at) }}</bdi></small
+              >
             </span>
           </button>
         </li>
@@ -50,14 +47,7 @@ const { locale, t } = useI18n()
 const { formatDateTime } = useUtils()
 const localePath = useLocalePath()
 const router = useRouter()
-const {
-  notifications,
-  unreadCount,
-  isLoading,
-  fetchNotifications,
-  markRead,
-  markAllRead,
-} = useNotifications()
+const { notifications, unreadCount, isLoading, fetchNotifications, markRead, markAllRead } = useNotifications()
 
 useHead({ title: () => `${t('notifications.title')} — ${t('app.name')}` })
 
@@ -82,24 +72,48 @@ onMounted(() => fetchNotifications({ limit: 50 }))
 </script>
 
 <style scoped>
-.notifications-page { min-height: 100vh; background: var(--color-bg); padding: var(--space-xl) 0; }
+.notifications-page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding: var(--space-xl) 0;
+}
 .page-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: var(--space-lg);
 }
-.page-head h1 { font-size: var(--fs-2xl); margin: 0; color: var(--color-text-primary); }
+.page-head h1 {
+  font-size: var(--fs-2xl);
+  margin: 0;
+  color: var(--color-text-primary);
+}
 
 .empty-state {
   text-align: center;
   padding: var(--space-2xl) 0;
 }
-.empty-icon { color: var(--color-text-tertiary); margin-bottom: var(--space-md); }
-.empty-state h2 { font-size: var(--fs-lg); color: var(--color-text-primary); margin-bottom: var(--space-xs); }
-.empty-state p { color: var(--color-text-secondary); }
+.empty-icon {
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--space-md);
+}
+.empty-state h2 {
+  font-size: var(--fs-lg);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-xs);
+}
+.empty-state p {
+  color: var(--color-text-secondary);
+}
 
-.notif-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.notif-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
 
 .notif-item {
   display: grid;
@@ -116,11 +130,17 @@ onMounted(() => fetchNotifications({ limit: 50 }))
   font: inherit;
   text-align: start;
 }
-.notif-item:hover { background: var(--color-surface-hover); }
-.notif-item.unread { border-color: var(--color-cta); background: rgba(255, 107, 53, 0.04); }
+.notif-item:hover {
+  background: var(--color-surface-hover);
+}
+.notif-item.unread {
+  border-color: var(--color-cta);
+  background: rgba(255, 107, 53, 0.04);
+}
 
 .notif-icon {
-  width: 40px; height: 40px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-md);
   background: var(--color-bg);
   color: var(--color-cta);
@@ -129,8 +149,24 @@ onMounted(() => fetchNotifications({ limit: 50 }))
   justify-content: center;
 }
 
-.notif-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.notif-body strong { color: var(--color-text-primary); font-size: var(--fs-sm); }
-.notif-copy { color: var(--color-text-secondary); font-size: var(--fs-sm); line-height: 1.6; }
-.notif-body small { color: var(--color-text-tertiary); font-size: 11px; margin-top: 4px; }
+.notif-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.notif-body strong {
+  color: var(--color-text-primary);
+  font-size: var(--fs-sm);
+}
+.notif-copy {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.notif-body small {
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  margin-top: 4px;
+}
 </style>

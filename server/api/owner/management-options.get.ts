@@ -1,10 +1,7 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
 import { errorResponse, successResponse, unauthorizedResponse } from '../../utils/helpers'
-import {
-  getEffectiveManagedUnitIds,
-  getOwnerManagementEntitlements,
-} from '../../utils/owner-subscription'
+import { getEffectiveManagedUnitIds, getOwnerManagementEntitlements } from '../../utils/owner-subscription'
 import { resolveOwnerImage } from '../../utils/owner-images'
 
 export default defineEventHandler(async (event) => {
@@ -15,10 +12,12 @@ export default defineEventHandler(async (event) => {
   const [buildingsResult, entitlements, changeRequestResult] = await Promise.all([
     supabase
       .from('buildings')
-      .select(`
+      .select(
+        `
         id, name_ar, category, city, address_text, main_image, images, created_at,
         units (id, unit_number, status, bedrooms, bathrooms, created_at)
-      `)
+      `,
+      )
       .eq('host_id', user.id)
       .order('created_at', { ascending: true }),
     getOwnerManagementEntitlements(supabase, user.id),
@@ -35,16 +34,13 @@ export default defineEventHandler(async (event) => {
   if (buildingsResult.error) {
     return errorResponse('MANAGEMENT_OPTIONS_FAILED', 'تعذر جلب الشقق')
   }
-  const managedResult = await getEffectiveManagedUnitIds(
-    supabase,
-    user.id,
-    entitlements.managedUnitsLimit,
-  )
+  const managedResult = await getEffectiveManagedUnitIds(supabase, user.id, entitlements.managedUnitsLimit)
   const managementStorageAvailable = !managedResult.error
   if (managedResult.error) {
-    const migrationMissing = managedResult.error.code === '42P01'
-      || managedResult.error.code === 'PGRST205'
-      || managedResult.error.message.includes('managed_units')
+    const migrationMissing =
+      managedResult.error.code === '42P01' ||
+      managedResult.error.code === 'PGRST205' ||
+      managedResult.error.message.includes('managed_units')
     if (!migrationMissing) {
       return errorResponse('MANAGED_UNITS_FETCH_FAILED', 'تعذر جلب الشقق المحددة ضمن الخطة')
     }
@@ -57,11 +53,7 @@ export default defineEventHandler(async (event) => {
     name: building.name_ar,
     city: building.city,
     address: building.address_text,
-    image: resolveOwnerImage(
-      building.main_image || building.images?.[0],
-      building.category,
-      building.id,
-    ),
+    image: resolveOwnerImage(building.main_image || building.images?.[0], building.category, building.id),
     units: (Array.isArray(building.units) ? building.units : [])
       .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
       .map((unit: any) => ({

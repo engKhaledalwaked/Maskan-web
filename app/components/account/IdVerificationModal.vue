@@ -32,7 +32,9 @@
         <template v-else>
           <div v-if="current.preview" class="idv-preview-wrap">
             <img :src="current.preview" class="idv-preview" alt="" />
-            <button type="button" class="btn btn-ghost idv-retake" @click="resetCurrent">{{ $t('id_docs.retake') }}</button>
+            <button type="button" class="btn btn-ghost idv-retake" @click="resetCurrent">
+              {{ $t('id_docs.retake') }}
+            </button>
           </div>
           <div v-else class="idv-choices">
             <button type="button" class="idv-choice" @click="startCamera">

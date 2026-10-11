@@ -27,11 +27,21 @@
             {{ $t('account_page.theme') }}
           </span>
           <div class="toggle-group small-toggle">
-            <button class="toggle-btn" type="button" :class="{ active: theme === 'light' }" @click="setAndPersistTheme('light')">
+            <button
+              class="toggle-btn"
+              type="button"
+              :class="{ active: theme === 'light' }"
+              @click="setAndPersistTheme('light')"
+            >
               <ThemeModeIcon mode="light" size="20px" />
               {{ $t('account_page.theme_light') }}
             </button>
-            <button class="toggle-btn" type="button" :class="{ active: theme === 'dark' }" @click="setAndPersistTheme('dark')">
+            <button
+              class="toggle-btn"
+              type="button"
+              :class="{ active: theme === 'dark' }"
+              @click="setAndPersistTheme('dark')"
+            >
               <ThemeModeIcon mode="dark" size="20px" />
               {{ $t('account_page.theme_dark') }}
             </button>
@@ -43,8 +53,12 @@
             {{ $t('account_page.language') }}
           </span>
           <div class="toggle-group small-toggle">
-            <button class="toggle-btn" type="button" :class="{ active: locale === 'ar' }" @click="switchLang('ar')">العربية</button>
-            <button class="toggle-btn" type="button" :class="{ active: locale === 'en' }" @click="switchLang('en')">English</button>
+            <button class="toggle-btn" type="button" :class="{ active: locale === 'ar' }" @click="switchLang('ar')">
+              العربية
+            </button>
+            <button class="toggle-btn" type="button" :class="{ active: locale === 'en' }" @click="switchLang('en')">
+              English
+            </button>
           </div>
         </div>
       </section>
@@ -84,11 +98,15 @@
           <h2 class="modal-title">{{ $t('account_page.account_info') }}</h2>
           <div class="info-row">
             <label class="form-label">{{ $t('auth.phone') }}</label>
-            <div class="info-value" :dir="authUser?.phone ? 'ltr' : 'auto'">{{ authUser?.phone || $t('owner.account.unregistered') }}</div>
+            <div class="info-value" :dir="authUser?.phone ? 'ltr' : 'auto'">
+              {{ authUser?.phone || $t('owner.account.unregistered') }}
+            </div>
           </div>
           <div class="info-row">
             <label class="form-label">{{ $t('auth.email') }}</label>
-            <div class="info-value" :dir="authUser?.email ? 'ltr' : 'auto'">{{ authUser?.email || $t('owner.account.unregistered') }}</div>
+            <div class="info-value" :dir="authUser?.email ? 'ltr' : 'auto'">
+              {{ authUser?.email || $t('owner.account.unregistered') }}
+            </div>
             <p v-if="!authUser?.email" class="hint">{{ $t('owner.account.email_hint') }}</p>
           </div>
         </div>
@@ -113,7 +131,9 @@
             <input v-model="passwordForm.confirm" type="password" class="form-input" />
           </div>
           <p class="hint">{{ $t('owner.account.otp_hint') }}</p>
-          <button class="btn btn-primary btn-block" type="button" @click="showChangePassword = false">{{ $t('common.save') }}</button>
+          <button class="btn btn-primary btn-block" type="button" @click="showChangePassword = false">
+            {{ $t('common.save') }}
+          </button>
         </div>
       </div>
     </Teleport>
@@ -143,7 +163,12 @@ const passwordForm = reactive({ current: '', next: '', confirm: '' })
 
 const initials = computed(() => {
   const name = displayName.value || (locale.value === 'ar' ? 'م' : 'M')
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('')
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
 })
 
 onMounted(async () => {
@@ -294,7 +319,7 @@ function setAndPersistTheme(nextTheme: 'light' | 'dark') {
   font-weight: 800;
 }
 
-[dir="ltr"] .setting-card b {
+[dir='ltr'] .setting-card b {
   transform: rotate(180deg);
 }
 

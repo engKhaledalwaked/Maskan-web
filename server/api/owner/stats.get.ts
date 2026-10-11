@@ -1,11 +1,6 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
-import {
-  errorResponse,
-  forbiddenResponse,
-  successResponse,
-  unauthorizedResponse,
-} from '../../utils/helpers'
+import { errorResponse, forbiddenResponse, successResponse, unauthorizedResponse } from '../../utils/helpers'
 import { getOwnerManagementEntitlements } from '../../utils/owner-subscription'
 
 export default defineEventHandler(async (event) => {
@@ -115,7 +110,7 @@ export default defineEventHandler(async (event) => {
     totalRevenue: entitlements.advancedAccess ? totalRevenue : null,
     // This represents the value of confirmed/completed bookings created this month,
     // not a settled-payment total (the schema does not track full payment settlement).
-    currentMonthRevenue: entitlements.advancedAccess ? (monthlyRevenue[currentMonthKey] || 0) : null,
+    currentMonthRevenue: entitlements.advancedAccess ? monthlyRevenue[currentMonthKey] || 0 : null,
     avgRating: +avgRating.toFixed(2),
     monthlyRevenueSeries: entitlements.advancedAccess ? series : [],
     recentBookings,

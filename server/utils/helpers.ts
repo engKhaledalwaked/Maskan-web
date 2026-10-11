@@ -8,11 +8,7 @@ export function successResponse<T>(data: T, message?: string): ApiResponse<T> {
   }
 }
 
-export function errorResponse(
-  code: string,
-  message: string,
-  details?: Record<string, string[]>
-): ApiResponse {
+export function errorResponse(code: string, message: string, details?: Record<string, string[]>): ApiResponse {
   return {
     success: false,
     error: {
@@ -35,9 +31,7 @@ export function notFoundResponse(resource: string = 'المورد'): ApiResponse
   return errorResponse('NOT_FOUND', `${resource} غير موجود`)
 }
 
-export function validationErrorResponse(
-  details: Record<string, string[]>
-): ApiResponse {
+export function validationErrorResponse(details: Record<string, string[]>): ApiResponse {
   return errorResponse('VALIDATION_ERROR', 'بيانات غير صالحة', details)
 }
 export function normalizeJordanPhone(phone: string) {

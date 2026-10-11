@@ -1,10 +1,5 @@
 import { getSupabaseClient } from '../../utils/supabase'
-import {
-  errorResponse,
-  successResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from '../../utils/helpers'
+import { errorResponse, successResponse, unauthorizedResponse, validationErrorResponse } from '../../utils/helpers'
 import { isDatabaseSchemaMissingError } from '../../utils/properties'
 
 export default defineEventHandler(async (event) => {
@@ -83,12 +78,7 @@ export default defineEventHandler(async (event) => {
     delete legacyPatch.identity_verification_status
     delete legacyPatch.identity_rejection_reason
 
-    const legacyResult = await supabase
-      .from('profiles')
-      .update(legacyPatch)
-      .eq('id', user.id)
-      .select('*')
-      .single()
+    const legacyResult = await supabase.from('profiles').update(legacyPatch).eq('id', user.id).select('*').single()
     profile = legacyResult.data
     profileError = legacyResult.error
   }
@@ -157,8 +147,8 @@ function normalizeIdentityStatus(value: unknown, hasDocuments: boolean, verified
 
 function isIdentityStatusSchemaMissing(error: any) {
   const message = String(error?.message || '')
-  return error?.code === 'PGRST204' && (
-    message.includes('identity_verification_status') ||
-    message.includes('identity_rejection_reason')
+  return (
+    error?.code === 'PGRST204' &&
+    (message.includes('identity_verification_status') || message.includes('identity_rejection_reason'))
   )
 }

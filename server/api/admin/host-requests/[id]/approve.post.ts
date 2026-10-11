@@ -13,11 +13,7 @@ export default defineEventHandler(async (event) => {
   const user = await getCurrentUser(supabase)
   if (!user) return unauthorizedResponse()
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle()
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
   if (profile?.role !== 'admin') return forbiddenResponse()
 
   const id = getRouterParam(event, 'id')
@@ -30,11 +26,7 @@ export default defineEventHandler(async (event) => {
     return errorResponse('SERVICE_ROLE_REQUIRED', err.statusMessage || 'إعدادات الخدمة غير متوفرة')
   }
 
-  const { data: request, error: lookupErr } = await admin
-    .from('host_requests')
-    .select('*')
-    .eq('id', id)
-    .maybeSingle()
+  const { data: request, error: lookupErr } = await admin.from('host_requests').select('*').eq('id', id).maybeSingle()
   if (lookupErr) return errorResponse('LOOKUP_FAILED', lookupErr.message)
   if (!request) return notFoundResponse('الطلب')
   if (request.status !== 'pending') {
@@ -46,11 +38,7 @@ export default defineEventHandler(async (event) => {
   let userId: string | null = null
 
   // Look for existing profile by phone first
-  const { data: existing } = await admin
-    .from('profiles')
-    .select('id')
-    .eq('phone', request.phone)
-    .maybeSingle()
+  const { data: existing } = await admin.from('profiles').select('id').eq('phone', request.phone).maybeSingle()
 
   if (existing) {
     userId = existing.id

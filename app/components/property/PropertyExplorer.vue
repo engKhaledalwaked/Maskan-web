@@ -17,7 +17,7 @@
           inputmode="search"
           autocomplete="off"
           :placeholder="$t('explore.search_placeholder')"
-        >
+        />
         <button type="submit" class="btn btn-primary">{{ $t('explore.search_action') }}</button>
       </form>
     </header>
@@ -43,7 +43,9 @@
           {{ $t('explore.loading_results') }}
         </template>
         <template v-else>
-          <strong><bdi>{{ formattedTotal }}</bdi></strong>
+          <strong
+            ><bdi>{{ formattedTotal }}</bdi></strong
+          >
           {{ $t('explore.results_count', { count: pagination.total }) }}
         </template>
       </p>
@@ -79,7 +81,9 @@
         >
           <MaskanIcon name="filter" mode="dark" size="18px" />
           {{ $t('property.filters') }}
-          <span v-if="filterCount" class="filter-count"><bdi>{{ filterCount }}</bdi></span>
+          <span v-if="filterCount" class="filter-count"
+            ><bdi>{{ filterCount }}</bdi></span
+          >
         </button>
       </div>
     </div>
@@ -113,7 +117,12 @@
       </button>
     </div>
 
-    <div v-if="isLoading" class="property-grid explorer-grid" aria-busy="true" :aria-label="$t('explore.loading_results')">
+    <div
+      v-if="isLoading"
+      class="property-grid explorer-grid"
+      aria-busy="true"
+      :aria-label="$t('explore.loading_results')"
+    >
       <div v-for="i in 6" :key="i" class="property-card skeleton-card" aria-hidden="true">
         <div class="skeleton skeleton-card__image"></div>
         <div class="skeleton-card__body">
@@ -148,12 +157,7 @@
     </div>
 
     <nav v-if="!isLoading && pagination.totalPages > 1" class="pagination" :aria-label="$t('explore.pagination_label')">
-      <button
-        type="button"
-        class="pagination-button"
-        :disabled="active.page <= 1"
-        @click="goToPage(active.page - 1)"
-      >
+      <button type="button" class="pagination-button" :disabled="active.page <= 1" @click="goToPage(active.page - 1)">
         {{ $t('explore.previous_page') }}
       </button>
       <span class="pagination-status">
@@ -171,12 +175,7 @@
 
     <Teleport to="body">
       <Transition name="sheet-fade">
-        <div
-          v-if="showFilters"
-          class="filter-overlay"
-          @click.self="closeFilters()"
-          @keydown="handleDialogKeydown"
-        >
+        <div v-if="showFilters" class="filter-overlay" @click.self="closeFilters()" @keydown="handleDialogKeydown">
           <section
             id="explorer-filter-sheet"
             ref="filterSheet"
@@ -246,7 +245,10 @@
                 </div>
               </fieldset>
 
-              <label v-if="draft.category === 'tourist' || draft.category === 'residential' || draft.category === 'all'" class="filter-field">
+              <label
+                v-if="draft.category === 'tourist' || draft.category === 'residential' || draft.category === 'all'"
+                class="filter-field"
+              >
                 <span>{{ $t('explore.bedrooms_at_least') }}</span>
                 <select v-model="draft.bedrooms" class="form-input">
                   <option value="">{{ $t('property.all') }}</option>
@@ -260,7 +262,7 @@
                 <legend>{{ $t('explore.amenities_label') }}</legend>
                 <div class="amenity-options">
                   <label v-for="amenity in amenityOptions" :key="amenity" class="amenity-option">
-                    <input v-model="draft.amenities" type="checkbox" :value="amenity">
+                    <input v-model="draft.amenities" type="checkbox" :value="amenity" />
                     <span>{{ $t(`explore.amenity_${amenity}`) }}</span>
                   </label>
                 </div>
@@ -309,25 +311,20 @@ interface ExplorerState {
   page: number
 }
 
-const props = withDefaults(defineProps<{
-  initialCategory?: ExplorerCategory
-}>(), {
-  initialCategory: 'all',
-})
+const props = withDefaults(
+  defineProps<{
+    initialCategory?: ExplorerCategory
+  }>(),
+  {
+    initialCategory: 'all',
+  },
+)
 
 const route = useRoute()
 const router = useRouter()
 const localePath = useLocalePath()
 const { locale, t } = useI18n()
-const {
-  properties,
-  isLoading,
-  error,
-  usingFallback,
-  pagination,
-  fetchProperties,
-  toggleFavorite,
-} = useProperties()
+const { properties, isLoading, error, usingFallback, pagination, fetchProperties, toggleFavorite } = useProperties()
 
 const categoryOptions: Array<{ value: ExplorerCategory; label: string; icon: string }> = [
   { value: 'all', label: 'explore.all_categories', icon: 'search' },
@@ -354,18 +351,20 @@ const filterSheet = ref<HTMLElement | null>(null)
 let pageReady = false
 let previousBodyOverflow = ''
 
-const pageTitle = computed(() => active.category === 'all'
-  ? t('explore.title')
-  : t('explore.category_title', { category: t(`categories.${active.category}`) }))
+const pageTitle = computed(() =>
+  active.category === 'all'
+    ? t('explore.title')
+    : t('explore.category_title', { category: t(`categories.${active.category}`) }),
+)
 
 const pageSubtitle = computed(() => t(`explore.category_help.${active.category}`))
 const draftCategoryHint = computed(() => t(`explore.category_help.${draft.category}`))
-const emptyDescription = computed(() => activeFilterChips.value.length
-  ? t('explore.empty_filtered_desc')
-  : t('explore.empty_default_desc'))
+const emptyDescription = computed(() =>
+  activeFilterChips.value.length ? t('explore.empty_filtered_desc') : t('explore.empty_default_desc'),
+)
 
-const currentCategoryIcon = computed(() =>
-  categoryOptions.find((option) => option.value === draft.category)?.icon || 'home',
+const currentCategoryIcon = computed(
+  () => categoryOptions.find((option) => option.value === draft.category)?.icon || 'home',
 )
 
 const formattedTotal = computed(() => formatNumber(pagination.value.total))
@@ -525,10 +524,7 @@ function buildQuery(state: ExplorerState): Record<string, string> {
   }
 }
 
-async function commitState(
-  changes: Partial<ExplorerState>,
-  options: { replace?: boolean; scroll?: boolean } = {},
-) {
+async function commitState(changes: Partial<ExplorerState>, options: { replace?: boolean; scroll?: boolean } = {}) {
   const next: ExplorerState = {
     ...cloneState(active),
     ...changes,
@@ -547,13 +543,14 @@ function submitSearch() {
 }
 
 function selectCategory(category: ExplorerCategory) {
-  const allowedRentalTypes = category === 'tourist'
-    ? ['daily', 'weekly']
-    : category === 'student'
-      ? ['weekly', 'monthly', 'yearly']
-      : category === 'residential'
-        ? ['monthly', 'yearly']
-        : ['daily', 'weekly', 'monthly', 'yearly']
+  const allowedRentalTypes =
+    category === 'tourist'
+      ? ['daily', 'weekly']
+      : category === 'student'
+        ? ['weekly', 'monthly', 'yearly']
+        : category === 'residential'
+          ? ['monthly', 'yearly']
+          : ['daily', 'weekly', 'monthly', 'yearly']
   void commitState({
     category,
     rentalType: allowedRentalTypes.includes(active.rentalType) ? active.rentalType : '',
@@ -659,9 +656,11 @@ function handleDialogKeydown(event: KeyboardEvent) {
   }
   if (event.key !== 'Tab' || !filterSheet.value) return
 
-  const focusable = Array.from(filterSheet.value.querySelectorAll<HTMLElement>(
-    'button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-  )).filter((element) => !element.hasAttribute('hidden'))
+  const focusable = Array.from(
+    filterSheet.value.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((element) => !element.hasAttribute('hidden'))
   if (!focusable.length) return
 
   const first = focusable[0]
@@ -709,9 +708,7 @@ function scrollStorageKey(fullPath: string): string {
   padding: clamp(1.25rem, 3vw, 2.25rem);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  background:
-    radial-gradient(circle at 8% 0%, rgba(255, 107, 53, 0.13), transparent 35%),
-    var(--color-surface);
+  background: radial-gradient(circle at 8% 0%, rgba(255, 107, 53, 0.13), transparent 35%), var(--color-surface);
 }
 
 .explorer-kicker,
@@ -999,8 +996,12 @@ function scrollStorageKey(fullPath: string): string {
   height: 14px;
 }
 
-.skeleton-line--wide { width: 80%; }
-.skeleton-line--short { width: 45%; }
+.skeleton-line--wide {
+  width: 80%;
+}
+.skeleton-line--short {
+  width: 45%;
+}
 
 .empty-state {
   display: grid;
@@ -1246,13 +1247,11 @@ function scrollStorageKey(fullPath: string): string {
   transform: translateY(18px);
 }
 
-[data-theme="dark"] .explorer-hero {
-  background:
-    radial-gradient(circle at 8% 0%, rgba(255, 140, 78, 0.08), transparent 34%),
-    var(--color-surface);
+[data-theme='dark'] .explorer-hero {
+  background: radial-gradient(circle at 8% 0%, rgba(255, 140, 78, 0.08), transparent 34%), var(--color-surface);
 }
 
-[data-theme="dark"] .results-toolbar {
+[data-theme='dark'] .results-toolbar {
   background: var(--color-bg);
 }
 

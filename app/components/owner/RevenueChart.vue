@@ -2,20 +2,8 @@
   <div class="chart-wrapper">
     <svg :viewBox="`0 0 ${width} ${height}`" class="chart-svg" role="img" :aria-label="$t('owner.stats.chart_aria')">
       <g v-for="(point, index) in points" :key="point.month">
-        <rect
-          :x="point.x"
-          :y="point.y"
-          :width="barWidth"
-          :height="point.h"
-          rx="6"
-          class="chart-bar"
-        />
-        <text
-          :x="point.x + barWidth / 2"
-          :y="height - 6"
-          class="chart-label"
-          text-anchor="middle"
-        >
+        <rect :x="point.x" :y="point.y" :width="barWidth" :height="point.h" rx="6" class="chart-bar" />
+        <text :x="point.x + barWidth / 2" :y="height - 6" class="chart-label" text-anchor="middle">
           {{ formatMonth(point.month) }}
         </text>
         <text
@@ -33,7 +21,10 @@
 </template>
 
 <script setup lang="ts">
-interface Point { month: string; revenue: number }
+interface Point {
+  month: string
+  revenue: number
+}
 const props = defineProps<{ data: Point[] }>()
 const { locale } = useI18n()
 const { formatPrice } = useUtils()
@@ -66,9 +57,10 @@ const points = computed(() => {
 
 function formatMonth(value: string) {
   const [, m] = value.split('-')
-  const monthNames = locale.value === 'ar'
-    ? ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
-    : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+  const monthNames =
+    locale.value === 'ar'
+      ? ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+      : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
   return monthNames[Number(m) - 1] || value
 }
 </script>

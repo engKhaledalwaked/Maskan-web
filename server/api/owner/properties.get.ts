@@ -1,10 +1,7 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { successResponse, errorResponse, forbiddenResponse, unauthorizedResponse } from '../../utils/helpers'
 import { resolveOwnerImage } from '../../utils/owner-images'
-import {
-  getEffectiveManagedUnitIds,
-  getOwnerManagementEntitlements,
-} from '../../utils/owner-subscription'
+import { getEffectiveManagedUnitIds, getOwnerManagementEntitlements } from '../../utils/owner-subscription'
 import { getEffectiveBoostLevel } from '../../../shared/boostPricing'
 
 export default defineEventHandler(async (event) => {
@@ -30,7 +27,8 @@ export default defineEventHandler(async (event) => {
 
   const { data, error } = await supabase
     .from('buildings')
-    .select(`
+    .select(
+      `
       id,
       name_ar,
       category,
@@ -56,7 +54,8 @@ export default defineEventHandler(async (event) => {
         bathrooms,
         area_sqm
       )
-    `)
+    `,
+    )
     .eq('host_id', user.id)
     .order('created_at', { ascending: false })
 
@@ -65,14 +64,11 @@ export default defineEventHandler(async (event) => {
   }
 
   const entitlements = await getOwnerManagementEntitlements(supabase, user.id)
-  const { unitIds: managedIds } = await getEffectiveManagedUnitIds(
-    supabase,
-    user.id,
-    entitlements.managedUnitsLimit,
-  )
+  const { unitIds: managedIds } = await getEffectiveManagedUnitIds(supabase, user.id, entitlements.managedUnitsLimit)
 
   const properties = (data || []).map((building: any) => {
-    const units: Array<{ id: string; status: string; price_monthly?: number | null; price_daily?: number | null }> = Array.isArray(building.units) ? building.units : []
+    const units: Array<{ id: string; status: string; price_monthly?: number | null; price_daily?: number | null }> =
+      Array.isArray(building.units) ? building.units : []
     const occupiedUnits = units.filter((unit) => unit.status === 'occupied').length
     const availableUnits = units.filter((unit) => unit.status === 'available').length
     const displayUnit = units.find((unit) => unit.status === 'available') ?? units[0]
@@ -84,11 +80,7 @@ export default defineEventHandler(async (event) => {
       category: building.category,
       city: building.city,
       address: building.address_text,
-      image: resolveOwnerImage(
-        building.main_image || building.images?.[0],
-        building.category,
-        building.id,
-      ),
+      image: resolveOwnerImage(building.main_image || building.images?.[0], building.category, building.id),
       active: building.is_active,
       featured: Boolean(boostLevel),
       boostLevel,

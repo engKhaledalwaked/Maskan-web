@@ -1,11 +1,6 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { successResponse, errorResponse, notFoundResponse } from '../../utils/helpers'
-import {
-  getCurrentUser,
-  getMetadataFavoriteIds,
-  requireAuthResponse,
-  setMetadataFavoriteIds,
-} from '../../utils/auth'
+import { getCurrentUser, getMetadataFavoriteIds, requireAuthResponse, setMetadataFavoriteIds } from '../../utils/auth'
 import { isDatabaseSchemaMissingError } from '../../utils/properties'
 
 export default defineEventHandler(async (event) => {
@@ -24,16 +19,14 @@ export default defineEventHandler(async (event) => {
   if (buildingId.startsWith('demo-')) {
     const currentIds = getMetadataFavoriteIds(user)
     const { error } = await setMetadataFavoriteIds(supabase, user, [...currentIds, buildingId])
-    return error
-      ? errorResponse('SAVE_ERROR', 'تعذر حفظ العقار في المفضلة')
-      : successResponse({ saved: true })
+    return error ? errorResponse('SAVE_ERROR', 'تعذر حفظ العقار في المفضلة') : successResponse({ saved: true })
   }
 
   const { error } = await supabase
     .from('favorites')
     .upsert(
       { user_id: user.id, building_id: buildingId },
-      { onConflict: 'user_id,building_id', ignoreDuplicates: true }
+      { onConflict: 'user_id,building_id', ignoreDuplicates: true },
     )
 
   if (error) {

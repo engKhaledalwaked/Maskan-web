@@ -33,9 +33,7 @@ function decodeTokenExp(token: string): number | null {
     const payload = token.split('.')[1]
     if (!payload) return null
     const normalized = payload.replace(/-/g, '+').replace(/_/g, '/')
-    const decoded = typeof atob === 'function'
-      ? atob(normalized)
-      : Buffer.from(normalized, 'base64').toString('binary')
+    const decoded = typeof atob === 'function' ? atob(normalized) : Buffer.from(normalized, 'base64').toString('binary')
     const json = JSON.parse(decoded)
     return typeof json.exp === 'number' ? json.exp : null
   } catch {
@@ -277,12 +275,14 @@ export function useAuth() {
     }
   }
 
-  async function updateProfile(payload: Partial<Pick<User, 'firstName' | 'lastName' | 'email' | 'avatar'>> & {
-    preferredLanguage?: 'ar' | 'en'
-    preferredTheme?: 'light' | 'dark'
-    idFrontPath?: string
-    idBackPath?: string
-  }) {
+  async function updateProfile(
+    payload: Partial<Pick<User, 'firstName' | 'lastName' | 'email' | 'avatar'>> & {
+      preferredLanguage?: 'ar' | 'en'
+      preferredTheme?: 'light' | 'dark'
+      idFrontPath?: string
+      idBackPath?: string
+    },
+  ) {
     isLoading.value = true
     error.value = null
 
@@ -338,14 +338,11 @@ export function useAuth() {
 
   async function requestOtp(identifier: string, channel: OtpChannel, purpose: OtpPurpose) {
     try {
-      const response = await $fetch<ApiResponse<{ expiresAt: string; target: string }>>(
-        '/api/auth/otp/send',
-        {
-          method: 'POST',
-          body: { identifier, channel, purpose },
-          headers: await getAuthHeaders(),
-        },
-      )
+      const response = await $fetch<ApiResponse<{ expiresAt: string; target: string }>>('/api/auth/otp/send', {
+        method: 'POST',
+        body: { identifier, channel, purpose },
+        headers: await getAuthHeaders(),
+      })
       if (!response.success) {
         return { success: false, error: response.error?.message || 'تعذّر إرسال رمز التحقق' }
       }
@@ -355,11 +352,7 @@ export function useAuth() {
     }
   }
 
-  async function changePasswordWithOtp(payload: {
-    currentPassword: string
-    newPassword: string
-    code: string
-  }) {
+  async function changePasswordWithOtp(payload: { currentPassword: string; newPassword: string; code: string }) {
     isLoading.value = true
     error.value = null
     try {
@@ -464,9 +457,7 @@ export function useAuth() {
       // A host may only be returned to its own protected area. This preserves a
       // requested /owner/* deep link without letting a query parameter steer a
       // host session into an unrelated flow.
-      const mayUseRedirect = user.value?.role === 'host'
-        ? isOwnerPath(value)
-        : !isOwnerPath(value)
+      const mayUseRedirect = user.value?.role === 'host' ? isOwnerPath(value) : !isOwnerPath(value)
       if (mayUseRedirect) {
         return value
       }

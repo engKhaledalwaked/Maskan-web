@@ -1,12 +1,7 @@
 import { getSupabaseClient, getSupabaseServiceClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
 import { consumeVerifiedOtp } from '../../utils/otp'
-import {
-  errorResponse,
-  successResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from '../../utils/helpers'
+import { errorResponse, successResponse, unauthorizedResponse, validationErrorResponse } from '../../utils/helpers'
 
 const STRONG_PW = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
 

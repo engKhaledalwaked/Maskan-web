@@ -6,7 +6,9 @@
         <h1>{{ $t('owner.stats.title') }}</h1>
       </header>
 
-      <div v-if="isLoading" class="empty-state"><p>{{ $t('common.loading') }}</p></div>
+      <div v-if="isLoading" class="empty-state">
+        <p>{{ $t('common.loading') }}</p>
+      </div>
 
       <div v-else>
         <div class="stats-grid">
@@ -17,7 +19,10 @@
           <article class="stat-card">
             <span class="stat-label">{{ $t('owner.stats.units_total') }}</span>
             <strong class="stat-value">{{ stats.totalUnits }}</strong>
-            <small>{{ $t('owner.stats.available_n', { n: stats.availableUnits }) }} · {{ $t('owner.stats.occupied_n', { n: stats.occupiedUnits }) }}</small>
+            <small
+              >{{ $t('owner.stats.available_n', { n: stats.availableUnits }) }} ·
+              {{ $t('owner.stats.occupied_n', { n: stats.occupiedUnits }) }}</small
+            >
           </article>
           <article class="stat-card">
             <span class="stat-label">{{ $t('owner.stats.confirmed_bookings') }}</span>
@@ -85,12 +90,30 @@ onMounted(load)
 </script>
 
 <style scoped>
-.dashboard-page { min-height: 100vh; background: var(--color-bg); padding: var(--space-xl) 0; }
-.page-head { margin-bottom: var(--space-lg); }
-.owner-kicker { color: var(--color-cta); font-size: var(--fs-sm); font-weight: 800; }
-.page-head h1 { font-size: var(--fs-2xl); margin: 0; color: var(--color-text-primary); }
+.dashboard-page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding: var(--space-xl) 0;
+}
+.page-head {
+  margin-bottom: var(--space-lg);
+}
+.owner-kicker {
+  color: var(--color-cta);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+.page-head h1 {
+  font-size: var(--fs-2xl);
+  margin: 0;
+  color: var(--color-text-primary);
+}
 
-.empty-state { text-align: center; padding: var(--space-2xl) 0; color: var(--color-text-secondary); }
+.empty-state {
+  text-align: center;
+  padding: var(--space-2xl) 0;
+  color: var(--color-text-secondary);
+}
 
 .stats-grid {
   display: grid;
@@ -109,14 +132,39 @@ onMounted(load)
   gap: 4px;
 }
 
-.stat-label { color: var(--color-text-tertiary); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-.stat-value { color: var(--color-text-primary); font-size: var(--fs-2xl); }
-.stat-card small { color: var(--color-text-secondary); font-size: var(--fs-xs); }
+.stat-label {
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.stat-value {
+  color: var(--color-text-primary);
+  font-size: var(--fs-2xl);
+}
+.stat-card small {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-xs);
+}
 
-.dashboard-section { margin-top: var(--space-xl); }
-.dashboard-section h2 { font-size: var(--fs-lg); color: var(--color-text-primary); margin-bottom: var(--space-md); }
+.dashboard-section {
+  margin-top: var(--space-xl);
+}
+.dashboard-section h2 {
+  font-size: var(--fs-lg);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-md);
+}
 
-.recent-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.recent-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
 .recent-item {
   display: flex;
   justify-content: space-between;
@@ -126,9 +174,20 @@ onMounted(load)
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-light);
 }
-.recent-item strong { color: var(--color-text-primary); display: block; }
-.recent-item small { color: var(--color-text-tertiary); font-size: var(--fs-xs); }
-.recent-end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.recent-item strong {
+  color: var(--color-text-primary);
+  display: block;
+}
+.recent-item small {
+  color: var(--color-text-tertiary);
+  font-size: var(--fs-xs);
+}
+.recent-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
 
 .status-pill {
   font-size: var(--fs-xs);
@@ -136,10 +195,24 @@ onMounted(load)
   padding: 0.2rem 0.6rem;
   border-radius: var(--radius-full);
 }
-.status-pill.is-pending { background: rgba(245,158,11,0.12); color: var(--color-warning); }
-.status-pill.is-confirmed { background: rgba(16,185,129,0.12); color: var(--color-success); }
-.status-pill.is-cancelled { background: rgba(239,68,68,0.12); color: var(--color-error); }
-.status-pill.is-completed { background: var(--color-bg); color: var(--color-text-secondary); }
+.status-pill.is-pending {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--color-warning);
+}
+.status-pill.is-confirmed {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--color-success);
+}
+.status-pill.is-cancelled {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--color-error);
+}
+.status-pill.is-completed {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+}
 
-.empty-text { color: var(--color-text-tertiary); }
+.empty-text {
+  color: var(--color-text-tertiary);
+}
 </style>

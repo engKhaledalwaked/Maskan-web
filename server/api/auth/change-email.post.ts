@@ -1,12 +1,7 @@
 import { getSupabaseClient, getSupabaseServiceClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
 import { consumeVerifiedOtp } from '../../utils/otp'
-import {
-  errorResponse,
-  successResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from '../../utils/helpers'
+import { errorResponse, successResponse, unauthorizedResponse, validationErrorResponse } from '../../utils/helpers'
 
 interface Body {
   newEmail?: string
@@ -53,16 +48,9 @@ export default defineEventHandler(async (event) => {
     return errorResponse('EMAIL_UPDATE_FAILED', updateErr.message)
   }
 
-  await admin
-    .from('profiles')
-    .update({ email: newEmail })
-    .eq('id', user.id)
+  await admin.from('profiles').update({ email: newEmail }).eq('id', user.id)
 
-  const { data: profile } = await admin
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .maybeSingle()
+  const { data: profile } = await admin.from('profiles').select('*').eq('id', user.id).maybeSingle()
 
   return successResponse({ user: profile }, 'تم تغيير البريد الإلكتروني بنجاح')
 })

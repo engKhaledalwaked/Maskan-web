@@ -33,9 +33,20 @@ useHead({ title: () => `${t('admin.overview')} — ${t('app.name')}` })
 </script>
 
 <style scoped>
-.admin-page { min-height: 100vh; padding: var(--space-xl) 0; }
-h1 { font-size: var(--fs-2xl); margin-bottom: var(--space-lg); color: var(--color-text-primary); }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md); }
+.admin-page {
+  min-height: 100vh;
+  padding: var(--space-xl) 0;
+}
+h1 {
+  font-size: var(--fs-2xl);
+  margin-bottom: var(--space-lg);
+  color: var(--color-text-primary);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-md);
+}
 .card {
   display: flex;
   flex-direction: column;
@@ -47,7 +58,16 @@ h1 { font-size: var(--fs-2xl); margin-bottom: var(--space-lg); color: var(--colo
   color: var(--color-text-primary);
   transition: box-shadow var(--transition-base);
 }
-.card:hover { box-shadow: var(--shadow-card-hover); }
-.card h2 { margin: var(--space-xs) 0; font-size: var(--fs-lg); }
-.card p { color: var(--color-text-secondary); font-size: var(--fs-sm); margin: 0; }
+.card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+.card h2 {
+  margin: var(--space-xs) 0;
+  font-size: var(--fs-lg);
+}
+.card p {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+  margin: 0;
+}
 </style>

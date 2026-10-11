@@ -1,11 +1,6 @@
 import { getSupabaseRefreshClient } from '../../utils/supabase'
 import { consumeVerifiedOtp } from '../../utils/otp'
-import {
-  successResponse,
-  errorResponse,
-  validationErrorResponse,
-  normalizeJordanPhone,
-} from '../../utils/helpers'
+import { successResponse, errorResponse, validationErrorResponse, normalizeJordanPhone } from '../../utils/helpers'
 
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
 const ALLOWED_INTERESTS = new Set(['student', 'tourist', 'residential'])
@@ -18,9 +13,7 @@ export default defineEventHandler(async (event) => {
   const phoneE164 = normalizeJordanPhone(String(body.phone || ''))
   const firstName = String(body.firstName || '').trim()
   const lastName = String(body.lastName || '').trim()
-  const email = typeof body.email === 'string' && body.email.trim()
-    ? body.email.trim().toLowerCase()
-    : undefined
+  const email = typeof body.email === 'string' && body.email.trim() ? body.email.trim().toLowerCase() : undefined
 
   if (!/^\+9627\d{8}$/.test(phoneE164)) {
     errors.phone = ['رقم الهاتف مطلوب']
@@ -53,10 +46,7 @@ export default defineEventHandler(async (event) => {
     purpose: 'registration',
   })
   if (!phoneVerified) {
-    return errorResponse(
-      'OTP_REQUIRED',
-      'يجب التحقق من رقم الهاتف عبر رمز التحقق قبل إنشاء الحساب',
-    )
+    return errorResponse('OTP_REQUIRED', 'يجب التحقق من رقم الهاتف عبر رمز التحقق قبل إنشاء الحساب')
   }
 
   const supabase = getSupabaseRefreshClient()
@@ -74,7 +64,9 @@ export default defineEventHandler(async (event) => {
         phone: phoneE164,
         email: email || null,
         primary_interest: Array.isArray(body.interests)
-          ? body.interests.filter((value: unknown): value is string => typeof value === 'string' && ALLOWED_INTERESTS.has(value))
+          ? body.interests.filter(
+              (value: unknown): value is string => typeof value === 'string' && ALLOWED_INTERESTS.has(value),
+            )
           : [],
       },
     },
@@ -84,8 +76,11 @@ export default defineEventHandler(async (event) => {
     return errorResponse('REGISTRATION_FAILED', error.message)
   }
 
-  return successResponse({
-    session: data.session,
-    user: data.user,
-  }, 'تم إنشاء الحساب بنجاح')
+  return successResponse(
+    {
+      session: data.session,
+      user: data.user,
+    },
+    'تم إنشاء الحساب بنجاح',
+  )
 })

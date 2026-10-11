@@ -1,10 +1,7 @@
 export default defineEventHandler(async (event) => {
   const origin = getHeader(event, 'origin')
 
-  const allowedOrigins = [
-    'http://localhost:3000',
-    'https://maskan.example.com',
-  ]
+  const allowedOrigins = ['http://localhost:3000', 'https://maskan.example.com']
 
   if (import.meta.dev || allowedOrigins.includes(origin || '')) {
     setHeader(event, 'Access-Control-Allow-Origin', origin || '*')

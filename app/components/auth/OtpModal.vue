@@ -12,7 +12,9 @@
           tabindex="-1"
           @keydown="onDialogKeydown"
         >
-          <button v-if="dismissible" type="button" class="otp-close" :aria-label="$t('common.close')" @click="onClose">✕</button>
+          <button v-if="dismissible" type="button" class="otp-close" :aria-label="$t('common.close')" @click="onClose">
+            ✕
+          </button>
 
           <div class="otp-header">
             <div class="otp-icon">
@@ -29,7 +31,7 @@
             <input
               v-for="(_, index) in 6"
               :key="index"
-              :ref="el => bindInput(el as HTMLInputElement | null, index)"
+              :ref="(el) => bindInput(el as HTMLInputElement | null, index)"
               v-model="digits[index]"
               class="otp-input"
               type="text"
@@ -60,13 +62,7 @@
               <span v-if="cooldown > 0" class="otp-cooldown">
                 {{ $t('otp.resend_in', { seconds: cooldown }) }}
               </span>
-              <button
-                v-else
-                type="button"
-                class="btn btn-link"
-                :disabled="isResending"
-                @click="resend"
-              >
+              <button v-else type="button" class="btn btn-link" :disabled="isResending" @click="resend">
                 {{ isResending ? $t('otp.resending') : $t('otp.resend') }}
               </button>
             </div>
@@ -176,9 +172,11 @@ function onDialogKeydown(event: KeyboardEvent) {
   }
   if (event.key !== 'Tab' || !cardEl.value) return
 
-  const focusable = Array.from(cardEl.value.querySelectorAll<HTMLElement>(
-    'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-  )).filter((element) => element.offsetParent !== null)
+  const focusable = Array.from(
+    cardEl.value.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((element) => element.offsetParent !== null)
   if (!focusable.length) {
     event.preventDefault()
     cardEl.value.focus()
@@ -282,9 +280,7 @@ watch(
   () => props.modelValue,
   (open) => {
     if (open) {
-      previouslyFocused = document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null
+      previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
       digits.value = Array.from({ length: 6 }, () => '')
       errorMessage.value = ''
       startCooldown()
@@ -386,7 +382,9 @@ onBeforeUnmount(() => {
   border: 2px solid var(--color-border);
   background: var(--color-bg);
   color: var(--color-text-primary);
-  transition: border-color var(--transition-fast), background var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
 }
 
 .otp-input:focus {

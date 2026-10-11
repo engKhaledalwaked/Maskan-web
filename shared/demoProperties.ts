@@ -41,17 +41,44 @@ const publicCatalogNames: Record<string, { ar: string; en: string }> = {
   'd3100000-0000-4000-8000-000000000005': { ar: 'إقامة عصرية في الجبيهة', en: 'Modern stay in Jubeiha' },
   'd3100000-0000-4000-8000-000000000006': { ar: 'بيت تراثي قرب آثار جرش', en: 'Heritage stay near Jerash ruins' },
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2': { ar: 'غرفة طلابية في الجبيهة', en: 'Student room in Jubeiha' },
-  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa5': { ar: 'سكن طلابي قرب جامعة اليرموك', en: 'Student home near Yarmouk University' },
-  'd3100000-0000-4000-8000-000000000009': { ar: 'استوديو طلابي مفروش في الجبيهة', en: 'Furnished student studio in Jubeiha' },
-  'd3100000-0000-4000-8000-000000000010': { ar: 'شقة طلابية قرب الجامعة الهاشمية', en: 'Student apartment near Hashemite University' },
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa5': {
+    ar: 'سكن طلابي قرب جامعة اليرموك',
+    en: 'Student home near Yarmouk University',
+  },
+  'd3100000-0000-4000-8000-000000000009': {
+    ar: 'استوديو طلابي مفروش في الجبيهة',
+    en: 'Furnished student studio in Jubeiha',
+  },
+  'd3100000-0000-4000-8000-000000000010': {
+    ar: 'شقة طلابية قرب الجامعة الهاشمية',
+    en: 'Student apartment near Hashemite University',
+  },
   'd3100000-0000-4000-8000-000000000011': { ar: 'سكن طلابي حديث في الجبيهة', en: 'Modern student home in Jubeiha' },
-  'd3100000-0000-4000-8000-000000000012': { ar: 'سكن طلابي هادئ قرب جامعة البلقاء', en: 'Quiet student home near Al-Balqa University' },
+  'd3100000-0000-4000-8000-000000000012': {
+    ar: 'سكن طلابي هادئ قرب جامعة البلقاء',
+    en: 'Quiet student home near Al-Balqa University',
+  },
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3': { ar: 'شقة سكنية عملية في الجبيهة', en: 'Practical apartment in Jubeiha' },
-  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa6': { ar: 'شقة عائلية في الحي الشرقي بإربد', en: 'Family apartment in East Irbid' },
-  'd3100000-0000-4000-8000-000000000015': { ar: 'شقة مفروشة قرب خدمات الجبيهة', en: 'Furnished apartment near Jubeiha services' },
-  'd3100000-0000-4000-8000-000000000016': { ar: 'شقة سكنية قريبة من البحر في العقبة', en: 'Residential apartment near the sea in Aqaba' },
-  'd3100000-0000-4000-8000-000000000017': { ar: 'شقة عائلية عصرية في الجبيهة', en: 'Modern family apartment in Jubeiha' },
-  'd3100000-0000-4000-8000-000000000018': { ar: 'شقة واسعة في حي الأمير حسن', en: 'Spacious apartment in Prince Hassan district' },
+  'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa6': {
+    ar: 'شقة عائلية في الحي الشرقي بإربد',
+    en: 'Family apartment in East Irbid',
+  },
+  'd3100000-0000-4000-8000-000000000015': {
+    ar: 'شقة مفروشة قرب خدمات الجبيهة',
+    en: 'Furnished apartment near Jubeiha services',
+  },
+  'd3100000-0000-4000-8000-000000000016': {
+    ar: 'شقة سكنية قريبة من البحر في العقبة',
+    en: 'Residential apartment near the sea in Aqaba',
+  },
+  'd3100000-0000-4000-8000-000000000017': {
+    ar: 'شقة عائلية عصرية في الجبيهة',
+    en: 'Modern family apartment in Jubeiha',
+  },
+  'd3100000-0000-4000-8000-000000000018': {
+    ar: 'شقة واسعة في حي الأمير حسن',
+    en: 'Spacious apartment in Prince Hassan district',
+  },
 }
 
 const publicCatalogDescriptions: Record<DemoPropertyCategory, { ar: string; en: string }> = {
@@ -81,9 +108,13 @@ export function getPublicDemoCatalogCopy(
   const names = publicCatalogNames[String(id || '')]
   if (!names) return null
 
-  const language = String(locale || '').toLowerCase().startsWith('en') ? 'en' : 'ar'
+  const language = String(locale || '')
+    .toLowerCase()
+    .startsWith('en')
+    ? 'en'
+    : 'ar'
   const safeCategory = ['tourist', 'student', 'residential'].includes(String(category))
-    ? String(category) as DemoPropertyCategory
+    ? (String(category) as DemoPropertyCategory)
     : 'residential'
 
   return {
@@ -517,9 +548,7 @@ export const demoPropertySeeds: DemoPropertySeed[] = [
 ]
 
 export function cloneDemoPropertySeeds(category?: DemoPropertyCategory): DemoPropertySeed[] {
-  const source = category
-    ? demoPropertySeeds.filter((property) => property.category === category)
-    : demoPropertySeeds
+  const source = category ? demoPropertySeeds.filter((property) => property.category === category) : demoPropertySeeds
 
   return source.map((property) => ({
     ...property,

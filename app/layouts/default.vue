@@ -40,9 +40,7 @@
 const localePath = useLocalePath()
 const route = useRoute()
 const isPropertyDetails = computed(() => /\/property\/[^/]+\/?$/.test(route.path))
-const isExploreActive = computed(() =>
-  /\/explore\/?$/.test(route.path) || route.path.includes('/properties/'),
-)
+const isExploreActive = computed(() => /\/explore\/?$/.test(route.path) || route.path.includes('/properties/'))
 </script>
 
 <style scoped>
@@ -98,7 +96,9 @@ const isExploreActive = computed(() =>
     font-size: 0.64rem;
     font-weight: 800;
     text-align: center;
-    transition: color var(--transition-fast), background-color var(--transition-fast);
+    transition:
+      color var(--transition-fast),
+      background-color var(--transition-fast);
   }
 
   .default-bottom-link.active {

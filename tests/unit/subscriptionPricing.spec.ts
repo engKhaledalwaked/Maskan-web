@@ -46,14 +46,11 @@ describe('subscription pricing', () => {
     ['premium', 10],
     ['elite', 51],
   ] as const)('rejects extras above the %s plan cap', (tierCode, extraUnits) => {
-    const result = validateAndCalculateSubscriptionPrice(
-      { code: tierCode },
-      extraUnits,
-    )
+    const result = validateAndCalculateSubscriptionPrice({ code: tierCode }, extraUnits)
     expect(result).toEqual({ ok: false, code: 'EXTRA_UNITS_LIMIT_REACHED' })
   })
 
-  it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 'one', '', true, []]) (
+  it.each([-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 'one', '', true, []])(
     'rejects an invalid extra-unit quantity (%s)',
     (extraUnits) => {
       const result = validateAndCalculateSubscriptionPrice({ code: 'basic' }, extraUnits)
@@ -83,11 +80,13 @@ describe('subscription pricing', () => {
   })
 
   it('uses the complete agreed tier default instead of mixing an old schema with new pricing', () => {
-    expect(resolveSubscriptionTierPricing({
-      code: 'basic',
-      monthly_price_jod: 9.99,
-      managed_units_limit: 15,
-    })).toEqual(SUBSCRIPTION_TIER_DEFAULTS.basic)
+    expect(
+      resolveSubscriptionTierPricing({
+        code: 'basic',
+        monthly_price_jod: 9.99,
+        managed_units_limit: 15,
+      }),
+    ).toEqual(SUBSCRIPTION_TIER_DEFAULTS.basic)
   })
 })
 

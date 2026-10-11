@@ -9,9 +9,7 @@ function getSupabaseSettings() {
   const config = useRuntimeConfig()
   const supabaseUrl = (config.supabaseUrl as string) || SUPABASE_PROJECT.url
   const supabaseKey =
-    (config.supabasePublishableKey as string) ||
-    (config.supabaseAnonKey as string) ||
-    SUPABASE_PROJECT.publishableKey
+    (config.supabasePublishableKey as string) || (config.supabaseAnonKey as string) || SUPABASE_PROJECT.publishableKey
 
   if (!supabaseUrl || !supabaseKey) {
     throw createError({
@@ -32,17 +30,13 @@ export function getSupabaseClient(event: any) {
     return anonymousClient
   }
 
-  return createClient(
-    supabaseUrl,
-    supabaseKey,
-    {
-      global: {
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-        },
+  return createClient(supabaseUrl, supabaseKey, {
+    global: {
+      headers: {
+        Authorization: `Bearer ${authToken}`,
       },
-    }
-  )
+    },
+  })
 }
 
 // Fresh, non-persistent client used for token refresh. We must NOT reuse the

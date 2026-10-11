@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   if (!user) return unauthorizedResponse()
 
   const body = await readBody<{ unitIds?: unknown; reason?: unknown }>(event)
-  if (!Array.isArray(body?.unitIds) || body.unitIds.some(id => typeof id !== 'string')) {
+  if (!Array.isArray(body?.unitIds) || body.unitIds.some((id) => typeof id !== 'string')) {
     return errorResponse('INVALID_UNIT_SELECTION', 'اختيار الشقق غير صالح')
   }
   const reason = typeof body?.reason === 'string' ? body.reason.trim() : ''

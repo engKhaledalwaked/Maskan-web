@@ -70,9 +70,7 @@ export function useStorageUpload() {
     const { optimizeImage } = useImageOptimizer()
 
     let finalFile = file
-    const preset = options.optimize === false
-      ? null
-      : (options.optimize || BUCKET_PRESETS[options.bucket] || null)
+    const preset = options.optimize === false ? null : options.optimize || BUCKET_PRESETS[options.bucket] || null
     if (preset && file.type.startsWith('image/')) {
       finalFile = await optimizeImage(file, preset)
     }
@@ -81,14 +79,12 @@ export function useStorageUpload() {
 
     await syncSession()
 
-    const { error } = await supabase.storage
-      .from(options.bucket)
-      .upload(finalPath, finalFile, {
-        contentType: options.contentType || finalFile.type,
-        upsert: options.upsert ?? true,
-        // Unique, immutable paths — cache aggressively to cut bandwidth/egress.
-        cacheControl: options.cacheControl ?? '31536000',
-      })
+    const { error } = await supabase.storage.from(options.bucket).upload(finalPath, finalFile, {
+      contentType: options.contentType || finalFile.type,
+      upsert: options.upsert ?? true,
+      // Unique, immutable paths — cache aggressively to cut bandwidth/egress.
+      cacheControl: options.cacheControl ?? '31536000',
+    })
 
     if (error) {
       return { success: false, error: error.message }

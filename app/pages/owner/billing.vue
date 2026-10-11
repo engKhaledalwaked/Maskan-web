@@ -85,9 +85,22 @@ onMounted(load)
 </script>
 
 <style scoped>
-.billing-page { min-height: 100vh; background: var(--color-bg); padding: var(--space-xl) 0; }
-.page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-lg); }
-.page-head h1 { font-size: var(--fs-2xl); color: var(--color-text-primary); margin: 0; }
+.billing-page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding: var(--space-xl) 0;
+}
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-lg);
+}
+.page-head h1 {
+  font-size: var(--fs-2xl);
+  color: var(--color-text-primary);
+  margin: 0;
+}
 
 .status-banner {
   margin-bottom: var(--space-md);
@@ -95,12 +108,25 @@ onMounted(load)
   border-radius: var(--radius-md);
   font-size: var(--fs-sm);
 }
-.status-banner.is-success { background: rgba(16,185,129,0.12); color: var(--color-success); }
+.status-banner.is-success {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--color-success);
+}
 .status-banner.is-failed,
-.status-banner.is-cancelled { background: rgba(239,68,68,0.12); color: var(--color-error); }
-.status-banner.is-pending { background: var(--color-cta-light); color: var(--color-cta); }
+.status-banner.is-cancelled {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--color-error);
+}
+.status-banner.is-pending {
+  background: var(--color-cta-light);
+  color: var(--color-cta);
+}
 
-.empty-state { text-align: center; padding: var(--space-2xl) 0; color: var(--color-text-secondary); }
+.empty-state {
+  text-align: center;
+  padding: var(--space-2xl) 0;
+  color: var(--color-text-secondary);
+}
 .empty-billing {
   min-height: 320px;
   display: grid;
@@ -113,9 +139,17 @@ onMounted(load)
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
-.empty-billing h2 { color: var(--color-text-primary); font-size: var(--fs-xl); }
-.empty-billing p { max-width: 460px; }
-.empty-icon { color: var(--color-text-tertiary); margin-bottom: var(--space-md); }
+.empty-billing h2 {
+  color: var(--color-text-primary);
+  font-size: var(--fs-xl);
+}
+.empty-billing p {
+  max-width: 460px;
+}
+.empty-icon {
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--space-md);
+}
 
 .billing-table {
   width: 100%;
@@ -125,10 +159,23 @@ onMounted(load)
   overflow: hidden;
   border: 1px solid var(--color-border-light);
 }
-.billing-table th, .billing-table td { padding: var(--space-sm) var(--space-md); text-align: start; font-size: var(--fs-sm); }
-.billing-table th { background: var(--color-bg); color: var(--color-text-secondary); font-weight: 700; }
-.billing-table tr { border-bottom: 1px solid var(--color-border-light); }
-.billing-table tr:last-child { border-bottom: none; }
+.billing-table th,
+.billing-table td {
+  padding: var(--space-sm) var(--space-md);
+  text-align: start;
+  font-size: var(--fs-sm);
+}
+.billing-table th {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+.billing-table tr {
+  border-bottom: 1px solid var(--color-border-light);
+}
+.billing-table tr:last-child {
+  border-bottom: none;
+}
 
 .status-pill {
   display: inline-flex;
@@ -137,9 +184,21 @@ onMounted(load)
   font-weight: 700;
   font-size: var(--fs-xs);
 }
-.status-pill.is-pending { background: rgba(245,158,11,0.12); color: var(--color-warning); }
-.status-pill.is-succeeded { background: rgba(16,185,129,0.12); color: var(--color-success); }
+.status-pill.is-pending {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--color-warning);
+}
+.status-pill.is-succeeded {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--color-success);
+}
 .status-pill.is-failed,
-.status-pill.is-cancelled { background: rgba(239,68,68,0.12); color: var(--color-error); }
-.status-pill.is-refunded { background: var(--color-bg); color: var(--color-text-secondary); }
+.status-pill.is-cancelled {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--color-error);
+}
+.status-pill.is-refunded {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+}
 </style>

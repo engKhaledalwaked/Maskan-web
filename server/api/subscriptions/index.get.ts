@@ -1,10 +1,6 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
-import {
-  errorResponse,
-  successResponse,
-  unauthorizedResponse,
-} from '../../utils/helpers'
+import { errorResponse, successResponse, unauthorizedResponse } from '../../utils/helpers'
 import { getOwnerManagementEntitlements } from '../../utils/owner-subscription'
 import { resolveSubscriptionTierPricing } from '../../../shared/subscriptionPricing'
 
@@ -34,14 +30,16 @@ export default defineEventHandler(async (event) => {
   const normalizedTiers = (tiers || []).flatMap((tier: any) => {
     const pricing = resolveSubscriptionTierPricing(tier)
     if (!pricing) return []
-    return [{
-      ...tier,
-      monthly_price_jod: pricing.monthlyPriceJod,
-      extra_unit_price_jod: pricing.extraUnitPriceJod,
-      managed_units_limit: pricing.baseManagedUnitsLimit,
-      max_extra_units: pricing.maxExtraUnits,
-      features: Array.isArray(tier.features) ? tier.features : [],
-    }]
+    return [
+      {
+        ...tier,
+        monthly_price_jod: pricing.monthlyPriceJod,
+        extra_unit_price_jod: pricing.extraUnitPriceJod,
+        managed_units_limit: pricing.baseManagedUnitsLimit,
+        max_extra_units: pricing.maxExtraUnits,
+        features: Array.isArray(tier.features) ? tier.features : [],
+      },
+    ]
   })
 
   const normalizedSubscription = subscription

@@ -41,11 +41,7 @@ export function dateOnlyToDayIndex(value: string): number | null {
   const timestamp = Date.UTC(year, month - 1, day)
   const resolved = new Date(timestamp)
 
-  if (
-    resolved.getUTCFullYear() !== year ||
-    resolved.getUTCMonth() !== month - 1 ||
-    resolved.getUTCDate() !== day
-  ) {
+  if (resolved.getUTCFullYear() !== year || resolved.getUTCMonth() !== month - 1 || resolved.getUTCDate() !== day) {
     return null
   }
 
@@ -69,11 +65,7 @@ export function minimumEndDate(startDate: string, rentalType: BookingRentalType)
   return addDaysToDateOnly(startDate, MINIMUM_STAY_DAYS[rentalType])
 }
 
-export function billingPeriodCount(
-  rentalType: BookingRentalType,
-  startDate: string,
-  endDate: string,
-): number {
+export function billingPeriodCount(rentalType: BookingRentalType, startDate: string, endDate: string): number {
   const days = stayLengthInDays(startDate, endDate)
   if (!days) return 0
   return Math.ceil(days / MINIMUM_STAY_DAYS[rentalType])

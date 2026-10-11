@@ -5,7 +5,9 @@
         <h1>{{ $t('admin.properties') }}</h1>
       </header>
 
-      <div v-if="isLoading" class="empty-state"><p>{{ $t('common.loading') }}</p></div>
+      <div v-if="isLoading" class="empty-state">
+        <p>{{ $t('common.loading') }}</p>
+      </div>
 
       <table v-else-if="properties.length" class="admin-table">
         <thead>
@@ -21,7 +23,9 @@
         </thead>
         <tbody>
           <tr v-for="p in properties" :key="p.id" :class="{ inactive: !p.is_active }">
-            <td><strong>{{ p.name_ar }}</strong></td>
+            <td>
+              <strong>{{ p.name_ar }}</strong>
+            </td>
             <td>{{ p.host?.first_name }} {{ p.host?.last_name }}</td>
             <td>{{ $t(`categories.${p.category}`) }}</td>
             <td>{{ p.city }}</td>
@@ -41,7 +45,9 @@
         </tbody>
       </table>
 
-      <div v-else class="empty-state"><p>{{ $t('admin.no_properties') }}</p></div>
+      <div v-else class="empty-state">
+        <p>{{ $t('admin.no_properties') }}</p>
+      </div>
     </div>
   </div>
 </template>
@@ -87,16 +93,48 @@ onMounted(load)
 </script>
 
 <style scoped>
-.admin-page { min-height: 100vh; padding: var(--space-xl) 0; }
-.page-head { margin-bottom: var(--space-lg); }
-.page-head h1 { font-size: var(--fs-2xl); color: var(--color-text-primary); }
-.empty-state { text-align: center; padding: var(--space-2xl) 0; color: var(--color-text-secondary); }
+.admin-page {
+  min-height: 100vh;
+  padding: var(--space-xl) 0;
+}
+.page-head {
+  margin-bottom: var(--space-lg);
+}
+.page-head h1 {
+  font-size: var(--fs-2xl);
+  color: var(--color-text-primary);
+}
+.empty-state {
+  text-align: center;
+  padding: var(--space-2xl) 0;
+  color: var(--color-text-secondary);
+}
 
-.admin-table { width: 100%; border-collapse: collapse; background: var(--color-surface); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--color-border-light); }
-.admin-table th, .admin-table td { padding: var(--space-sm) var(--space-md); font-size: var(--fs-sm); text-align: start; }
-.admin-table th { background: var(--color-bg); color: var(--color-text-secondary); font-weight: 700; }
-.admin-table tr { border-bottom: 1px solid var(--color-border-light); }
-.admin-table tr.inactive { opacity: 0.5; }
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border-light);
+}
+.admin-table th,
+.admin-table td {
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--fs-sm);
+  text-align: start;
+}
+.admin-table th {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+.admin-table tr {
+  border-bottom: 1px solid var(--color-border-light);
+}
+.admin-table tr.inactive {
+  opacity: 0.5;
+}
 
 .status-pill {
   display: inline-flex;
@@ -106,9 +144,21 @@ onMounted(load)
   font-size: var(--fs-xs);
   margin-inline-end: var(--space-xs);
 }
-.status-pill.is-active { background: rgba(16,185,129,0.12); color: var(--color-success); }
-.status-pill.is-inactive { background: rgba(239,68,68,0.12); color: var(--color-error); }
-.status-pill.is-boosted { background: var(--color-cta-light); color: var(--color-cta); }
+.status-pill.is-active {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--color-success);
+}
+.status-pill.is-inactive {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--color-error);
+}
+.status-pill.is-boosted {
+  background: var(--color-cta-light);
+  color: var(--color-cta);
+}
 
-.btn-sm { padding: 0.35rem 0.75rem; font-size: var(--fs-xs); }
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: var(--fs-xs);
+}
 </style>

@@ -25,7 +25,8 @@ export default defineEventHandler(async (event) => {
   const [unitsResult, hostResult] = await Promise.all([
     supabase
       .from('units')
-      .select(`
+      .select(
+        `
         id,
         unit_number,
         price_daily,
@@ -39,7 +40,8 @@ export default defineEventHandler(async (event) => {
         amenities,
         status,
         is_locked
-      `)
+      `,
+      )
       .eq('building_id', building.id)
       .order('unit_number', { ascending: true }),
     supabase
@@ -58,20 +60,20 @@ export default defineEventHandler(async (event) => {
     .sort((left, right) => {
       const availabilityDifference = Number(!left.available) - Number(!right.available)
       if (availabilityDifference) return availabilityDifference
-      return String(left.unitNumber || left.id).localeCompare(
-        String(right.unitNumber || right.id),
-        undefined,
-        { numeric: true, sensitivity: 'base' },
-      )
+      return String(left.unitNumber || left.id).localeCompare(String(right.unitNumber || right.id), undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      })
     })
 
-  const host = hostResult.error || !hostResult.data
-    ? null
-    : {
-        name: [hostResult.data.first_name, hostResult.data.last_name].filter(Boolean).join(' '),
-        verified: Boolean(hostResult.data.is_verified),
-        memberSince: hostResult.data.created_at || null,
-      }
+  const host =
+    hostResult.error || !hostResult.data
+      ? null
+      : {
+          name: [hostResult.data.first_name, hostResult.data.last_name].filter(Boolean).join(' '),
+          verified: Boolean(hostResult.data.is_verified),
+          memberSince: hostResult.data.created_at || null,
+        }
 
   return successResponse({
     units,
@@ -88,8 +90,8 @@ function mapUnit(unit: any) {
     yearly: positivePrice(unit.price_yearly),
   }
   const explicitTypes: RentalType[] = Array.isArray(unit.rental_types)
-    ? (unit.rental_types as unknown[]).filter(
-        (type: unknown): type is RentalType => RENTAL_TYPES.includes(type as RentalType),
+    ? (unit.rental_types as unknown[]).filter((type: unknown): type is RentalType =>
+        RENTAL_TYPES.includes(type as RentalType),
       )
     : []
   const rentalTypes = explicitTypes.length

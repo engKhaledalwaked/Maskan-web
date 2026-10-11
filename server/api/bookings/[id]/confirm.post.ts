@@ -44,9 +44,10 @@ export default defineEventHandler(async (event) => {
       code: decisionErr.code,
       message: decisionErr.message,
     })
-    const safeMessage = decisionErr.message === 'انتهت مدة طلب الحجز ولا يمكن تأكيده'
-      ? decisionErr.message
-      : 'تعذر تأكيد الحجز. قد تكون حالة الوحدة أو الحجز تغيّرت.'
+    const safeMessage =
+      decisionErr.message === 'انتهت مدة طلب الحجز ولا يمكن تأكيده'
+        ? decisionErr.message
+        : 'تعذر تأكيد الحجز. قد تكون حالة الوحدة أو الحجز تغيّرت.'
     return errorResponse('CONFIRM_FAILED', safeMessage)
   }
 
