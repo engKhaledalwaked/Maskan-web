@@ -109,6 +109,7 @@
       </p>
 
       <button
+        ref="submitButton"
         type="button"
         class="btn btn-primary btn-block btn-lg booking-submit"
         :disabled="!canBook || isSubmitting"
@@ -123,7 +124,7 @@
       </p>
     </template>
 
-    <IdRequiredDialog v-model="showIdRequired" @verify="goVerify" />
+    <IdRequiredDialog v-model="showIdRequired" :return-focus-to="submitButton" @verify="goVerify" />
   </aside>
 </template>
 
@@ -197,6 +198,7 @@ const { t } = useI18n()
 const { formatPrice } = useUtils()
 const { getAuthHeaders, isAuthenticated, user, loadStoredSession } = useAuth()
 
+const submitButton = ref<HTMLButtonElement | null>(null)
 const showIdRequired = ref(false)
 const isRestoringDraft = ref(false)
 const todayInAmman = ammanTodayIso()

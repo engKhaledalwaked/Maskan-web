@@ -27,7 +27,11 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ modelValue: boolean }>()
+const props = defineProps<{
+  modelValue: boolean
+  /** Focus target on cancel when the opener lost focus (e.g. a button disabled while a request ran). */
+  returnFocusTo?: HTMLElement | null
+}>()
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
   verify: []
@@ -48,7 +52,10 @@ watch(
 
 function cancel() {
   emit('update:modelValue', false)
-  nextTick(() => trigger?.focus())
+  nextTick(() => {
+    const target = trigger && trigger !== document.body && trigger.isConnected ? trigger : props.returnFocusTo
+    target?.focus()
+  })
 }
 
 function handleKeydown(event: KeyboardEvent) {
