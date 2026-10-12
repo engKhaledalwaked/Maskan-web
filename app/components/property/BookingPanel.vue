@@ -109,7 +109,6 @@
       </p>
 
       <button
-        ref="bookingSubmitButton"
         type="button"
         class="btn btn-primary btn-block btn-lg booking-submit"
         :disabled="!canBook || isSubmitting"
@@ -124,31 +123,7 @@
       </p>
     </template>
 
-    <Teleport to="body">
-      <div v-if="showIdRequired" class="idreq-overlay" role="presentation" @click.self="closeIdRequired">
-        <div
-          ref="idRequiredModal"
-          class="idreq-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="id-required-title"
-          tabindex="-1"
-          @keydown="handleIdRequiredKeydown"
-        >
-          <span class="idreq-icon"><MaskanIcon name="shield" size="40px" /></span>
-          <h3 id="id-required-title" class="idreq-title">{{ $t('id_docs.required_title') }}</h3>
-          <p class="idreq-desc">{{ $t('id_docs.required_desc') }}</p>
-          <div class="idreq-actions">
-            <button type="button" class="btn btn-ghost" @click="closeIdRequired">
-              {{ $t('common.cancel') }}
-            </button>
-            <button type="button" class="btn btn-primary" @click="goVerify">
-              {{ $t('id_docs.add') }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <IdRequiredDialog v-model="showIdRequired" @verify="goVerify" />
   </aside>
 </template>
 
@@ -164,6 +139,7 @@ import {
   stayLengthInDays,
   type BookingRentalType,
 } from '~~/shared/bookingDates'
+import { clearBookingDraft, loadBookingDraft, saveBookingDraft, type BookingDraft } from '~/utils/bookingDraft'
 
 interface BookingPrices {
   daily: number | null
@@ -198,17 +174,6 @@ interface BookableProperty {
   amenities?: string[]
 }
 
-interface BookingDraft {
-  version: 1
-  propertyId: string
-  unitId: string
-  rentalType: BookingRentalType
-  startDate: string
-  endDate: string
-  returnTo: string
-  updatedAt: number
-}
-
 const props = withDefaults(
   defineProps<{
     property: BookableProperty
@@ -225,8 +190,6 @@ const emit = defineEmits<{
   unitChanged: [unitId: string]
 }>()
 
-const DRAFT_KEY = 'maskan_booking_draft'
-const DRAFT_MAX_AGE = 7 * 24 * 60 * 60 * 1000
 const router = useRouter()
 const route = useRoute()
 const localePath = useLocalePath()
@@ -234,8 +197,6 @@ const { t } = useI18n()
 const { formatPrice } = useUtils()
 const { getAuthHeaders, isAuthenticated, user, loadStoredSession } = useAuth()
 
-const idRequiredModal = ref<HTMLElement | null>(null)
-const bookingSubmitButton = ref<HTMLButtonElement | null>(null)
 const showIdRequired = ref(false)
 const isRestoringDraft = ref(false)
 const todayInAmman = ammanTodayIso()
@@ -287,7 +248,6 @@ const isSubmitting = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
 let redirectTimer: ReturnType<typeof setTimeout> | null = null
-let idRequiredTrigger: HTMLElement | null = null
 
 const isAvailable = computed(() => Boolean(selectedUnit.value?.available && rentalOptions.value.length))
 const minStartDate = computed(() => todayInAmman)
@@ -358,13 +318,6 @@ watch([selectedUnitId, rentalType, startDate, endDate], () => {
   if (!isRestoringDraft.value && !props.demo) persistDraft()
 })
 
-watch(showIdRequired, async (open) => {
-  if (!open) return
-  if (import.meta.client) idRequiredTrigger = document.activeElement as HTMLElement | null
-  await nextTick()
-  idRequiredModal.value?.focus()
-})
-
 function unitOptionLabel(unit: BookingUnit) {
   const number = unit.unitNumber || unit.id.slice(0, 6)
   const availability = unit.available ? t('property.available') : t(`property.${unit.status || 'unknown'}`)
@@ -391,22 +344,16 @@ function persistDraft() {
     returnTo: currentReturnTo(),
     updatedAt: Date.now(),
   }
-  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+  saveBookingDraft(draft)
 }
 
 function restoreDraft() {
   if (!import.meta.client) return
-  try {
-    const raw = localStorage.getItem(DRAFT_KEY)
-    if (!raw) return
-    const draft = JSON.parse(raw) as BookingDraft
-    const isExpired = !draft.updatedAt || Date.now() - draft.updatedAt > DRAFT_MAX_AGE
-    if (draft.version !== 1 || draft.propertyId !== props.property.id || isExpired) {
-      if (isExpired) localStorage.removeItem(DRAFT_KEY)
-      return
-    }
+  const draft = loadBookingDraft(props.property.id)
+  if (!draft) return
 
-    isRestoringDraft.value = true
+  isRestoringDraft.value = true
+  try {
     if (bookingUnits.value.some((unit) => unit.id === draft.unitId && unit.available)) {
       selectedUnitId.value = draft.unitId
     }
@@ -419,62 +366,15 @@ function restoreDraft() {
     const earliest = minimumEndDate(startDate.value, rentalType.value)
     endDate.value = draft.endDate >= earliest ? draft.endDate : earliest
   } catch {
-    localStorage.removeItem(DRAFT_KEY)
+    clearBookingDraft()
   } finally {
     isRestoringDraft.value = false
   }
 }
 
-function clearDraft() {
-  if (import.meta.client) localStorage.removeItem(DRAFT_KEY)
-}
-
-function closeIdRequired() {
-  dismissIdRequired(true)
-}
-
-function dismissIdRequired(restoreFocus: boolean) {
-  showIdRequired.value = false
-  if (restoreFocus) nextTick(() => (idRequiredTrigger || bookingSubmitButton.value)?.focus())
-}
-
-function handleIdRequiredKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    closeIdRequired()
-    return
-  }
-  if (event.key !== 'Tab' || !idRequiredModal.value) return
-
-  const focusable = Array.from(
-    idRequiredModal.value.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    ),
-  )
-  if (!focusable.length) {
-    event.preventDefault()
-    idRequiredModal.value.focus()
-    return
-  }
-
-  const first = focusable[0]!
-  const last = focusable[focusable.length - 1]!
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault()
-    last.focus()
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault()
-    first.focus()
-  }
-}
-
-function openIdRequired() {
-  showIdRequired.value = true
-}
-
 async function goVerify() {
   persistDraft()
-  dismissIdRequired(false)
+  showIdRequired.value = false
   await router.push({
     path: localePath('/account'),
     query: { verify: 'id', returnTo: currentReturnTo() },
@@ -499,7 +399,7 @@ async function submit() {
   }
 
   if (!user.value?.hasIdDocuments) {
-    openIdRequired()
+    showIdRequired.value = true
     return
   }
 
@@ -518,14 +418,14 @@ async function submit() {
 
     if (!response.success) {
       if (response.error?.code === 'ID_REQUIRED') {
-        openIdRequired()
+        showIdRequired.value = true
         return
       }
       errorMessage.value = response.error?.message || t('booking.failed')
       return
     }
 
-    clearDraft()
+    clearBookingDraft()
     const bookingCode = response.data?.bookingCode
     successMessage.value = bookingCode ? `${t('booking.success')} (#${bookingCode})` : t('booking.success')
     emit('booked', response.data?.bookingId)
@@ -768,59 +668,6 @@ onBeforeUnmount(() => {
   font-size: var(--fs-xs);
   line-height: 1.6;
   text-align: start;
-}
-
-.idreq-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-md);
-  background: rgba(4, 12, 24, 0.72);
-  backdrop-filter: blur(5px);
-}
-
-.idreq-modal {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-sm);
-  width: 100%;
-  max-width: 390px;
-  padding: var(--space-xl);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  outline: none;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
-  text-align: center;
-}
-
-.idreq-icon {
-  color: var(--color-cta);
-}
-.idreq-title {
-  margin: 0;
-  color: var(--color-text-primary);
-  font-size: var(--fs-lg);
-}
-.idreq-desc {
-  margin: 0 0 var(--space-sm);
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  line-height: 1.7;
-}
-
-.idreq-actions {
-  display: flex;
-  gap: var(--space-sm);
-  width: 100%;
-}
-
-.idreq-actions .btn {
-  flex: 1;
 }
 
 @media (max-width: 420px) {
