@@ -216,198 +216,16 @@
       </button>
     </div>
 
-    <!-- Account Info Modal -->
-    <Teleport to="body">
-      <div
-        v-if="showAccountInfo"
-        class="modal-overlay"
-        @click.self="showAccountInfo = false"
-        @keydown.esc="showAccountInfo = false"
-      >
-        <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="account-info-title">
-          <button
-            type="button"
-            autofocus
-            class="modal-close"
-            :aria-label="$t('common.close')"
-            @click="showAccountInfo = false"
-          >
-            ✕
-          </button>
-          <h2 id="account-info-title" class="modal-title">{{ $t('account_page.account_info') }}</h2>
-
-          <!-- Phone -->
-          <div class="info-row">
-            <label class="form-label">{{ $t('auth.phone') }}</label>
-            <div v-if="!editingPhone" class="info-value-row">
-              <span class="info-value" dir="ltr">+962{{ user.phone || '—' }}</span>
-              <button v-if="user.email" type="button" class="btn-link" @click="startEditPhone">
-                {{ $t('common.edit') }}
-              </button>
-              <span v-else class="info-hint">{{ $t('account_actions.phone_change_requires_email') }}</span>
-            </div>
-            <div v-else class="info-edit-stack">
-              <p class="info-helper">{{ $t('account_actions.change_phone_otp_intro') }}</p>
-              <input
-                v-model="newPhone"
-                type="tel"
-                class="form-input"
-                dir="ltr"
-                placeholder="7XXXXXXXX"
-                maxlength="9"
-                inputmode="numeric"
-                autocomplete="tel"
-              />
-              <div class="info-edit-actions">
-                <button type="button" class="btn btn-ghost" @click="cancelEditPhone">{{ $t('common.cancel') }}</button>
-                <button
-                  type="button"
-                  class="btn btn-primary"
-                  :disabled="!isNewPhoneValid || actionLoading"
-                  @click="startPhoneChangeOtp"
-                >
-                  {{ actionLoading ? $t('common.saving') : $t('common.save') }}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Email -->
-          <div class="info-row">
-            <label class="form-label">{{ $t('auth.email') }}</label>
-            <div v-if="user.email && !editingEmail" class="info-value-row">
-              <span class="info-value" dir="ltr">{{ user.email }}</span>
-              <button type="button" class="btn-link" @click="startEditEmail">
-                {{ $t('common.edit') }}
-              </button>
-            </div>
-            <div v-else class="info-edit-stack">
-              <p v-if="!user.email" class="info-helper">{{ $t('account_page.add_email_prompt') }}</p>
-              <p v-else class="info-helper">{{ $t('account_actions.change_email_otp_intro') }}</p>
-              <input
-                v-model="newEmail"
-                type="email"
-                class="form-input"
-                dir="ltr"
-                placeholder="example@mail.com"
-                autocomplete="email"
-              />
-              <div class="info-edit-actions">
-                <button v-if="editingEmail" type="button" class="btn btn-ghost" @click="cancelEditEmail">
-                  {{ $t('common.cancel') }}
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-primary"
-                  :disabled="!isNewEmailValid || actionLoading"
-                  @click="startEmailChangeOtp"
-                >
-                  {{ actionLoading ? $t('common.saving') : $t('common.save') }}
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
-    </Teleport>
-
-    <!-- Change Password Modal -->
-    <Teleport to="body">
-      <div
-        v-if="showChangePassword"
-        class="modal-overlay"
-        @click.self="closeChangePassword"
-        @keydown.esc="closeChangePassword"
-      >
-        <section class="modal-content" role="dialog" aria-modal="true" aria-labelledby="change-password-title">
-          <button
-            type="button"
-            autofocus
-            class="modal-close"
-            :aria-label="$t('common.close')"
-            @click="closeChangePassword"
-          >
-            ✕
-          </button>
-          <h2 id="change-password-title" class="modal-title">{{ $t('account_page.change_password') }}</h2>
-
-          <p class="info-helper">{{ $t('account_actions.change_password_otp_intro') }}</p>
-
-          <div class="form-group">
-            <label class="form-label">{{ $t('account_page.current_password') }}</label>
-            <input type="password" class="form-input" v-model="pwForm.current" autocomplete="current-password" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">{{ $t('account_page.new_password') }}</label>
-            <input type="password" class="form-input" v-model="pwForm.newPw" autocomplete="new-password" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">{{ $t('account_page.confirm_new_password') }}</label>
-            <input type="password" class="form-input" v-model="pwForm.confirm" autocomplete="new-password" />
-          </div>
-
-          <div v-if="pwError" class="status-message error">{{ pwError }}</div>
-
-          <button
-            type="button"
-            class="btn btn-primary btn-block"
-            :disabled="!isPwFormValid || actionLoading"
-            @click="startPasswordChangeOtp"
-          >
-            {{ actionLoading ? $t('common.saving') : $t('common.confirm') }}
-          </button>
-        </section>
-      </div>
-    </Teleport>
-
-    <!-- ID Verification Modal -->
-    <IdVerificationModal v-model="showIdModal" @verified="onIdVerified" />
-
-    <Teleport to="body">
-      <div
-        v-if="showPrivacy"
-        class="modal-overlay"
-        @click.self="showPrivacy = false"
-        @keydown.esc="showPrivacy = false"
-      >
-        <section
-          class="modal-content privacy-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="privacy-dialog-title"
-        >
-          <button
-            type="button"
-            autofocus
-            class="modal-close"
-            :aria-label="$t('common.close')"
-            @click="showPrivacy = false"
-          >
-            ✕
-          </button>
-          <h2 id="privacy-dialog-title" class="modal-title">{{ $t('account_page.privacy') }}</h2>
-          <p>{{ $t('account_page.privacy_summary') }}</p>
-          <ul>
-            <li>{{ $t('account_page.privacy_identity') }}</li>
-            <li>{{ $t('account_page.privacy_contact') }}</li>
-            <li>{{ $t('account_page.privacy_control') }}</li>
-          </ul>
-          <a class="btn btn-secondary btn-block" href="mailto:privacy@maskan.app">privacy@maskan.app</a>
-        </section>
-      </div>
-    </Teleport>
-
-    <!-- OTP Modal (shared for password / phone / email change) -->
-    <OtpModal
-      v-model="otpOpen"
-      :identifier="otpIdentifier"
-      :channel="otpChannel"
-      :purpose="otpPurpose"
-      :title="otpTitle"
-      :dismissible="!actionLoading"
-      @verified="onOtpVerified"
-      @cancel="onOtpCancelled"
+    <AccountInfoDialog
+      v-model="showAccountInfo"
+      :phone="user.phone"
+      :email="user.email"
+      @saved="onAccountInfoSaved"
+      @error="(message) => showStatus(message, true)"
     />
+    <ChangePasswordDialog v-model="showChangePassword" :phone="user.phone" :email="user.email" @saved="showStatus" />
+    <IdVerificationModal v-model="showIdModal" @verified="onIdVerified" />
+    <PrivacyDialog v-model="showPrivacy" />
   </div>
 </template>
 
@@ -421,17 +239,7 @@ const { locale, setLocale, t } = useI18n()
 const route = useRoute()
 const localePath = useLocalePath()
 const { theme, setTheme } = useTheme()
-const {
-  user: authUser,
-  isLoading,
-  loadStoredSession,
-  updateProfile,
-  logout,
-  requestOtp,
-  changePasswordWithOtp,
-  changePhoneWithOtp,
-  changeEmailWithOtp,
-} = useAuth()
+const { user: authUser, loadStoredSession, updateProfile, logout } = useAuth()
 
 useHead({ title: () => `${t('account_page.title')} — ${t('app.name')}` })
 
@@ -457,40 +265,8 @@ const isUploadingAvatar = ref(false)
 const showAccountInfo = ref(false)
 const showChangePassword = ref(false)
 const showPrivacy = ref(false)
-const newEmail = ref('')
-const newPhone = ref('')
-const editingPhone = ref(false)
-const editingEmail = ref(false)
-const pwForm = reactive({ current: '', newPw: '', confirm: '' })
-const pwError = ref('')
 const statusMessage = ref('')
 const statusIsError = ref(false)
-const actionLoading = ref(false)
-
-const otpOpen = ref(false)
-const otpChannel = ref<'phone' | 'email'>('phone')
-const otpIdentifier = ref('')
-const otpPurpose = ref<'password_change' | 'phone_change' | 'email_change'>('password_change')
-const pendingAction = ref<'password' | 'phone' | 'email' | null>(null)
-
-const otpTitle = computed(() => {
-  if (otpPurpose.value === 'password_change') return t('account_page.change_password')
-  if (otpPurpose.value === 'phone_change') return t('account_actions.change_phone_success')
-  return t('account_actions.change_email_success')
-})
-
-const isNewPhoneValid = computed(() => /^[0-9]{9}$/.test(newPhone.value))
-const isNewEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail.value))
-const isPwFormValid = computed(
-  () =>
-    pwForm.current.length >= 8 &&
-    pwForm.newPw.length >= 8 &&
-    pwForm.newPw === pwForm.confirm &&
-    /[a-z]/.test(pwForm.newPw) &&
-    /[A-Z]/.test(pwForm.newPw) &&
-    /\d/.test(pwForm.newPw) &&
-    /[^A-Za-z0-9]/.test(pwForm.newPw),
-)
 
 onMounted(async () => {
   const profile = await loadStoredSession()
@@ -532,7 +308,6 @@ function syncUser(profile = authUser.value) {
   user.email = profile.email || ''
   user.avatar = profile.avatar || null
   user.initials = initialsFor(user.name)
-  newEmail.value = user.email
 }
 
 const switchLang = (lang: 'ar' | 'en') => {
@@ -591,145 +366,9 @@ async function saveName() {
   showStatus(result.success ? t('account_page.profile_saved') : t('account_page.profile_error'), !result.success)
 }
 
-function startEditPhone() {
-  if (!user.email) {
-    showStatus(t('account_actions.phone_change_requires_email'), true)
-    return
-  }
-  newPhone.value = user.phone || ''
-  editingPhone.value = true
-}
-
-function cancelEditPhone() {
-  editingPhone.value = false
-  newPhone.value = user.phone || ''
-}
-
-function startEditEmail() {
-  newEmail.value = user.email || ''
-  editingEmail.value = true
-}
-
-function cancelEditEmail() {
-  editingEmail.value = false
-  newEmail.value = user.email || ''
-}
-
-function closeChangePassword() {
-  if (actionLoading.value) return
-  showChangePassword.value = false
-  pwForm.current = ''
-  pwForm.newPw = ''
-  pwForm.confirm = ''
-  pwError.value = ''
-}
-
-async function startPasswordChangeOtp() {
-  if (!isPwFormValid.value || actionLoading.value) return
-  pwError.value = ''
-  const target = user.phone ? `+962${user.phone}` : user.email
-  if (!target) {
-    pwError.value = t('account_actions.email_change_requires_phone')
-    return
-  }
-  const channel: 'phone' | 'email' = user.phone ? 'phone' : 'email'
-
-  actionLoading.value = true
-  const result = await requestOtp(target, channel, 'password_change')
-  actionLoading.value = false
-  if (!result.success) {
-    pwError.value = result.error || t('otp.send_failed')
-    return
-  }
-
-  otpChannel.value = channel
-  otpIdentifier.value = target
-  otpPurpose.value = 'password_change'
-  pendingAction.value = 'password'
-  otpOpen.value = true
-}
-
-async function startPhoneChangeOtp() {
-  if (!isNewPhoneValid.value || !user.email || actionLoading.value) return
-  actionLoading.value = true
-  const result = await requestOtp(user.email, 'email', 'phone_change')
-  actionLoading.value = false
-  if (!result.success) {
-    showStatus(result.error || t('otp.send_failed'), true)
-    return
-  }
-  otpChannel.value = 'email'
-  otpIdentifier.value = user.email
-  otpPurpose.value = 'phone_change'
-  pendingAction.value = 'phone'
-  otpOpen.value = true
-}
-
-async function startEmailChangeOtp() {
-  if (!isNewEmailValid.value || !user.phone || actionLoading.value) return
-  const target = `+962${user.phone}`
-  actionLoading.value = true
-  const result = await requestOtp(target, 'phone', 'email_change')
-  actionLoading.value = false
-  if (!result.success) {
-    showStatus(result.error || t('otp.send_failed'), true)
-    return
-  }
-  otpChannel.value = 'phone'
-  otpIdentifier.value = target
-  otpPurpose.value = 'email_change'
-  pendingAction.value = 'email'
-  otpOpen.value = true
-}
-
-async function onOtpVerified(payload: { code: string }) {
-  otpOpen.value = false
-  actionLoading.value = true
-
-  if (pendingAction.value === 'password') {
-    const result = await changePasswordWithOtp({
-      currentPassword: pwForm.current,
-      newPassword: pwForm.newPw,
-      code: payload.code,
-    })
-    actionLoading.value = false
-    if (result.success) {
-      showStatus(t('account_actions.change_password_success'), false)
-      closeChangePassword()
-    } else {
-      pwError.value = result.error || t('account_page.profile_error')
-    }
-  } else if (pendingAction.value === 'phone') {
-    const result = await changePhoneWithOtp({ newPhone: newPhone.value, code: payload.code })
-    actionLoading.value = false
-    if (result.success) {
-      showStatus(t('account_actions.change_phone_success'), false)
-      editingPhone.value = false
-      syncUser()
-    } else {
-      showStatus(result.error || t('account_page.profile_error'), true)
-    }
-  } else if (pendingAction.value === 'email') {
-    const result = await changeEmailWithOtp({ newEmail: newEmail.value, code: payload.code })
-    actionLoading.value = false
-    if (result.success) {
-      showStatus(t('account_actions.change_email_success'), false)
-      editingEmail.value = false
-      syncUser()
-    } else {
-      showStatus(result.error || t('account_page.profile_error'), true)
-    }
-  } else {
-    actionLoading.value = false
-  }
-
-  pendingAction.value = null
-}
-
-function onOtpCancelled() {
-  otpOpen.value = false
-  actionLoading.value = false
-  pendingAction.value = null
+function onAccountInfoSaved(message: string) {
+  showStatus(message)
+  syncUser()
 }
 
 function setAndPersistTheme(nextTheme: 'light' | 'dark') {
@@ -864,11 +503,6 @@ const handleLogout = async () => {
 
 .profile-name:hover {
   background: var(--color-bg);
-}
-
-.edit-icon {
-  font-size: 14px;
-  opacity: 0.5;
 }
 
 .profile-name-input {
@@ -1032,76 +666,6 @@ const handleLogout = async () => {
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-md);
 }
-
-.modal-title {
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: var(--space-xl);
-  color: var(--color-text-primary);
-}
-
-.info-row {
-  margin-bottom: var(--space-lg);
-}
-
-.info-value {
-  padding: 0.75rem 1rem;
-  background: var(--color-bg);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
-  font-weight: 500;
-}
-
-.info-prompt p {
-  font-size: var(--fs-sm);
-  color: var(--color-cta);
-  margin-bottom: var(--space-sm);
-}
-
-.info-value-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  padding: 0.75rem 1rem;
-  background: var(--color-bg);
-  border-radius: var(--radius-sm);
-}
-
-.info-edit-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-}
-
-.info-helper {
-  font-size: var(--fs-xs);
-  color: var(--color-text-tertiary);
-  margin: 0;
-}
-
-.info-edit-actions {
-  display: flex;
-  gap: var(--space-sm);
-  justify-content: flex-end;
-}
-
-.info-hint {
-  font-size: var(--fs-xs);
-  color: var(--color-text-tertiary);
-}
-
-.btn-link {
-  background: transparent;
-  border: none;
-  color: var(--color-cta);
-  font-weight: 600;
-  cursor: pointer;
-  font-size: var(--fs-sm);
-  padding: 0;
-}
-
 .id-warning {
   display: flex;
   align-items: center;
@@ -1159,19 +723,5 @@ const handleLogout = async () => {
 .support-email {
   color: var(--color-text-tertiary);
   font-size: var(--fs-xs);
-}
-.privacy-dialog {
-  max-width: 520px;
-}
-.privacy-dialog p,
-.privacy-dialog li {
-  color: var(--color-text-secondary);
-  line-height: 1.75;
-}
-.privacy-dialog ul {
-  display: grid;
-  gap: var(--space-sm);
-  margin: 0 0 var(--space-xl);
-  padding-inline-start: 1.25rem;
 }
 </style>
