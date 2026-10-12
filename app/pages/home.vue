@@ -252,123 +252,31 @@ const featuredLoadError = computed(() =>
   Boolean(featuredRequestError.value || (featuredResponse.value && !featuredResponse.value.success)),
 )
 
-const FEATURED_PAGE_SIZE = 3
-const FEATURED_ROTATION_MS = 6000
-const featuredPageIndex = ref(0)
-const rotationPausedByUser = ref(false)
-const isRotationFocusWithin = ref(false)
-const isRotationPointerActive = ref(false)
-const transitionDirection = ref<-1 | 1>(1)
-const announcedFeaturedPage = ref<number | null>(null)
-const pageIsVisible = ref(true)
-const prefersReducedMotion = ref(false)
-const featuredPageCount = computed(() => Math.max(1, Math.ceil(featuredProperties.value.length / FEATURED_PAGE_SIZE)))
-const hasMultipleFeaturedPages = computed(() => featuredPageCount.value > 1)
-const visibleFeaturedProperties = computed(() => {
-  const properties = featuredProperties.value
-  const visibleCount = Math.min(FEATURED_PAGE_SIZE, properties.length)
-  if (!visibleCount) return []
-
-  const start = (featuredPageIndex.value * FEATURED_PAGE_SIZE) % properties.length
-  return Array.from({ length: visibleCount }, (_, offset) => properties[(start + offset) % properties.length]!)
-})
-const canAutoRotate = computed(
-  () =>
-    hasMultipleFeaturedPages.value &&
-    !rotationPausedByUser.value &&
-    !isRotationFocusWithin.value &&
-    !isRotationPointerActive.value &&
-    pageIsVisible.value &&
-    !prefersReducedMotion.value &&
-    !isFeaturedLoading.value &&
-    !featuredLoadError.value,
-)
-
-let rotationTimer: ReturnType<typeof setInterval> | null = null
-let reducedMotionQuery: MediaQueryList | null = null
-
-function clearRotationTimer() {
-  if (!rotationTimer) return
-  clearInterval(rotationTimer)
-  rotationTimer = null
-}
-
-function startRotationTimer() {
-  clearRotationTimer()
-  if (!import.meta.client || !canAutoRotate.value) return
-  rotationTimer = setInterval(() => {
-    transitionDirection.value = 1
-    featuredPageIndex.value = (featuredPageIndex.value + 1) % featuredPageCount.value
-  }, FEATURED_ROTATION_MS)
-}
-
-function changeFeaturedPage(direction: -1 | 1) {
-  transitionDirection.value = direction
-  featuredPageIndex.value = (featuredPageIndex.value + direction + featuredPageCount.value) % featuredPageCount.value
-  announcedFeaturedPage.value = null
-  nextTick(() => {
-    announcedFeaturedPage.value = featuredPageIndex.value + 1
-  })
-  startRotationTimer()
-}
-
-function toggleRotation() {
-  rotationPausedByUser.value = !rotationPausedByUser.value
-}
-
-function isRecommendationCardFocus(target: EventTarget | null) {
-  return target instanceof HTMLElement && Boolean(target.closest('.recommendations-grid'))
-}
-
-function handleRotationFocusIn(event: FocusEvent) {
-  isRotationFocusWithin.value = isRecommendationCardFocus(event.target)
-}
-
-function handleRotationFocusOut(event: FocusEvent) {
-  isRotationFocusWithin.value = isRecommendationCardFocus(event.relatedTarget)
-}
-
-function handleRotationPointerDown(event: PointerEvent) {
-  if (event.pointerType !== 'mouse') isRotationPointerActive.value = true
-}
-
-function handleRotationPointerEnd(event: PointerEvent) {
-  if (event.pointerType !== 'mouse') isRotationPointerActive.value = false
-}
-
-function handleVisibilityChange() {
-  pageIsVisible.value = document.visibilityState === 'visible'
-}
-
-function handleReducedMotionChange(event: MediaQueryListEvent) {
-  prefersReducedMotion.value = event.matches
-}
-
-watch(canAutoRotate, startRotationTimer, { immediate: true })
-watch(featuredPageCount, (count) => {
-  if (featuredPageIndex.value >= count) featuredPageIndex.value = 0
-  startRotationTimer()
-})
-watch(locale, () => {
-  featuredPageIndex.value = 0
-  startRotationTimer()
+const {
+  pageIndex: featuredPageIndex,
+  pageCount: featuredPageCount,
+  hasMultiplePages: hasMultipleFeaturedPages,
+  visibleItems: visibleFeaturedProperties,
+  pausedByUser: rotationPausedByUser,
+  transitionDirection,
+  announcedPage: announcedFeaturedPage,
+  prefersReducedMotion,
+  changePage: changeFeaturedPage,
+  togglePaused: toggleRotation,
+  reset: resetFeaturedRotation,
+  onFocusIn: handleRotationFocusIn,
+  onFocusOut: handleRotationFocusOut,
+  onPointerDown: handleRotationPointerDown,
+  onPointerEnd: handleRotationPointerEnd,
+} = useCarouselRotation(featuredProperties, {
+  blocked: computed(() => isFeaturedLoading.value || featuredLoadError.value),
+  itemSelector: '.recommendations-grid',
 })
 
-onMounted(() => {
-  loadRecentProperties()
-  pageIsVisible.value = document.visibilityState === 'visible'
-  reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  prefersReducedMotion.value = reducedMotionQuery.matches
-  reducedMotionQuery.addEventListener('change', handleReducedMotionChange)
-  document.addEventListener('visibilitychange', handleVisibilityChange)
-  startRotationTimer()
-})
+// The featured list is localized, so start again from the first page.
+watch(locale, resetFeaturedRotation)
 
-onBeforeUnmount(() => {
-  clearRotationTimer()
-  reducedMotionQuery?.removeEventListener('change', handleReducedMotionChange)
-  document.removeEventListener('visibilitychange', handleVisibilityChange)
-})
+onMounted(loadRecentProperties)
 
 async function submitSearch() {
   await router.push({
