@@ -1,6 +1,7 @@
 import { getSupabaseClient, getSupabaseServiceClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
 import { createMyFatoorahInvoice } from '../../utils/myfatoorah'
+import { createCliqPaymentRequest } from '../../utils/cliq'
 import {
   errorResponse,
   forbiddenResponse,
@@ -187,10 +188,38 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(' ') || 'Maskan User'
+  const registeredName = [profile.first_name, profile.last_name].filter(Boolean).join(' ')
+  const fullName = registeredName || 'Maskan User'
   const phoneE164 = profile.phone || (user as any).phone || ''
+  const paymentMetadata =
+    body.purpose === 'subscription'
+      ? {
+          userDefinedField,
+          itemName,
+          tierCode: body.tierCode,
+          extraUnits: body.extraUnits ?? 0,
+          monthlyPriceJod: amount,
+        }
+      : { ...boostPaymentDetails, userDefinedField }
 
   const config = useRuntimeConfig()
+  if (config.cliqAlias) {
+    // Transfers are matched by sender name, so the account must carry one.
+    if (!registeredName) {
+      return errorResponse('ACCOUNT_NAME_REQUIRED', 'أضف اسمك الكامل في إعدادات الحساب قبل الدفع عبر CliQ')
+    }
+    const cliq = await createCliqPaymentRequest({
+      userId: user.id,
+      purpose: body.purpose!,
+      relatedId,
+      amount,
+      metadata: paymentMetadata,
+      payerName: registeredName,
+    })
+    if (cliq.error || !cliq.data) return errorResponse('PAYMENT_RECORD_FAILED', cliq.error || 'تعذّر إنشاء طلب الدفع')
+    return successResponse(cliq.data)
+  }
+
   const publicSiteUrl = (config.public.siteUrl as string) || 'http://localhost:3000'
   const callbackUrl = `${publicSiteUrl}/api/payments/callback`
   const webhookUrl = `${(config as any).supabaseUrl}/functions/v1/payment-webhook`
@@ -223,16 +252,7 @@ export default defineEventHandler(async (event) => {
       status: 'pending',
       gateway_provider: 'myfatoorah',
       gateway_invoice_id: String(invoice.invoiceId),
-      gateway_metadata:
-        body.purpose === 'subscription'
-          ? {
-              userDefinedField,
-              itemName,
-              tierCode: body.tierCode,
-              extraUnits: body.extraUnits ?? 0,
-              monthlyPriceJod: amount,
-            }
-          : boostPaymentDetails,
+      gateway_metadata: paymentMetadata,
     })
     .select('id')
     .single()

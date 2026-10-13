@@ -66,6 +66,10 @@ export default defineNuxtConfig({
     supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
     myfatoorahApiKey: process.env.MYFATOORAH_API_KEY || '',
     myfatoorahBaseUrl: process.env.MYFATOORAH_BASE_URL || 'https://apitest.myfatoorah.com',
+    // When CLIQ_ALIAS is set, owner payments are collected by manual CliQ transfer
+    // (confirmed from the dashboard) instead of the MyFatoorah card gateway.
+    cliqAlias: process.env.CLIQ_ALIAS || '',
+    cliqAccountName: process.env.CLIQ_ACCOUNT_NAME || '',
     public: {
       supabaseUrl: process.env.SUPABASE_URL || SUPABASE_PROJECT.url,
       supabaseAnonKey: process.env.SUPABASE_ANON_KEY || SUPABASE_PROJECT.anonPublicKey,

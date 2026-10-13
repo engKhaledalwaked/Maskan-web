@@ -144,10 +144,13 @@
       <p v-if="errorMessage" class="status-message error">{{ errorMessage }}</p>
     </div>
     <ManagedUnitsModal v-model="selectorOpen" @saved="load" />
+    <CliqPaymentDialog :request="cliqRequest" @close="cliqRequest = null" />
   </div>
 </template>
 
 <script setup lang="ts">
+import type { CliqPaymentRequest } from '~/components/owner/CliqPaymentDialog.vue'
+
 definePageMeta({ layout: 'owner', middleware: 'owner' })
 
 interface SubscriptionTier {
@@ -177,6 +180,7 @@ const isLoading = ref(false)
 const busyTier = ref('')
 const errorMessage = ref('')
 const selectorOpen = ref(false)
+const cliqRequest = ref<CliqPaymentRequest | null>(null)
 const management = reactive({ managedUnitsCount: 0, managedUnitsLimit: 3, extraUnits: 0 })
 
 function numericValue(value: unknown, fallback = 0) {
@@ -342,6 +346,10 @@ async function upgrade(tier: SubscriptionTier) {
         extraUnits: extraUnitsFor(tier),
       },
     })
+    if (response.success && response.data?.method === 'cliq') {
+      cliqRequest.value = response.data
+      return
+    }
     if (response.success && response.data?.paymentUrl) {
       window.location.href = response.data.paymentUrl
       return

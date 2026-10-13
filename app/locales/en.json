@@ -725,7 +725,9 @@
     "callback_success": "Payment received. It may take a moment to reflect here.",
     "callback_failed": "Payment failed.",
     "callback_cancelled": "Payment was cancelled.",
-    "callback_pending": "Your payment is still being processed."
+    "callback_pending": "Your payment is still being processed.",
+    "callback_cliq": "Your payment request is recorded. Activation happens within 24 hours of the CliQ transfer arriving and being verified.",
+    "status_awaiting_confirmation": "Awaiting confirmation"
   },
   "boost": {
     "title": "Give your property stronger visibility",
@@ -948,5 +950,20 @@
     "too_large": "Image size must be under 15MB",
     "required_title": "ID verification required",
     "required_desc": "To complete your booking, please add your national ID photo (both sides) first."
+  },
+  "cliq": {
+    "title": "Pay with CliQ",
+    "amount_label": "Amount due",
+    "step_open_bank": "Open your banking app and choose a CliQ transfer.",
+    "step_transfer": "Transfer the full amount to this alias:",
+    "beneficiary": "Beneficiary name: {name}",
+    "step_reference": "Add this request code to the transfer note:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "name_match_title": "The name must match your account",
+    "name_match_desc": "Send from a CliQ account held in the name registered with us: {name}. Transfers from an account under a different name cannot be confirmed.",
+    "activation_notice": "Activation happens within 24 hours of the transfer arriving, and you will be notified once it is active.",
+    "done": "I've sent the transfer",
+    "later": "Later"
   }
 }

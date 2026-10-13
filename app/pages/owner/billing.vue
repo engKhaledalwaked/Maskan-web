@@ -41,7 +41,11 @@
             <td>{{ formatPrice(Number(p.amount)) }}</td>
             <td>
               <span class="status-pill" :class="`is-${p.status}`">
-                {{ $t(`billing.status_${p.status}`) }}
+                {{
+                  p.status === 'pending' && p.gateway_provider === 'cliq'
+                    ? $t('billing.status_awaiting_confirmation')
+                    : $t(`billing.status_${p.status}`)
+                }}
               </span>
             </td>
           </tr>
@@ -66,7 +70,7 @@ const payments = ref<any[]>([])
 const isLoading = ref(false)
 const callbackStatus = computed(() => {
   const s = String(route.query.status || '')
-  return ['success', 'failed', 'cancelled', 'pending'].includes(s) ? s : ''
+  return ['success', 'failed', 'cancelled', 'pending', 'cliq'].includes(s) ? s : ''
 })
 
 async function load() {
@@ -117,7 +121,8 @@ onMounted(load)
   background: rgba(239, 68, 68, 0.12);
   color: var(--color-error);
 }
-.status-banner.is-pending {
+.status-banner.is-pending,
+.status-banner.is-cliq {
   background: var(--color-cta-light);
   color: var(--color-cta);
 }

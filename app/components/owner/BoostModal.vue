@@ -117,10 +117,12 @@
       </div>
     </Transition>
   </Teleport>
+  <CliqPaymentDialog :request="cliqRequest" @close="cliqRequest = null" />
 </template>
 
 <script setup lang="ts">
 import type { BoostLevel } from '~/types'
+import type { CliqPaymentRequest } from '~/components/owner/CliqPaymentDialog.vue'
 
 interface Building {
   id: string
@@ -165,6 +167,7 @@ const hasLoadedCurrentBoost = ref(false)
 const isLoading = ref(false)
 const busy = ref(false)
 const errorMessage = ref('')
+const cliqRequest = ref<CliqPaymentRequest | null>(null)
 
 const pricingUnitCount = computed(() => serverUnitCount.value ?? Number(props.building?.unitCount || 0))
 const currentBoostLevel = computed<BoostLevel | null>(() => {
@@ -251,6 +254,10 @@ async function purchase() {
         boostLevel: selectedLevel.value,
       },
     })
+    if (response.success && response.data?.method === 'cliq') {
+      cliqRequest.value = response.data
+      return
+    }
     if (response.success && response.data?.paymentUrl) {
       window.location.href = response.data.paymentUrl
       return
