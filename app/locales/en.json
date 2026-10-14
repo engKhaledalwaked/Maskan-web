@@ -716,7 +716,6 @@
     "status": "Status",
     "purpose_subscription": "Subscription",
     "purpose_boost": "Property feature",
-    "purpose_booking_deposit": "Booking deposit",
     "status_pending": "Pending",
     "status_succeeded": "Succeeded",
     "status_failed": "Failed",

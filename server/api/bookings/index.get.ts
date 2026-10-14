@@ -19,7 +19,6 @@ export default defineEventHandler(async (event) => {
     end_date,
     total_price,
     status,
-    deposit_paid,
     created_at,
     unit:units (id, unit_number),
     building:buildings (id, name_ar, name_en, main_image, category, city, address_text, contact_phone, host_id)
