@@ -109,7 +109,6 @@
       </p>
 
       <button
-        ref="submitButton"
         type="button"
         class="btn btn-primary btn-block btn-lg booking-submit"
         :disabled="!canBook || isSubmitting"
@@ -123,8 +122,6 @@
         <span>{{ $t('booking.request_note') }}</span>
       </p>
     </template>
-
-    <IdRequiredDialog v-model="showIdRequired" :return-focus-to="submitButton" @verify="goVerify" />
   </aside>
 </template>
 
@@ -198,8 +195,6 @@ const { t } = useI18n()
 const { formatPrice } = useUtils()
 const { getAuthHeaders, isAuthenticated, user, loadStoredSession } = useAuth()
 
-const submitButton = ref<HTMLButtonElement | null>(null)
-const showIdRequired = ref(false)
 const isRestoringDraft = ref(false)
 const todayInAmman = ammanTodayIso()
 
@@ -374,15 +369,6 @@ function restoreDraft() {
   }
 }
 
-async function goVerify() {
-  persistDraft()
-  showIdRequired.value = false
-  await router.push({
-    path: localePath('/account'),
-    query: { verify: 'id', returnTo: currentReturnTo() },
-  })
-}
-
 async function submit() {
   if (!canBook.value || isSubmitting.value) return
   errorMessage.value = ''
@@ -400,11 +386,6 @@ async function submit() {
     return
   }
 
-  if (!user.value?.hasIdDocuments) {
-    showIdRequired.value = true
-    return
-  }
-
   isSubmitting.value = true
   try {
     const response = await $fetch<any>('/api/bookings', {
@@ -419,10 +400,6 @@ async function submit() {
     })
 
     if (!response.success) {
-      if (response.error?.code === 'ID_REQUIRED') {
-        showIdRequired.value = true
-        return
-      }
       errorMessage.value = response.error?.message || t('booking.failed')
       return
     }

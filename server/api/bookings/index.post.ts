@@ -38,19 +38,14 @@ export default defineEventHandler(async (event) => {
   const user = await getCurrentUser(supabase)
   if (!user) return unauthorizedResponse()
 
-  // Gate: tenants must have their national ID (front + back) on file before booking.
-  const { data: idProfile } = await supabase
+  const { data: tenantProfile } = await supabase
     .from('profiles')
-    .select('role, is_active, id_front_path, id_back_path')
+    .select('role, is_active')
     .eq('id', user.id)
     .maybeSingle()
 
-  if (idProfile?.role !== 'tenant' || !idProfile.is_active) {
+  if (tenantProfile?.role !== 'tenant' || !tenantProfile.is_active) {
     return forbiddenResponse()
-  }
-
-  if (!idProfile?.id_front_path || !idProfile?.id_back_path) {
-    return errorResponse('ID_REQUIRED', 'يجب إضافة صورة الهوية الشخصية (الوجهين) قبل الحجز')
   }
 
   const body = (await readBody(event)) as Body

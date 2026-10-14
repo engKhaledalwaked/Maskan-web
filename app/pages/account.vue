@@ -52,9 +52,9 @@
           <span class="profile-role-badge"
             ><MaskanIcon name="account" size="16px" /> {{ $t('account_page.tenant_role') }}</span
           >
-          <span class="profile-verification-badge" :class="`is-${identityStatus}`">
-            <MaskanIcon :name="identityStatus === 'verified' ? 'check' : 'shield'" size="16px" />
-            {{ identityLabel }}
+          <span v-if="authUser?.verified" class="profile-verification-badge is-verified">
+            <MaskanIcon name="check" size="16px" />
+            {{ $t('account_page.verified_badge') }}
           </span>
         </div>
       </div>
@@ -154,35 +154,6 @@
         </button>
       </div>
 
-      <!-- ID Verification -->
-      <div class="settings-section" id="id-verification">
-        <h3 class="section-label">{{ $t('id_docs.section_title') }}</h3>
-
-        <div
-          v-if="identityStatus === 'missing' || identityStatus === 'rejected'"
-          class="id-warning"
-          :class="{ rejected: identityStatus === 'rejected' }"
-        >
-          <MaskanIcon name="shield" size="22px" />
-          <span>
-            {{ identityStatus === 'rejected' ? $t('id_docs.rejected_warning') : $t('id_docs.required_warning') }}
-            <small v-if="identityStatus === 'rejected' && authUser?.identityRejectionReason">{{
-              authUser.identityRejectionReason
-            }}</small>
-          </span>
-        </div>
-
-        <button type="button" class="setting-card" @click="showIdModal = true" id="id-docs-btn">
-          <span class="setting-card-label">
-            <MaskanIcon name="account" size="24px" />
-            {{ hasId ? $t('id_docs.manage') : $t('id_docs.add') }}
-          </span>
-          <span class="id-status" :class="identityStatus">
-            {{ identityLabel }}
-          </span>
-        </button>
-      </div>
-
       <!-- Tenant shortcuts -->
       <div class="settings-section" id="tenant-shortcuts">
         <h3 class="section-label">{{ $t('account_page.help_and_privacy') }}</h3>
@@ -224,7 +195,6 @@
       @error="(message) => showStatus(message, true)"
     />
     <ChangePasswordDialog v-model="showChangePassword" :phone="user.phone" :email="user.email" @saved="showStatus" />
-    <IdVerificationModal v-model="showIdModal" @verified="onIdVerified" />
     <PrivacyDialog v-model="showPrivacy" />
   </div>
 </template>
@@ -236,7 +206,6 @@ definePageMeta({
 })
 
 const { locale, setLocale, t } = useI18n()
-const route = useRoute()
 const localePath = useLocalePath()
 const { theme, setTheme } = useTheme()
 const { user: authUser, loadStoredSession, updateProfile, logout } = useAuth()
@@ -252,14 +221,6 @@ const user = reactive({
 })
 
 const editingName = ref(false)
-const showIdModal = ref(false)
-const hasId = computed(() => !!authUser.value?.hasIdDocuments)
-const identityStatus = computed<'missing' | 'pending' | 'verified' | 'rejected'>(() => {
-  if (authUser.value?.identityStatus) return authUser.value.identityStatus
-  if (!authUser.value?.hasIdDocuments) return 'missing'
-  return authUser.value?.verified ? 'verified' : 'pending'
-})
-const identityLabel = computed(() => t(`id_docs.status_${identityStatus.value}`))
 const avatarInput = ref<HTMLInputElement>()
 const isUploadingAvatar = ref(false)
 const showAccountInfo = ref(false)
@@ -271,24 +232,7 @@ const statusIsError = ref(false)
 onMounted(async () => {
   const profile = await loadStoredSession()
   syncUser(profile)
-  if (route.query.verify === 'id') showIdModal.value = true
 })
-
-async function onIdVerified() {
-  await loadStoredSession()
-  showStatus(t('id_docs.saved'), false)
-
-  const returnTo = Array.isArray(route.query.returnTo) ? route.query.returnTo[0] : route.query.returnTo
-  if (typeof returnTo === 'string' && isSafeTenantPath(returnTo)) {
-    await navigateTo(returnTo)
-  }
-}
-
-function isSafeTenantPath(value: string) {
-  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return false
-  const pathname = (value.split(/[?#]/, 1)[0] || '').replace(/^\/(ar|en)(?=\/|$)/, '')
-  return pathname !== '/owner' && !pathname.startsWith('/owner/')
-}
 
 watch(authUser, (profile) => syncUser(profile), { immediate: true })
 
@@ -541,18 +485,6 @@ const handleLogout = async () => {
   color: var(--color-success);
   background: rgba(16, 185, 129, 0.12);
 }
-.profile-verification-badge.is-missing {
-  color: var(--color-warning);
-  background: rgba(245, 158, 11, 0.12);
-}
-.profile-verification-badge.is-pending {
-  color: var(--color-cta);
-  background: color-mix(in srgb, var(--color-cta) 13%, transparent);
-}
-.profile-verification-badge.is-rejected {
-  color: var(--color-error);
-  background: color-mix(in srgb, var(--color-error) 12%, transparent);
-}
 
 .settings-section {
   margin-bottom: var(--space-xl);
@@ -665,60 +597,6 @@ const handleLogout = async () => {
   margin-top: var(--space-lg);
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-md);
-}
-.id-warning {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  background: rgba(245, 158, 11, 0.12);
-  color: var(--color-warning);
-  border: 1px solid rgba(245, 158, 11, 0.25);
-  padding: var(--space-md);
-  border-radius: var(--radius-md);
-  margin-bottom: var(--space-sm);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
-.id-warning.rejected {
-  color: var(--color-error);
-  border-color: color-mix(in srgb, var(--color-error) 28%, transparent);
-  background: color-mix(in srgb, var(--color-error) 11%, transparent);
-}
-.id-warning span {
-  display: grid;
-  gap: 0.25rem;
-}
-.id-warning small {
-  color: inherit;
-  font-weight: 500;
-}
-
-.id-status {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  padding: 0.2rem 0.6rem;
-  border-radius: var(--radius-full);
-}
-
-.id-status.ok,
-.id-status.verified {
-  background: rgba(16, 185, 129, 0.12);
-  color: var(--color-success);
-}
-
-.id-status.missing {
-  background: rgba(245, 158, 11, 0.12);
-  color: var(--color-warning);
-}
-
-.id-status.pending {
-  color: var(--color-cta);
-  background: color-mix(in srgb, var(--color-cta) 13%, transparent);
-}
-.id-status.rejected {
-  color: var(--color-error);
-  background: color-mix(in srgb, var(--color-error) 12%, transparent);
 }
 .support-email {
   color: var(--color-text-tertiary);

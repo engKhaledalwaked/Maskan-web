@@ -42,29 +42,6 @@
             <p v-if="r.rejection_reason" class="reason">{{ r.rejection_reason }}</p>
           </div>
 
-          <div class="request-docs">
-            <a
-              v-if="r.id_front_signed_url"
-              :href="r.id_front_signed_url"
-              target="_blank"
-              rel="noopener"
-              class="doc-thumb"
-            >
-              <img :src="r.id_front_signed_url" alt="ID front" />
-              <span>{{ $t('admin.id_front') }}</span>
-            </a>
-            <a
-              v-if="r.id_back_signed_url"
-              :href="r.id_back_signed_url"
-              target="_blank"
-              rel="noopener"
-              class="doc-thumb"
-            >
-              <img :src="r.id_back_signed_url" alt="ID back" />
-              <span>{{ $t('admin.id_back') }}</span>
-            </a>
-          </div>
-
           <div v-if="r.status === 'pending'" class="request-actions">
             <button class="btn btn-primary" :disabled="busy === r.id" @click="approve(r.id)">
               {{ busy === r.id ? $t('common.loading') : $t('admin.approve') }}
@@ -203,7 +180,7 @@ onMounted(load)
   border-radius: var(--radius-md);
   padding: var(--space-md);
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) auto auto;
+  grid-template-columns: minmax(200px, 1fr) auto;
   gap: var(--space-md);
   align-items: center;
 }
@@ -242,29 +219,6 @@ onMounted(load)
 .status-pill.is-rejected {
   background: rgba(239, 68, 68, 0.12);
   color: var(--color-error);
-}
-
-.request-docs {
-  display: flex;
-  gap: var(--space-sm);
-}
-.doc-thumb {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 80px;
-}
-.doc-thumb img {
-  width: 80px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-}
-.doc-thumb span {
-  font-size: 10px;
-  color: var(--color-text-tertiary);
-  text-align: center;
 }
 
 .request-actions {

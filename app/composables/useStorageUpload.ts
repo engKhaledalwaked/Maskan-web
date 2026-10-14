@@ -1,7 +1,7 @@
 import type { OptimizeOptions } from './useImageOptimizer'
 
 interface UploadOptions {
-  bucket: 'avatars' | 'property-images' | 'id-documents'
+  bucket: 'avatars' | 'property-images'
   path: string
   contentType?: string
   upsert?: boolean
@@ -88,11 +88,6 @@ export function useStorageUpload() {
 
     if (error) {
       return { success: false, error: error.message }
-    }
-
-    if (options.bucket === 'id-documents') {
-      // private bucket — return path only, callers should request a signed URL
-      return { success: true, path: finalPath }
     }
 
     const { data } = supabase.storage.from(options.bucket).getPublicUrl(finalPath)

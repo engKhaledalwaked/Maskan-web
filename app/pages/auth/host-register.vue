@@ -57,51 +57,6 @@
           <input id="h-email" v-model="form.email" type="email" class="form-input" dir="ltr" />
         </div>
 
-        <!-- ID Photos -->
-        <div class="form-group">
-          <label class="form-label">{{ $t('auth.id_front') }}</label>
-          <div
-            class="upload-area"
-            role="button"
-            tabindex="0"
-            @click="idFrontInput?.click()"
-            @keydown.enter.prevent="idFrontInput?.click()"
-            :class="{ uploaded: idFrontPreview }"
-          >
-            <img v-if="idFrontPreview" :src="idFrontPreview" class="upload-preview" />
-            <template v-else>
-              <span class="upload-icon">
-                <MaskanIcon name="image" size="32px" />
-              </span>
-              <span class="upload-text">{{ $t('auth.upload_image') }}</span>
-              <span class="upload-hint">{{ $t('auth.upload_hint') }}</span>
-            </template>
-          </div>
-          <input ref="idFrontInput" type="file" accept="image/*" class="hidden-input" @change="onIdFront" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">{{ $t('auth.id_back') }}</label>
-          <div
-            class="upload-area"
-            role="button"
-            tabindex="0"
-            @click="idBackInput?.click()"
-            @keydown.enter.prevent="idBackInput?.click()"
-            :class="{ uploaded: idBackPreview }"
-          >
-            <img v-if="idBackPreview" :src="idBackPreview" class="upload-preview" />
-            <template v-else>
-              <span class="upload-icon">
-                <MaskanIcon name="image" size="32px" />
-              </span>
-              <span class="upload-text">{{ $t('auth.upload_image') }}</span>
-              <span class="upload-hint">{{ $t('auth.upload_hint') }}</span>
-            </template>
-          </div>
-          <input ref="idBackInput" type="file" accept="image/*" class="hidden-input" @change="onIdBack" />
-        </div>
-
         <!-- Password -->
         <div class="form-group">
           <label class="form-label" for="h-password">{{ $t('auth.password') }}</label>
@@ -184,12 +139,6 @@ const form = reactive({
 const loading = ref(false)
 const apiError = ref('')
 const hostRequestSent = ref(false)
-const idFrontPreview = ref<string | null>(null)
-const idBackPreview = ref<string | null>(null)
-const idFrontFile = ref<File | null>(null)
-const idBackFile = ref<File | null>(null)
-const idFrontInput = ref<HTMLInputElement>()
-const idBackInput = ref<HTMLInputElement>()
 const backArrow = computed(() => (locale.value === 'ar' ? '→' : '←'))
 
 const otpModalOpen = ref(false)
@@ -208,17 +157,6 @@ const passwordRules = computed(() => [
   { key: 'symbol', valid: /[^A-Za-z0-9]/.test(form.password) },
 ])
 
-const onIdFront = (e: Event) =>
-  handleFileUpload(e, (url, file) => {
-    idFrontPreview.value = url
-    idFrontFile.value = file
-  })
-const onIdBack = (e: Event) =>
-  handleFileUpload(e, (url, file) => {
-    idBackPreview.value = url
-    idBackFile.value = file
-  })
-
 const canSubmit = computed(
   () =>
     form.firstName &&
@@ -226,22 +164,8 @@ const canSubmit = computed(
     form.phone.length >= 9 &&
     form.password.length >= 8 &&
     form.password === form.confirmPassword &&
-    form.agreeTerms &&
-    idFrontFile.value &&
-    idBackFile.value,
+    form.agreeTerms,
 )
-
-const handleFileUpload = (e: Event, cb: (url: string, file: File) => void) => {
-  const file = (e.target as HTMLInputElement).files?.[0]
-  if (!file) return
-  if (file.size > 5 * 1024 * 1024) {
-    apiError.value = t('auth.image_too_large')
-    return
-  }
-  const reader = new FileReader()
-  reader.onload = () => cb(reader.result as string, file)
-  reader.readAsDataURL(file)
-}
 
 const handleRegister = async () => {
   if (!canSubmit.value) return
@@ -285,8 +209,6 @@ async function submitHostRequest() {
     formData.append('phone', form.phone)
     formData.append('email', form.email)
     formData.append('password', form.password)
-    formData.append('idFront', idFrontFile.value!)
-    formData.append('idBack', idBackFile.value!)
 
     const response = await $fetch<any>('/api/host-requests', {
       method: 'POST',
@@ -428,10 +350,6 @@ async function submitHostRequest() {
   color: var(--color-cta);
   font-weight: 600;
 }
-.hidden-input {
-  display: none;
-}
-
 .pending-state {
   display: grid;
   gap: var(--space-md);
@@ -454,50 +372,6 @@ async function submitHostRequest() {
   margin-bottom: var(--space-md);
   text-align: center;
   font-size: var(--fs-sm);
-}
-
-.upload-area {
-  border: 2px dashed var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-xl);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  background: var(--color-surface);
-  min-height: 120px;
-  overflow: hidden;
-}
-.upload-area:hover {
-  border-color: var(--color-primary);
-  background: var(--color-surface-hover);
-}
-.upload-area.uploaded {
-  padding: 0;
-  border-style: solid;
-  border-color: var(--color-success);
-}
-.upload-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.upload-text {
-  font-weight: 600;
-  color: var(--color-text-primary);
-  font-size: var(--fs-sm);
-}
-.upload-hint {
-  font-size: var(--fs-xs);
-  color: var(--color-text-tertiary);
-}
-.upload-preview {
-  width: 100%;
-  height: 160px;
-  object-fit: cover;
 }
 
 @media (max-width: 560px) {

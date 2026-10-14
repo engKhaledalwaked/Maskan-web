@@ -32,21 +32,11 @@ export default defineEventHandler(async (event) => {
         phone: metadata.phone || user.phone || '',
         avatar: metadata.avatar_url || null,
         role: metadata.role || 'tenant',
-        verified: Boolean(user.email_confirmed_at || user.phone_confirmed_at),
-        hasIdDocuments: false,
-        identityStatus: 'missing',
-        identityRejectionReason: null,
+        verified: false,
         createdAt: user.created_at,
       },
     })
   }
-
-  const hasIdDocuments = Boolean(profile.id_front_path && profile.id_back_path)
-  const identityStatus = normalizeIdentityStatus(
-    profile.identity_verification_status,
-    hasIdDocuments,
-    Boolean(profile.is_verified),
-  )
 
   return successResponse({
     user: {
@@ -57,19 +47,9 @@ export default defineEventHandler(async (event) => {
       phone: profile.phone,
       avatar: profile.avatar_url,
       role: profile.role,
-      verified: profile.is_verified,
-      hasIdDocuments,
-      identityStatus,
-      identityRejectionReason: identityStatus === 'rejected' ? profile.identity_rejection_reason || null : null,
+      // Manual trust badge granted by staff from the dashboard.
+      verified: Boolean(profile.is_verified),
       createdAt: profile.created_at,
     },
   })
 })
-
-function normalizeIdentityStatus(value: unknown, hasDocuments: boolean, verified: boolean) {
-  if (['missing', 'pending', 'verified', 'rejected'].includes(String(value))) {
-    return String(value)
-  }
-  if (!hasDocuments) return 'missing'
-  return verified ? 'verified' : 'pending'
-}

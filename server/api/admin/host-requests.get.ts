@@ -21,7 +21,11 @@ export default defineEventHandler(async (event) => {
     admin = supabase
   }
 
-  let request = admin.from('host_requests').select('*').order('created_at', { ascending: false }).limit(100)
+  let request = admin
+    .from('host_requests')
+    .select('id, first_name, last_name, phone, email, status, rejection_reason, reviewed_by, reviewed_at, created_at')
+    .order('created_at', { ascending: false })
+    .limit(100)
 
   if (['pending', 'approved', 'rejected'].includes(status)) {
     request = request.eq('status', status)
@@ -30,21 +34,5 @@ export default defineEventHandler(async (event) => {
   const { data, error } = await request
   if (error) return errorResponse('FETCH_FAILED', error.message)
 
-  // Enrich with signed URLs for ID documents (path stored in id_front_url/id_back_url)
-  const enriched = await Promise.all(
-    (data || []).map(async (row: any) => {
-      const enrichedRow = { ...row }
-      if (row.id_front_url) {
-        const { data: signed } = await admin.storage.from('id-documents').createSignedUrl(row.id_front_url, 600)
-        enrichedRow.id_front_signed_url = signed?.signedUrl
-      }
-      if (row.id_back_url) {
-        const { data: signed } = await admin.storage.from('id-documents').createSignedUrl(row.id_back_url, 600)
-        enrichedRow.id_back_signed_url = signed?.signedUrl
-      }
-      return enrichedRow
-    }),
-  )
-
-  return successResponse({ requests: enriched })
+  return successResponse({ requests: data || [] })
 })

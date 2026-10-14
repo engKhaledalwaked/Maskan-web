@@ -7,9 +7,6 @@ export interface User {
   avatar?: string | null
   role: UserRole
   verified: boolean
-  hasIdDocuments?: boolean
-  identityStatus?: 'missing' | 'pending' | 'verified' | 'rejected'
-  identityRejectionReason?: string | null
   createdAt: string
 }
 

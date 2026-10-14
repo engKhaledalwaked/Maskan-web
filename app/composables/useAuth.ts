@@ -279,8 +279,6 @@ export function useAuth() {
     payload: Partial<Pick<User, 'firstName' | 'lastName' | 'email' | 'avatar'>> & {
       preferredLanguage?: 'ar' | 'en'
       preferredTheme?: 'light' | 'dark'
-      idFrontPath?: string
-      idBackPath?: string
     },
   ) {
     isLoading.value = true
