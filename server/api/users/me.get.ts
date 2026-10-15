@@ -1,6 +1,7 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { successResponse, unauthorizedResponse, errorResponse } from '../../utils/helpers'
 import { isDatabaseSchemaMissingError } from '../../utils/properties'
+import { isShowcaseClaims } from '../../utils/showcase'
 
 export default defineEventHandler(async (event) => {
   const supabase = getSupabaseClient(event)
@@ -50,6 +51,7 @@ export default defineEventHandler(async (event) => {
       // Manual trust badge granted by staff from the dashboard.
       verified: Boolean(profile.is_verified),
       createdAt: profile.created_at,
+      showcase: isShowcaseClaims(user),
     },
   })
 })

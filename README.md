@@ -54,6 +54,23 @@ Password: MaskanDemo2026!
 
 All seeded default properties are owned by the property-owner account.
 
+## Showcase Accounts
+
+Read-only accounts for presenting the product, with realistic listings (every boost level), bookings, reviews,
+invoices and off-Maskan properties. Any save, edit, booking or payment is refused at the API and database level
+(`../server/supabase/migrations/030_showcase_accounts.sql`), and an hourly job keeps their dates current and
+restores their credentials. Data: `../server/supabase/showcase_seed.sql`.
+
+```text
+Showcase owner (Real Estate Elite plan) — sign in from /auth/host-login:
+Email: showcase.host@maskan.app
+Password: Maskan@Show2026
+
+Showcase tenant — sign in from /auth/login:
+Email: showcase.tenant@maskan.app
+Password: Maskan@Show2026
+```
+
 ## Production
 
 Build the application for production:

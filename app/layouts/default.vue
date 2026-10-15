@@ -2,6 +2,7 @@
   <div class="default-layout" :class="{ 'default-layout--property': isPropertyDetails }">
     <AppNavbar />
     <main class="main-content">
+      <ShowcaseBanner />
       <slot />
       <RentalConfirmDialog />
     </main>

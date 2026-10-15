@@ -8,6 +8,8 @@ export interface User {
   role: UserRole
   verified: boolean
   createdAt: string
+  /** Read-only showcase account. */
+  showcase?: boolean
 }
 
 export type UserRole = 'tenant' | 'host' | 'admin'

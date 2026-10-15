@@ -51,6 +51,7 @@
     </header>
 
     <main class="owner-main">
+      <ShowcaseBanner />
       <slot />
     </main>
 

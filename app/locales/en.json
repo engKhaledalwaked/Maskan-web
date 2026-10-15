@@ -1035,5 +1035,9 @@
     "next_payment": "Next payment",
     "request_from": "Rental confirmation request from {owner}",
     "review_request": "Review"
+  },
+  "showcase": {
+    "title": "Showcase account:",
+    "body": "Explore everything in Maskan freely. Saving, editing, booking and payments are disabled for this account."
   }
 }
