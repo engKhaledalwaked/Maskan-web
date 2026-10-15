@@ -85,9 +85,9 @@ export function useAuth() {
     scheduleTokenRefresh()
   }
 
-  // Refreshes the access token using the stored refresh token. Returns false and
-  // clears the session when no refresh token exists or the refresh is rejected
-  // (e.g. the refresh token was revoked or expired after 30 days).
+  // Refreshes the access token using the stored refresh token. The session is
+  // cleared only when Supabase rejects the refresh token (revoked or signed out);
+  // network errors and outages keep the user signed in so they can retry.
   async function refreshSession(): Promise<boolean> {
     const refreshToken = refreshTokenCookie.value
     if (!refreshToken) {
@@ -97,25 +97,33 @@ export function useAuth() {
     }
 
     const performRefresh = async (): Promise<boolean> => {
+      let response: ApiResponse<AuthPayload>
       try {
-        const response = await $fetch<ApiResponse<AuthPayload>>('/api/auth/refresh', {
+        response = await $fetch<ApiResponse<AuthPayload>>('/api/auth/refresh', {
           method: 'POST',
           body: { refresh_token: refreshToken },
         })
-
-        if (!response.success || !response.data?.session?.access_token) {
-          persistSession(null)
-          user.value = null
-          return false
-        }
-
-        persistSession(response.data.session)
-        return true
       } catch {
-        persistSession(null)
-        user.value = null
         return false
       }
+
+      if (response.success && response.data?.session?.access_token) {
+        persistSession(response.data.session)
+        return true
+      }
+
+      // Another tab (or the server render) rotated the session meanwhile: adopt it.
+      if (refreshTokenCookie.value && refreshTokenCookie.value !== refreshToken && accessTokenCookie.value) {
+        accessToken.value = accessTokenCookie.value
+        scheduleTokenRefresh()
+        return true
+      }
+
+      if (response.error?.code === 'SESSION_EXPIRED') {
+        persistSession(null)
+        user.value = null
+      }
+      return false
     }
 
     // The browser can coalesce simultaneous refreshes. Do not use this module
@@ -142,8 +150,9 @@ export function useAuth() {
     const now = Math.floor(Date.now() / 1000)
     if (exp - now > 60) return token
 
-    const refreshed = await refreshSession()
-    return refreshed ? accessToken.value : null
+    // On a temporary failure keep the current token; the next call retries the refresh.
+    await refreshSession()
+    return accessToken.value
   }
 
   // Schedules a background refresh ~60s before the current token expires. Note

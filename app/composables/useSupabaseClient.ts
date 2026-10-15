@@ -21,11 +21,17 @@ export function useSupabaseClient(): SupabaseClient {
   })
 
   if (import.meta.client) {
-    const accessToken = useCookie<string | null>('maskan_access_token').value
-    const refreshToken = useCookie<string | null>('maskan_refresh_token').value
-    if (accessToken && refreshToken) {
-      cachedClient.auth.setSession({ access_token: accessToken, refresh_token: refreshToken }).catch(() => {})
-    }
+    // Refresh through useAuth first: setSession() with an expired token would rotate
+    // the refresh token without updating the auth cookies, which later signs the user out.
+    const refreshTokenCookie = useCookie<string | null>('maskan_refresh_token')
+    useAuth()
+      .ensureValidToken()
+      .then((accessToken) => {
+        const refreshToken = refreshTokenCookie.value
+        if (accessToken && refreshToken) {
+          cachedClient?.auth.setSession({ access_token: accessToken, refresh_token: refreshToken }).catch(() => {})
+        }
+      })
   }
 
   return cachedClient
