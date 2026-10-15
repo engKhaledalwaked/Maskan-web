@@ -37,7 +37,6 @@ export default defineEventHandler(async (event) => {
   const profilePatch: Record<string, unknown> = {}
   if (firstName !== undefined) profilePatch.first_name = firstName
   if (lastName !== undefined) profilePatch.last_name = lastName
-  if (typeof body.email === 'string') profilePatch.email = body.email.trim() || null
   if (typeof body.avatar === 'string') profilePatch.avatar_url = body.avatar
   if (preferredLanguage) profilePatch.preferred_language = preferredLanguage
   if (preferredTheme) profilePatch.preferred_theme = preferredTheme
@@ -46,12 +45,10 @@ export default defineEventHandler(async (event) => {
     return successResponse({ user: mapUser(user, null) })
   }
 
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .update(profilePatch)
-    .eq('id', user.id)
-    .select('*')
-    .single()
+  // Phone/email are not selectable by users, so re-read the full row through get_my_profile.
+  let profile: any = null
+  let { error: profileError } = await supabase.from('profiles').update(profilePatch).eq('id', user.id)
+  if (!profileError) ({ data: profile, error: profileError } = await supabase.rpc('get_my_profile').single())
 
   if (profileError && !isDatabaseSchemaMissingError(profileError)) {
     return errorResponse('PROFILE_UPDATE_FAILED', profileError.message)

@@ -57,10 +57,15 @@ export default defineEventHandler(async (event) => {
   if (Object.keys(errors).length) return validationErrorResponse(errors)
 
   const { data: profile, error: profileErr } = await supabase
-    .from('profiles')
-    .select('first_name, last_name, email, phone, role, is_active')
-    .eq('id', user.id)
-    .maybeSingle()
+    .rpc('get_my_profile')
+    .maybeSingle<{
+      first_name: string
+      last_name: string
+      email: string | null
+      phone: string | null
+      role: string
+      is_active: boolean
+    }>()
   if (profileErr || !profile) {
     return errorResponse('PROFILE_NOT_FOUND', 'تعذّر التحقق من حساب صاحب العقار')
   }

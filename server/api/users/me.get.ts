@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
     return unauthorizedResponse()
   }
 
-  const { data: profile, error: profileError } = await supabase.from('profiles').select('*').eq('id', user.id).single()
+  const { data: profile, error: profileError } = await supabase.rpc('get_my_profile').single()
 
   if (profileError) {
     if (!isDatabaseSchemaMissingError(profileError) && profileError.code !== 'PGRST116') {

@@ -46,19 +46,25 @@ export default defineEventHandler(async (event) => {
 
   let managedIds = new Set<string>()
   let bookings: any[] = []
+  const tenantContacts = new Map<string, { phone: string | null; email: string | null }>()
   if (unitIds.length) {
     const [managedResult, bookingsResult] = await Promise.all([
       getEffectiveManagedUnitIds(supabase, user.id, entitlements.unitSelectionLimit),
       supabase
         .from('bookings')
         .select(
-          'id, unit_id, start_date, end_date, total_price, rental_type, status, created_at, tenant:profiles!bookings_tenant_id_fkey(first_name, last_name, phone, email, avatar_url)',
+          'id, unit_id, start_date, end_date, total_price, rental_type, status, created_at, tenant_id, tenant:profiles!bookings_tenant_id_fkey(first_name, last_name, avatar_url)',
         )
         .in('unit_id', unitIds)
         .order('created_at', { ascending: false }),
     ])
     managedIds = managedResult.unitIds
     bookings = bookingsResult.data || []
+    const tenantIds = [...new Set(bookings.map((booking) => booking.tenant_id).filter(Boolean))]
+    if (tenantIds.length) {
+      const { data: contacts } = await supabase.rpc('host_booking_tenant_contacts', { p_tenant_ids: tenantIds })
+      for (const contact of (contacts || []) as any[]) tenantContacts.set(contact.id, contact)
+    }
   }
 
   const mappedUnits = units.map((unit) => {
@@ -101,8 +107,8 @@ export default defineEventHandler(async (event) => {
             tenant: tenant
               ? {
                   name: [tenant.first_name, tenant.last_name].filter(Boolean).join(' ') || '—',
-                  phone: tenant.phone || '—',
-                  email: tenant.email || null,
+                  phone: tenantContacts.get(activeBooking.tenant_id)?.phone || '—',
+                  email: tenantContacts.get(activeBooking.tenant_id)?.email || null,
                   avatar: tenant.avatar_url || null,
                 }
               : null,
