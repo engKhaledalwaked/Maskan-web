@@ -15,6 +15,10 @@ export type TenantStatus = 'none' | 'invited' | 'pending' | 'confirmed' | 'decli
 export const EXTERNAL_PROPERTY_COLUMNS =
   'id, host_id, title, category, city, address_text, photo_url, rent_amount, rent_period, rent_start_date, tenant_phone, tenant_id, invited_tenant_id, tenant_status, building_id, created_at'
 
+/** Columns owners may select themselves (see the column grants in migration 028). */
+export const OWNER_EXTERNAL_PROPERTY_COLUMNS =
+  'id, host_id, title, category, city, address_text, photo_url, rent_amount, rent_period, rent_start_date, tenant_phone, tenant_status, building_id, created_at'
+
 /** Owner-facing shape. Never includes the invited tenant's account id. */
 export function mapExternalPropertyForOwner(row: any, today = ammanToday()) {
   return {
