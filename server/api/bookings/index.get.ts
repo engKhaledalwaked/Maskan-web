@@ -21,7 +21,8 @@ export default defineEventHandler(async (event) => {
     status,
     created_at,
     unit:units (id, unit_number),
-    building:buildings (id, name_ar, name_en, main_image, category, city, address_text, contact_phone, host_id)
+    building:buildings (id, name_ar, name_en, main_image, category, city, address_text, contact_phone, host_id),
+    review:reviews (id)
   `
 
   let request = supabase.from('bookings').select(select).order('created_at', { ascending: false })
@@ -44,12 +45,14 @@ export default defineEventHandler(async (event) => {
   const { data, error } = await request
   if (error) return errorResponse('BOOKINGS_FETCH_FAILED', error.message)
 
-  const bookings = (data || []).map((booking: any) => {
+  const bookings = (data || []).map(({ review, ...booking }: any) => {
+    const reviewed = Array.isArray(review) ? review.length > 0 : Boolean(review)
     const building = Array.isArray(booking.building) ? booking.building[0] : booking.building
-    if (!building) return booking
+    if (!building) return { ...booking, reviewed }
 
     return {
       ...booking,
+      reviewed,
       building: {
         ...building,
         main_image: resolveOwnerImage(building.main_image, building.category, building.id),

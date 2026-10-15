@@ -942,7 +942,8 @@
     "book_again": "احجز مرة أخرى",
     "leave_review": "اكتب تقييماً",
     "need_help": "تحتاج مساعدة بخصوص هذا الحجز؟",
-    "unknown_property": "عقار"
+    "unknown_property": "عقار",
+    "next_reviewed": "شكراً لتقييمك"
   },
   "otp": {
     "title": "أدخل رمز التحقق",

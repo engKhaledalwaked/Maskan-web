@@ -52,7 +52,13 @@
       </div>
 
       <div v-else class="bookings-list">
-        <article v-for="b in filteredBookings" :key="b.id" class="booking-card">
+        <article
+          v-for="b in filteredBookings"
+          :id="`booking-${b.id}`"
+          :key="b.id"
+          class="booking-card"
+          :class="{ 'is-focused': b.id === focusedId }"
+        >
           <NuxtLink :to="localePath(`/property/${b.building?.id}`)" class="booking-image-link">
             <img :src="b.building?.main_image || defaultImage" :alt="propertyName(b)" class="booking-img" />
           </NuxtLink>
@@ -113,7 +119,7 @@
                   >{{ $t('booking.book_again') }}</NuxtLink
                 >
                 <NuxtLink
-                  v-if="b.status === 'completed'"
+                  v-if="b.status === 'completed' && !b.reviewed"
                   :to="`${localePath(`/property/${b.building?.id}`)}#reviews`"
                   class="btn btn-secondary btn-sm"
                   >{{ $t('booking.leave_review') }}</NuxtLink
@@ -371,7 +377,7 @@ function isPast(booking: any) {
 function nextActionLabel(booking: any) {
   if (booking.status === 'pending') return t('booking.next_waiting_owner')
   if (booking.status === 'confirmed' && isUpcoming(booking)) return t('booking.next_prepare_arrival')
-  if (booking.status === 'completed') return t('booking.next_review')
+  if (booking.status === 'completed') return t(booking.reviewed ? 'booking.next_reviewed' : 'booking.next_review')
   if (booking.status === 'cancelled') return t('booking.next_rebook')
   return t('booking.next_contact_support')
 }
@@ -383,7 +389,11 @@ function phoneHref(phone: string) {
   return `+962${digits.replace(/^0/, '')}`
 }
 
-onMounted(loadBookings)
+const { focusedId, scrollToFocused } = useFocusedBooking()
+onMounted(async () => {
+  await loadBookings()
+  scrollToFocused()
+})
 </script>
 
 <style scoped>
@@ -494,6 +504,10 @@ onMounted(loadBookings)
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-md);
   overflow: hidden;
+}
+.booking-card.is-focused {
+  outline: 2px solid var(--color-cta);
+  outline-offset: 2px;
 }
 
 .booking-image-link {

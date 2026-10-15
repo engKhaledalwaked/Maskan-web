@@ -1,6 +1,8 @@
 import { isAuthApiError } from '@supabase/supabase-js'
 import { getSupabaseRefreshClient } from '../../utils/supabase'
 import { successResponse, errorResponse } from '../../utils/helpers'
+import { decodeJwtPayload } from '../../utils/showcase'
+import { renewShowcaseSession } from '../../utils/showcase-session'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
@@ -21,6 +23,9 @@ export default defineEventHandler(async (event) => {
   }
 
   if (error || !data.session?.access_token) {
+    // Showcase accounts stay signed in even if a visitor revoked all their sessions.
+    const renewed = await renewShowcaseSession(decodeJwtPayload(body?.access_token))
+    if (renewed) return successResponse({ session: renewed, user: renewed.user })
     return errorResponse('SESSION_EXPIRED', 'انتهت الجلسة، الرجاء تسجيل الدخول مجدداً')
   }
 

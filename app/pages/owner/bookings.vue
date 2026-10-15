@@ -21,7 +21,13 @@
       </div>
 
       <div v-else class="bookings-list">
-        <article v-for="b in bookings" :key="b.id" class="booking-card">
+        <article
+          v-for="b in bookings"
+          :id="`booking-${b.id}`"
+          :key="b.id"
+          class="booking-card"
+          :class="{ 'is-focused': b.id === focusedId }"
+        >
           <img :src="b.building?.main_image || defaultImage" :alt="b.building?.name_ar" class="booking-img" />
           <div class="booking-body">
             <div class="booking-header">
@@ -144,7 +150,11 @@ function statusLabel(status: string) {
 function rentalLabel(type: string) {
   return t(`booking.rental_${type}`) || type
 }
-onMounted(loadBookings)
+const { focusedId, scrollToFocused } = useFocusedBooking()
+onMounted(async () => {
+  await loadBookings()
+  scrollToFocused()
+})
 </script>
 
 <style scoped>
@@ -204,6 +214,10 @@ onMounted(loadBookings)
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-md);
   overflow: hidden;
+}
+.booking-card.is-focused {
+  outline: 2px solid var(--color-cta);
+  outline-offset: 2px;
 }
 
 .booking-img {

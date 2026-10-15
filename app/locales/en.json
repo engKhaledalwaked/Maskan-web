@@ -942,7 +942,8 @@
     "book_again": "Book again",
     "leave_review": "Leave a review",
     "need_help": "Need help with this booking?",
-    "unknown_property": "Property"
+    "unknown_property": "Property",
+    "next_reviewed": "Thanks for your review"
   },
   "otp": {
     "title": "Enter verification code",

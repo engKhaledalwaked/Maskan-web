@@ -101,7 +101,8 @@ export function useAuth() {
       try {
         response = await $fetch<ApiResponse<AuthPayload>>('/api/auth/refresh', {
           method: 'POST',
-          body: { refresh_token: refreshToken },
+          // The access token lets the server renew a showcase session that was revoked elsewhere.
+          body: { refresh_token: refreshToken, access_token: accessTokenCookie.value },
         })
       } catch {
         return false
