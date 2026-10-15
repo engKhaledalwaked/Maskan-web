@@ -3,6 +3,7 @@ import { successResponse, errorResponse, forbiddenResponse, unauthorizedResponse
 import { resolveOwnerImage } from '../../utils/owner-images'
 import { getEffectiveManagedUnitIds, getOwnerManagementEntitlements } from '../../utils/owner-subscription'
 import { getEffectiveBoostLevel } from '../../../shared/boostPricing'
+import { getListingQuota, listingStatus } from '../../utils/listings'
 
 export default defineEventHandler(async (event) => {
   const supabase = getSupabaseClient(event)
@@ -37,6 +38,8 @@ export default defineEventHandler(async (event) => {
       main_image,
       images,
       is_active,
+      published_at,
+      listing_expires_at,
       is_featured,
       boost_level,
       boost_expires_at,
@@ -63,8 +66,11 @@ export default defineEventHandler(async (event) => {
     return errorResponse('FETCH_ERROR', 'تعذر جلب عقارات المالك')
   }
 
-  const entitlements = await getOwnerManagementEntitlements(supabase, user.id)
-  const { unitIds: managedIds } = await getEffectiveManagedUnitIds(supabase, user.id, entitlements.managedUnitsLimit)
+  const [entitlements, listingQuota] = await Promise.all([
+    getOwnerManagementEntitlements(supabase, user.id),
+    getListingQuota(supabase),
+  ])
+  const { unitIds: managedIds } = await getEffectiveManagedUnitIds(supabase, user.id, entitlements.unitSelectionLimit)
 
   const properties = (data || []).map((building: any) => {
     const units: Array<{ id: string; status: string; price_monthly?: number | null; price_daily?: number | null }> =
@@ -82,6 +88,11 @@ export default defineEventHandler(async (event) => {
       address: building.address_text,
       image: resolveOwnerImage(building.main_image || building.images?.[0], building.category, building.id),
       active: building.is_active,
+      listing: {
+        status: listingStatus(building),
+        publishedAt: building.published_at || null,
+        expiresAt: building.listing_expires_at || null,
+      },
       featured: Boolean(boostLevel),
       boostLevel,
       boostExpiresAt: boostLevel ? building.boost_expires_at : null,
@@ -97,5 +108,5 @@ export default defineEventHandler(async (event) => {
     }
   })
 
-  return successResponse({ properties, subscription: entitlements })
+  return successResponse({ properties, subscription: entitlements, listingQuota })
 })

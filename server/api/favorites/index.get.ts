@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '../../utils/supabase'
+import { onlyPublicListings } from '../../utils/listings'
 import { successResponse, errorResponse } from '../../utils/helpers'
 import { getCurrentUser, getMetadataFavoriteIds, requireAuthResponse } from '../../utils/auth'
 import {
@@ -43,11 +44,9 @@ export default defineEventHandler(async (event) => {
     return successResponse({ properties: orderByIds(demoProperties, favoriteIds), fallback: Boolean(favoritesError) })
   }
 
-  const { data: buildings, error: buildingsError } = await supabase
-    .from('buildings')
-    .select(buildingSelect)
-    .eq('is_active', true)
-    .in('id', buildingIds)
+  const { data: buildings, error: buildingsError } = await onlyPublicListings(
+    supabase.from('buildings').select(buildingSelect).in('id', buildingIds),
+  )
 
   if (buildingsError && !isDatabaseSchemaMissingError(buildingsError)) {
     return errorResponse('FETCH_ERROR', 'فشل في جلب بيانات العقارات المحفوظة')

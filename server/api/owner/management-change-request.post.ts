@@ -1,6 +1,7 @@
 import { getSupabaseClient } from '../../utils/supabase'
 import { getCurrentUser } from '../../utils/auth'
 import { errorResponse, successResponse, unauthorizedResponse } from '../../utils/helpers'
+import { getOwnerManagementEntitlements } from '../../utils/owner-subscription'
 
 export default defineEventHandler(async (event) => {
   const supabase = getSupabaseClient(event)
@@ -17,6 +18,11 @@ export default defineEventHandler(async (event) => {
   }
 
   const unitIds = [...new Set(body.unitIds as string[])]
+  // External (off-Maskan) properties use plan slots too; staff approval would otherwise fail.
+  const { unitSelectionLimit } = await getOwnerManagementEntitlements(supabase, user.id)
+  if (unitSelectionLimit !== -1 && unitIds.length > unitSelectionLimit) {
+    return errorResponse('MANAGED_UNIT_LIMIT_REACHED', 'تجاوزت عدد الشقق المسموح به ضمن خطتك')
+  }
   const { data, error } = await supabase.rpc('submit_managed_unit_change_request', {
     p_requested_unit_ids: unitIds,
     p_reason: reason,

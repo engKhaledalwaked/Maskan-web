@@ -3,6 +3,7 @@
     <AppNavbar />
     <main class="main-content">
       <slot />
+      <RentalConfirmDialog />
     </main>
     <AppFooter />
 

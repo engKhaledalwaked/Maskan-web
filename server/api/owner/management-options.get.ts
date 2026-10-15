@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
   if (buildingsResult.error) {
     return errorResponse('MANAGEMENT_OPTIONS_FAILED', 'تعذر جلب الشقق')
   }
-  const managedResult = await getEffectiveManagedUnitIds(supabase, user.id, entitlements.managedUnitsLimit)
+  const managedResult = await getEffectiveManagedUnitIds(supabase, user.id, entitlements.unitSelectionLimit)
   const managementStorageAvailable = !managedResult.error
   if (managedResult.error) {
     const migrationMissing =

@@ -55,6 +55,14 @@
               <MaskanIcon name="check" size="18px" />
               {{ $t('subscription.base_plan_includes', { n: tier.managedUnitsLimit }) }}
             </li>
+            <li v-if="tier.monthlyListingLimit">
+              <MaskanIcon name="check" size="18px" />
+              {{
+                tier.monthlyListingLimit === -1
+                  ? $t('subscription.monthly_listings_unlimited')
+                  : $t('subscription.monthly_listings', { n: tier.monthlyListingLimit })
+              }}
+            </li>
             <li v-for="feature in tier.features" :key="feature">
               <MaskanIcon name="check" size="18px" />
               {{ $t(`subscription.feat_${feature}`) }}
@@ -163,6 +171,7 @@ interface SubscriptionTier {
   managedUnitsLimit: number
   extraUnitPriceJod: number
   maxExtraUnits: number
+  monthlyListingLimit: number
   features: string[]
 }
 
@@ -199,6 +208,7 @@ function normalizeTier(raw: any): SubscriptionTier {
     managedUnitsLimit: numericValue(raw.managed_units_limit ?? raw.managedUnitsLimit),
     extraUnitPriceJod: numericValue(raw.extra_unit_price_jod ?? raw.extraUnitPriceJod),
     maxExtraUnits: Math.max(0, Math.trunc(numericValue(raw.max_extra_units ?? raw.maxExtraUnits))),
+    monthlyListingLimit: numericValue(raw.monthly_listing_limit ?? raw.monthlyListingLimit),
     features: Array.isArray(raw.features) ? raw.features : [],
   }
 }

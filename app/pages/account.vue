@@ -59,6 +59,8 @@
         </div>
       </div>
 
+      <TenantRentalsSection />
+
       <!-- Settings Section -->
       <div class="settings-section" id="settings-section">
         <h3 class="section-label">{{ $t('account_page.settings') }}</h3>

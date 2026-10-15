@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '../../utils/supabase'
+import { onlyPublicListings } from '../../utils/listings'
 import { successResponse, errorResponse, notFoundResponse } from '../../utils/helpers'
 import {
   buildingSelect,
@@ -19,12 +20,9 @@ export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const user = await getCurrentUser(supabase)
 
-  const { data, error } = await supabase
-    .from('buildings')
-    .select(buildingSelect)
-    .eq('id', id)
-    .eq('is_active', true)
-    .single()
+  const { data, error } = await onlyPublicListings(
+    supabase.from('buildings').select(buildingSelect).eq('id', id),
+  ).maybeSingle()
 
   if (error) {
     if (!isDatabaseSchemaMissingError(error)) {

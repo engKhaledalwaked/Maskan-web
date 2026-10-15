@@ -2,6 +2,7 @@ import { getSupabaseClient, getSupabaseServiceClient } from '../../utils/supabas
 import { getCurrentUser } from '../../utils/auth'
 import { createMyFatoorahInvoice } from '../../utils/myfatoorah'
 import { createCliqPaymentRequest } from '../../utils/cliq'
+import { listingStatus } from '../../utils/listings'
 import {
   errorResponse,
   forbiddenResponse,
@@ -101,10 +102,16 @@ export default defineEventHandler(async (event) => {
     if (managedUnitsErr) {
       return errorResponse('MANAGED_UNITS_FETCH_FAILED', 'تعذّر التحقق من عدد الشقق المُدارة')
     }
-    if ((managedUnitsCount || 0) > calculation.value.managedUnitsLimit) {
+    // External (off-Maskan) properties use plan slots too.
+    const { count: externalCount } = await supabase
+      .from('managed_external_properties')
+      .select('id', { count: 'exact', head: true })
+      .eq('host_id', user.id)
+    const usedSlots = (managedUnitsCount || 0) + (externalCount || 0)
+    if (usedSlots > calculation.value.managedUnitsLimit) {
       return errorResponse(
         'MANAGED_UNIT_LIMIT_TOO_LOW',
-        `الخطة المختارة تستوعب ${calculation.value.managedUnitsLimit} شقة، بينما تدير حالياً ${managedUnitsCount || 0}`,
+        `الخطة المختارة تستوعب ${calculation.value.managedUnitsLimit} شقة، بينما تدير حالياً ${usedSlots}`,
       )
     }
 
@@ -128,7 +135,7 @@ export default defineEventHandler(async (event) => {
     // Confirm the user owns the building
     const { data: building, error: buildErr } = await supabase
       .from('buildings')
-      .select('id, host_id, name_ar, is_active, boost_level, boost_expires_at')
+      .select('id, host_id, name_ar, is_active, listing_expires_at, boost_level, boost_expires_at')
       .eq('id', body.buildingId!)
       .maybeSingle()
     if (buildErr || !building || building.host_id !== user.id) {
@@ -136,6 +143,9 @@ export default defineEventHandler(async (event) => {
     }
     if (!building.is_active) {
       return errorResponse('BUILDING_INACTIVE', 'لا يمكن تمييز عقار غير نشط')
+    }
+    if (listingStatus(building) !== 'published') {
+      return errorResponse('LISTING_NOT_PUBLISHED', 'أعد نشر الإعلان أولاً قبل تمييزه')
     }
 
     const currentBoostLevel = getEffectiveBoostLevel(building.boost_level, building.boost_expires_at)

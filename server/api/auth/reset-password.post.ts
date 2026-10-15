@@ -1,6 +1,6 @@
 import { getSupabaseServiceClient } from '../../utils/supabase'
 import { consumeVerifiedOtp } from '../../utils/otp'
-import { errorResponse, successResponse, validationErrorResponse } from '../../utils/helpers'
+import { errorResponse, phoneLookupCandidates, successResponse, validationErrorResponse } from '../../utils/helpers'
 
 const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/
 
@@ -43,7 +43,7 @@ export default defineEventHandler(async (event) => {
 
   const { data: profiles, error: profileError } =
     body.channel === 'phone'
-      ? await profileRequest.in('phone', phoneCandidates(normalized))
+      ? await profileRequest.in('phone', phoneLookupCandidates(normalized))
       : await profileRequest.ilike('email', escapeLikePattern(normalized))
 
   if (profileError) {
@@ -84,11 +84,6 @@ function normalizeJordanPhone(value: string) {
   if (digits.startsWith('07')) return `+962${digits.slice(1)}`
   if (digits.startsWith('7')) return `+962${digits}`
   return value.startsWith('+') ? value : `+${digits}`
-}
-
-function phoneCandidates(e164: string) {
-  const local = e164.replace(/^\+962/, '')
-  return Array.from(new Set([e164, `962${local}`, `0${local}`, local]))
 }
 
 function escapeLikePattern(value: string) {

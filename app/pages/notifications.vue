@@ -51,8 +51,14 @@ const { notifications, unreadCount, isLoading, fetchNotifications, markRead, mar
 
 useHead({ title: () => `${t('notifications.title')} — ${t('app.name')}` })
 
+const { openRentalConfirmation } = useRentalConfirmation()
+
 async function open(notification: any) {
   if (!notification.is_read) await markRead([notification.id])
+  if (notification.type === 'rental_confirmation' && notification.related_id) {
+    openRentalConfirmation(notification.related_id)
+    return
+  }
   if (notification.link_url) {
     router.push(localePath(notification.link_url))
   }
@@ -65,6 +71,7 @@ function iconFor(type: string): string {
   if (type === 'host_approved') return 'check'
   if (type === 'host_rejected') return 'shield'
   if (type === 'boost_activated') return 'stats'
+  if (type === 'rental_confirmation') return 'home'
   return 'bell'
 }
 

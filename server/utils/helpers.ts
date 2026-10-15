@@ -41,3 +41,14 @@ export function normalizeJordanPhone(phone: string) {
   if (cleaned.startsWith('0')) return `+962${cleaned.slice(1)}`
   return `+962${cleaned}`
 }
+
+/** True for a Jordanian mobile number in E.164 form (+9627XXXXXXXX). */
+export function isJordanMobile(e164: string) {
+  return /^\+9627\d{8}$/.test(e164)
+}
+
+/** Formats a stored phone may have been saved in, for tolerant lookups. */
+export function phoneLookupCandidates(e164: string) {
+  const local = e164.replace(/^\+962/, '')
+  return Array.from(new Set([e164, `962${local}`, `0${local}`, local]))
+}

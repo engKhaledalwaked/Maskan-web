@@ -10,6 +10,9 @@
         <NuxtLink :to="localePath('/owner')" class="owner-nav-link" active-class="active">
           {{ $t('nav.home') }}
         </NuxtLink>
+        <NuxtLink :to="localePath('/owner/listings')" class="owner-nav-link" active-class="active">
+          {{ $t('owner.layout.listings') }}
+        </NuxtLink>
         <NuxtLink :to="localePath('/owner/manage')" class="owner-nav-link" active-class="active">
           {{ $t('owner.layout.manage') }}
         </NuxtLink>
@@ -55,6 +58,10 @@
       <NuxtLink :to="localePath('/owner')" class="owner-bottom-link" active-class="active">
         <MaskanIcon name="home" size="24px" />
         <span>{{ $t('nav.home') }}</span>
+      </NuxtLink>
+      <NuxtLink :to="localePath('/owner/listings')" class="owner-bottom-link" active-class="active">
+        <MaskanIcon name="building" size="24px" />
+        <span>{{ $t('owner.layout.listings_short') }}</span>
       </NuxtLink>
       <NuxtLink :to="localePath('/owner/manage')" class="owner-bottom-link" active-class="active">
         <MaskanIcon name="stats" size="24px" />
@@ -284,7 +291,7 @@ function closeMoreMenu() {
     bottom: var(--space-md);
     z-index: 1000;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-xs);
     padding: var(--space-xs);
     background: var(--color-surface);

@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '../../../utils/supabase'
+import { onlyPublicListings } from '../../../utils/listings'
 import { errorResponse, notFoundResponse, successResponse } from '../../../utils/helpers'
 
 type RentalType = 'daily' | 'weekly' | 'monthly' | 'yearly'
@@ -10,12 +11,9 @@ export default defineEventHandler(async (event) => {
   if (!propertyId) return notFoundResponse('العقار')
 
   const supabase = getSupabaseClient(event)
-  const { data: building, error: buildingError } = await supabase
-    .from('buildings')
-    .select('id, host_id, is_active')
-    .eq('id', propertyId)
-    .eq('is_active', true)
-    .maybeSingle()
+  const { data: building, error: buildingError } = await onlyPublicListings(
+    supabase.from('buildings').select('id, host_id, is_active').eq('id', propertyId),
+  ).maybeSingle()
 
   if (buildingError) {
     return errorResponse('PROPERTY_CONTEXT_FAILED', 'تعذر جلب خيارات هذا العقار')

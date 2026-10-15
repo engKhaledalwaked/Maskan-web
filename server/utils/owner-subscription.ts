@@ -6,8 +6,13 @@ export interface OwnerManagementEntitlements {
   baseManagedUnitsLimit: number
   extraUnits: number
   maxExtraUnits: number
+  /** Total plan slots (Maskan units + external properties); -1 = unlimited. */
   managedUnitsLimit: number
+  /** Slots in use: managed Maskan units plus external properties. */
   managedUnitsCount: number
+  externalPropertiesCount: number
+  /** Slots left for Maskan units after external properties; -1 = unlimited. */
+  unitSelectionLimit: number
   advancedAccess: boolean
   selectionLocked: boolean
 }
@@ -55,18 +60,22 @@ export async function getOwnerManagementEntitlements(
   const extraUnits =
     Number.isInteger(rawExtraUnits) && rawExtraUnits >= 0 ? Math.min(rawExtraUnits, pricing.maxExtraUnits) : 0
 
-  const { count } = await supabase
-    .from('managed_units')
-    .select('id', { count: 'exact', head: true })
-    .eq('host_id', hostId)
+  const [{ count: unitCount }, { count: externalCount }] = await Promise.all([
+    supabase.from('managed_units').select('id', { count: 'exact', head: true }).eq('host_id', hostId),
+    supabase.from('managed_external_properties').select('id', { count: 'exact', head: true }).eq('host_id', hostId),
+  ])
+  const managedUnitsLimit = pricing.baseManagedUnitsLimit + extraUnits
+  const externalPropertiesCount = externalCount || 0
 
   return {
     tierCode: pricing.code,
     baseManagedUnitsLimit: pricing.baseManagedUnitsLimit,
     extraUnits,
     maxExtraUnits: pricing.maxExtraUnits,
-    managedUnitsLimit: pricing.baseManagedUnitsLimit + extraUnits,
-    managedUnitsCount: count || 0,
+    managedUnitsLimit,
+    managedUnitsCount: (unitCount || 0) + externalPropertiesCount,
+    externalPropertiesCount,
+    unitSelectionLimit: managedUnitsLimit === -1 ? -1 : Math.max(0, managedUnitsLimit - externalPropertiesCount),
     advancedAccess: Boolean(tier?.advanced_management),
     selectionLocked: Boolean(subscription?.management_selection_locked_at),
   }

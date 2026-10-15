@@ -1,4 +1,5 @@
-import { getSupabaseRefreshClient } from '../../utils/supabase'
+import { getSupabaseRefreshClient, getSupabaseServiceClient } from '../../utils/supabase'
+import { claimRentalInvitesForNewTenant } from '../../utils/external-properties'
 import { consumeVerifiedOtp } from '../../utils/otp'
 import { successResponse, errorResponse, validationErrorResponse, normalizeJordanPhone } from '../../utils/helpers'
 
@@ -74,6 +75,13 @@ export default defineEventHandler(async (event) => {
 
   if (error) {
     return errorResponse('REGISTRATION_FAILED', error.message)
+  }
+
+  // Owners may have invited this number before the tenant joined; ask them now.
+  try {
+    await claimRentalInvitesForNewTenant(getSupabaseServiceClient(), phoneE164)
+  } catch (inviteError) {
+    console.error('[auth/register] Could not deliver pending rental invites', inviteError)
   }
 
   return successResponse(

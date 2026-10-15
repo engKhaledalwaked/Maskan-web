@@ -78,11 +78,17 @@ function close(restoreFocus = false) {
   if (restoreFocus) nextTick(() => document.querySelector<HTMLElement>('.bell-btn')?.focus())
 }
 
+const { openRentalConfirmation } = useRentalConfirmation()
+
 async function onNotificationClick(notification: any) {
   if (!notification.is_read) {
     await markRead([notification.id])
   }
   close()
+  if (notification.type === 'rental_confirmation' && notification.related_id) {
+    openRentalConfirmation(notification.related_id)
+    return
+  }
   if (notification.link_url) {
     if (notification.link_url.startsWith('http')) {
       window.location.href = notification.link_url

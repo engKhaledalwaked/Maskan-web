@@ -4,6 +4,7 @@ import { errorResponse, notFoundResponse, successResponse, unauthorizedResponse 
 import { resolveOwnerImage } from '../../../utils/owner-images'
 import { getEffectiveManagedUnitIds, getOwnerManagementEntitlements } from '../../../utils/owner-subscription'
 import { getEffectiveBoostLevel } from '../../../../shared/boostPricing'
+import { listingStatus } from '../../../utils/listings'
 
 export default defineEventHandler(async (event) => {
   const supabase = getSupabaseClient(event)
@@ -16,7 +17,7 @@ export default defineEventHandler(async (event) => {
   const { data: building, error: buildingError } = await supabase
     .from('buildings')
     .select(
-      'id, host_id, name_ar, category, address_text, city, main_image, images, boost_level, boost_expires_at, avg_rating',
+      'id, host_id, name_ar, description_ar, category, address_text, city, contact_phone, main_image, images, boost_level, boost_expires_at, avg_rating, is_active, published_at, listing_expires_at',
     )
     .eq('id', propertyId)
     .eq('host_id', user.id)
@@ -30,7 +31,7 @@ export default defineEventHandler(async (event) => {
     supabase
       .from('units')
       .select(
-        'id, floor_id, unit_number, status, bedrooms, bathrooms, area_sqm, price_daily, price_weekly, price_monthly, price_yearly',
+        'id, floor_id, unit_number, status, bedrooms, bathrooms, area_sqm, rental_types, price_daily, price_weekly, price_monthly, price_yearly',
       )
       .eq('building_id', building.id)
       .order('unit_number', { ascending: true }),
@@ -47,7 +48,7 @@ export default defineEventHandler(async (event) => {
   let bookings: any[] = []
   if (unitIds.length) {
     const [managedResult, bookingsResult] = await Promise.all([
-      getEffectiveManagedUnitIds(supabase, user.id, entitlements.managedUnitsLimit),
+      getEffectiveManagedUnitIds(supabase, user.id, entitlements.unitSelectionLimit),
       supabase
         .from('bookings')
         .select(
@@ -88,6 +89,7 @@ export default defineEventHandler(async (event) => {
       bathrooms: unit.bathrooms,
       area: Number(unit.area_sqm || 0),
       managed,
+      rentalTypes: Array.isArray(unit.rental_types) ? unit.rental_types : [],
       prices: {
         daily: unit.price_daily ? Number(unit.price_daily) : null,
         weekly: unit.price_weekly ? Number(unit.price_weekly) : null,
@@ -137,6 +139,9 @@ export default defineEventHandler(async (event) => {
     property: {
       id: building.id,
       name: building.name_ar,
+      description: building.description_ar || '',
+      contactPhone: building.contact_phone || '',
+      images: Array.isArray(building.images) ? building.images : [],
       category: building.category,
       city: building.city,
       address: building.address_text,
@@ -150,6 +155,11 @@ export default defineEventHandler(async (event) => {
       availableUnits: units.filter((unit) => unit.status === 'available').length,
       occupiedUnits: units.filter((unit) => unit.status === 'occupied').length,
       currentMonthRevenue,
+      listing: {
+        status: listingStatus(building),
+        publishedAt: building.published_at || null,
+        expiresAt: building.listing_expires_at || null,
+      },
     },
     subscription: entitlements,
   })

@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '../../utils/supabase'
+import { onlyPublicListings } from '../../utils/listings'
 import { errorResponse, successResponse } from '../../utils/helpers'
 import {
   applyPropertyQueryFilters,
@@ -24,7 +25,7 @@ export default defineEventHandler(async (event) => {
   let candidateOffset = 0
   let error: any = null
   while (true) {
-    let queryBuilder = supabase.from('buildings').select(buildingSelect).eq('is_active', true)
+    let queryBuilder = onlyPublicListings(supabase.from('buildings').select(buildingSelect))
 
     if (query.category) {
       queryBuilder = queryBuilder.eq('category', String(query.category))

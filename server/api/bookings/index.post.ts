@@ -1,4 +1,5 @@
 import { getSupabaseClient } from '../../utils/supabase'
+import { listingStatus } from '../../utils/listings'
 import { isPublicDemoCatalogId } from '../../../shared/demoProperties'
 import { getCurrentUser } from '../../utils/auth'
 import {
@@ -89,7 +90,7 @@ export default defineEventHandler(async (event) => {
       price_weekly,
       price_monthly,
       price_yearly,
-      building:buildings (id, host_id, is_active, name_ar, name_en)
+      building:buildings (id, host_id, is_active, listing_expires_at, name_ar, name_en)
     `,
     )
     .eq('id', body.unitId)
@@ -105,7 +106,7 @@ export default defineEventHandler(async (event) => {
     return errorResponse('UNIT_LOCKED', 'الشقة مقفلة حالياً لمعالجة حجز آخر')
   }
   const building = Array.isArray((unit as any).building) ? (unit as any).building[0] : (unit as any).building
-  if (!building?.is_active) {
+  if (!building || listingStatus(building) !== 'published') {
     return errorResponse('PROPERTY_UNAVAILABLE', 'العقار غير متاح للحجز حالياً')
   }
   if (isDemoBuilding(building)) {

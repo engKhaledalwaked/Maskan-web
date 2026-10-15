@@ -211,7 +211,9 @@ async function load() {
     managementStorageAvailable.value = response.data?.managementStorageAvailable !== false
     selectionLocked.value = Boolean(response.data?.subscription?.selectionLocked)
     activeChangeRequest.value = response.data?.activeChangeRequest || null
-    limit.value = Number(response.data?.subscription?.managedUnitsLimit ?? 3)
+    limit.value = Number(
+      response.data?.subscription?.unitSelectionLimit ?? response.data?.subscription?.managedUnitsLimit ?? 3,
+    )
     selectedIds.value = new Set(
       properties.value.flatMap((property) =>
         property.units.filter((unit: any) => unit.managed).map((unit: any) => unit.id),

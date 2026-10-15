@@ -5,10 +5,12 @@
         <div>
           <p class="owner-kicker">{{ $t('owner.manage.kicker') }}</p>
           <h1>{{ $t('owner.manage.title') }}</h1>
+          <p class="section-subtitle">{{ $t('owner.manage.subtitle') }}</p>
         </div>
-        <NuxtLink :to="localePath('/owner/properties/new')" class="btn btn-primary">
-          {{ $t('owner.layout.add_property') }}
-        </NuxtLink>
+        <button type="button" class="btn btn-primary" @click="addOpen = true">
+          <MaskanIcon name="addHome" mode="light" size="20px" />
+          {{ $t('owner.plan_add.button') }}
+        </button>
       </div>
 
       <section v-if="!isLoading" class="management-plan-note" :class="{ 'is-free': subscription.tierCode === 'free' }">
@@ -28,87 +30,121 @@
           </p>
           <small v-if="subscription.tierCode === 'free'">{{ $t('owner.manage.free_three_units_note') }}</small>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" @click="openUnitSelector()">
+        <button type="button" class="btn btn-secondary btn-sm" @click="unitSelectorOpen = true">
           {{ $t('owner.manage.manage_plan') }}
         </button>
       </section>
 
+      <p v-if="actionMessage" class="action-message" :class="{ 'is-error': actionIsError }" role="status">
+        {{ actionMessage }}
+      </p>
+
       <div v-if="isLoading" class="manage-list">
-        <div v-for="i in 3" :key="i" class="manage-item skeleton-block"></div>
+        <div v-for="i in 3" :key="i" class="manage-skeleton skeleton-block"></div>
       </div>
 
-      <div v-else class="manage-list">
-        <article v-for="property in properties" :key="property.id" class="manage-item">
-          <img class="manage-image" :src="property.image" :alt="displayText(property.name)" />
-          <div class="manage-content">
-            <div class="manage-title-row">
-              <div class="manage-title-copy">
-                <h2>{{ displayText(property.name) }}</h2>
-                <p>{{ propertyLocation(property) }}</p>
-              </div>
-              <span
-                class="status-pill"
-                :class="property.featured ? ['boosted', `is-${property.boostLevel === 'pro' ? 'pro' : 'basic'}`] : []"
-              >
-                {{
-                  property.featured
-                    ? $t(`owner.manage.boosted_${property.boostLevel === 'pro' ? 'pro' : 'basic'}`)
-                    : $t('owner.manage.normal')
-                }}
-              </span>
-            </div>
-            <div class="manage-metrics">
-              <span class="manage-metric">
-                <strong>{{ property.unitsCount }}</strong>
-                <small>{{ $t('owner.manage.unit') }}</small>
-              </span>
-              <span class="manage-metric">
-                <strong>{{ property.availableUnits }}</strong>
-                <small>{{ $t('owner.home.available_short') }}</small>
-              </span>
-              <span class="manage-metric">
-                <strong>{{ property.occupiedUnits }}</strong>
-                <small>{{ $t('owner.home.occupied_short') }}</small>
-              </span>
-              <span class="manage-metric">
-                <strong>{{ property.managedUnitsCount }}</strong>
-                <small>{{ $t('owner.manage.managed_units') }}</small>
-              </span>
-            </div>
-            <div class="manage-actions">
-              <NuxtLink :to="localePath(`/owner/${property.id}`)" class="manage-units-btn">
-                <MaskanIcon name="settings" mode="light" size="18px" />
-                {{ $t('owner.manage.manage_property') }}
-              </NuxtLink>
-              <button type="button" class="btn btn-secondary btn-sm" @click="openBoost(property)">
-                <MaskanIcon name="stats" size="16px" />
-                {{ $t('boost.title') }}
-              </button>
-            </div>
+      <div v-else-if="loadFailed" class="empty-section" role="alert">
+        <p>{{ $t('owner.home.properties_load_error') }}</p>
+        <button type="button" class="btn btn-secondary btn-sm" @click="load">{{ $t('common.retry') }}</button>
+      </div>
+
+      <template v-else>
+        <section class="plan-section" aria-labelledby="maskan-managed-title">
+          <h2 id="maskan-managed-title">{{ $t('owner.manage.maskan_section') }}</h2>
+          <div v-if="managedListings.length" class="manage-list">
+            <OwnerPropertyCard
+              v-for="property in managedListings"
+              :key="property.id"
+              :image="property.image"
+              :title="displayText(property.name)"
+              :subtitle="propertyLocation(property)"
+              :metrics="[
+                { label: $t('owner.manage.managed_units'), value: property.managedUnitsCount },
+                { label: $t('owner.manage.unit'), value: property.unitsCount },
+                { label: $t('owner.home.occupied_short'), value: property.occupiedUnits },
+                { label: $t('owner.home.available_short'), value: property.availableUnits },
+              ]"
+            >
+              <template #actions>
+                <NuxtLink :to="localePath(`/owner/${property.id}`)" class="manage-units-btn">
+                  <MaskanIcon name="settings" mode="light" size="18px" />
+                  {{ $t('owner.manage.manage_property') }}
+                </NuxtLink>
+              </template>
+            </OwnerPropertyCard>
           </div>
-        </article>
-      </div>
+          <div v-else class="empty-section">
+            <p>{{ $t('owner.manage.maskan_empty') }}</p>
+            <button type="button" class="btn btn-secondary btn-sm" @click="unitSelectorOpen = true">
+              {{ $t('owner.manage.manage_plan') }}
+            </button>
+          </div>
+        </section>
 
-      <div v-if="!isLoading && !properties.length" class="empty-owner">
-        <MaskanIcon name="stats" size="56px" />
-        <h3>{{ $t('owner.manage.empty_title') }}</h3>
-        <p>{{ $t('owner.manage.empty_desc') }}</p>
-        <NuxtLink :to="localePath('/owner/properties/new')" class="btn btn-primary">
-          <MaskanIcon name="addHome" mode="light" size="20px" />
-          {{ $t('owner.layout.add_property') }}
-        </NuxtLink>
-      </div>
+        <section class="plan-section" aria-labelledby="external-managed-title">
+          <h2 id="external-managed-title">{{ $t('owner.manage.external_section') }}</h2>
+          <div v-if="externalProperties.length" class="manage-list">
+            <ExternalPropertyCard
+              v-for="property in externalProperties"
+              :key="property.id"
+              :property="property"
+              :busy="busyId === property.id"
+              @publish="publishExternal"
+              @remove="removeTarget = property"
+            />
+          </div>
+          <div v-else class="empty-section">
+            <p>{{ $t('owner.manage.external_empty') }}</p>
+            <button type="button" class="btn btn-secondary btn-sm" @click="addOpen = true">
+              {{ $t('owner.plan_add.button') }}
+            </button>
+          </div>
+        </section>
+      </template>
     </div>
 
-    <BoostModal v-model="boostOpen" :building="boostBuilding" />
-    <ManagedUnitsModal v-model="unitSelectorOpen" @saved="fetchOwnerProperties" />
+    <AddToPlanModal v-model="addOpen" @from-listing="unitSelectorOpen = true" @added="load" />
+    <ManagedUnitsModal v-model="unitSelectorOpen" @saved="load" />
 
     <Teleport to="body">
-      <div v-if="showIntro" class="modal-overlay" @click.self="closeIntro">
-        <div class="modal-content owner-intro">
-          <button class="modal-close" type="button" @click="closeIntro">×</button>
+      <div
+        v-if="removeTarget"
+        class="modal-overlay"
+        @click.self="removeTarget = null"
+        @keydown.esc="removeTarget = null"
+      >
+        <section
+          class="modal-content confirm-dialog"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="remove-title"
+        >
+          <h2 id="remove-title">{{ $t('owner.external.remove_title') }}</h2>
+          <p>{{ $t('owner.external.remove_desc', { name: removeTarget.title }) }}</p>
+          <div class="dialog-actions">
+            <button
+              type="button"
+              autofocus
+              class="btn btn-ghost"
+              :disabled="busyId !== null"
+              @click="removeTarget = null"
+            >
+              {{ $t('common.cancel') }}
+            </button>
+            <button type="button" class="btn btn-danger" :disabled="busyId !== null" @click="confirmRemove">
+              {{ $t('owner.external.remove') }}
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div v-if="showIntro" class="modal-overlay" @click.self="closeIntro" @keydown.esc="closeIntro">
+        <div class="modal-content owner-intro" role="dialog" aria-modal="true" aria-labelledby="manage-intro-title">
+          <button class="modal-close" type="button" autofocus :aria-label="$t('common.close')" @click="closeIntro">
+            ×
+          </button>
           <MaskanIcon name="stats" size="62px" />
-          <h2>{{ $t('owner.manage.intro_title') }}</h2>
+          <h2 id="manage-intro-title">{{ $t('owner.manage.intro_title') }}</h2>
           <p>{{ $t('owner.manage.intro_desc') }}</p>
           <button class="btn btn-primary btn-block" type="button" @click="closeIntro">
             {{ $t('owner.manage.understood') }}
@@ -120,6 +156,8 @@
 </template>
 
 <script setup lang="ts">
+import type { ExternalProperty } from '~/components/owner/ExternalPropertyCard.vue'
+
 definePageMeta({
   layout: 'owner',
   middleware: 'owner',
@@ -132,47 +170,94 @@ const { getAuthHeaders } = useAuth()
 useHead({ title: () => t('owner.manage.page_title') })
 
 const properties = ref<any[]>([])
+const externalProperties = ref<ExternalProperty[]>([])
 const isLoading = ref(true)
+const loadFailed = ref(false)
 const showIntro = ref(false)
-const boostOpen = ref(false)
-const boostBuilding = ref<any>(null)
+const addOpen = ref(false)
 const unitSelectorOpen = ref(false)
+const removeTarget = ref<ExternalProperty | null>(null)
+const busyId = ref<string | null>(null)
+const actionMessage = ref('')
+const actionIsError = ref(false)
 const subscription = reactive({ tierCode: 'free', managedUnitsCount: 0, managedUnitsLimit: 3 })
 
-function openBoost(property: any) {
-  boostBuilding.value = {
-    id: property.id,
-    name_ar: property.name,
-    unitCount: Number(property.unitsCount || 0),
-    currentBoostLevel: property.currentBoostLevel || property.boostLevel || (property.featured ? 'basic' : null),
-    currentBoostExpiresAt: property.currentBoostExpiresAt || property.boostExpiresAt || null,
-  }
-  boostOpen.value = true
-}
-
-function openUnitSelector() {
-  unitSelectorOpen.value = true
-}
+const managedListings = computed(() => properties.value.filter((property) => property.managedUnitsCount > 0))
 
 onMounted(async () => {
   showIntro.value = localStorage.getItem('maskan_owner_manage_intro_seen') !== 'yes'
-  await fetchOwnerProperties()
+  await load()
 })
 
-async function fetchOwnerProperties() {
+async function load() {
   isLoading.value = true
+  loadFailed.value = false
   try {
-    const response = await $fetch<any>('/api/owner/properties', {
-      headers: await getAuthHeaders(),
-    })
-    properties.value = response.success ? response.data.properties : []
-    if (response.success && response.data?.subscription) {
-      subscription.tierCode = response.data.subscription.tierCode || 'free'
-      subscription.managedUnitsCount = Number(response.data.subscription.managedUnitsCount) || 0
-      subscription.managedUnitsLimit = Number(response.data.subscription.managedUnitsLimit ?? 3)
+    const headers = await getAuthHeaders()
+    const [propertiesResponse, externalResponse] = await Promise.all([
+      $fetch<any>('/api/owner/properties', { headers }),
+      $fetch<any>('/api/owner/external-properties', { headers }),
+    ])
+    loadFailed.value = !propertiesResponse.success || !externalResponse.success
+    properties.value = propertiesResponse.success ? propertiesResponse.data.properties : []
+    externalProperties.value = externalResponse.success ? externalResponse.data.properties : []
+    if (propertiesResponse.success && propertiesResponse.data?.subscription) {
+      subscription.tierCode = propertiesResponse.data.subscription.tierCode || 'free'
+      subscription.managedUnitsCount = Number(propertiesResponse.data.subscription.managedUnitsCount) || 0
+      subscription.managedUnitsLimit = Number(propertiesResponse.data.subscription.managedUnitsLimit ?? 3)
     }
+  } catch {
+    loadFailed.value = true
   } finally {
     isLoading.value = false
+  }
+}
+
+function showAction(message: string, isError = false) {
+  actionMessage.value = message
+  actionIsError.value = isError
+}
+
+async function publishExternal(property: ExternalProperty) {
+  busyId.value = property.id
+  try {
+    const response = await $fetch<any>(`/api/owner/external-properties/${property.id}/publish`, {
+      method: 'POST',
+      headers: await getAuthHeaders(),
+    })
+    if (!response.success) {
+      showAction(response.error?.message || t('owner.plan_add.failed'), true)
+      return
+    }
+    showAction(response.message || t('owner.external.published'))
+    await load()
+  } catch (error: any) {
+    showAction(error?.data?.error?.message || t('owner.plan_add.failed'), true)
+  } finally {
+    busyId.value = null
+  }
+}
+
+async function confirmRemove() {
+  if (!removeTarget.value) return
+  busyId.value = removeTarget.value.id
+  try {
+    const response = await $fetch<any>(`/api/owner/external-properties/${removeTarget.value.id}`, {
+      method: 'DELETE',
+      headers: await getAuthHeaders(),
+    })
+    if (!response.success) {
+      showAction(response.error?.message || t('owner.plan_add.failed'), true)
+      return
+    }
+    showAction(response.message || t('owner.external.removed'))
+    removeTarget.value = null
+    await load()
+  } catch (error: any) {
+    showAction(error?.data?.error?.message || t('owner.plan_add.failed'), true)
+    removeTarget.value = null
+  } finally {
+    busyId.value = null
   }
 }
 
@@ -183,13 +268,12 @@ function closeIntro() {
 
 function displayText(value: unknown, fallback = t('property.unknown')) {
   const text = typeof value === 'string' ? value.trim() : ''
-  const meaningfulText = text.replace(/[?؟\uFFFD\s,،.\-–—_]/g, '')
-  return !meaningfulText || text.includes('\uFFFD') ? fallback : text
+  const meaningfulText = text.replace(/[?؟�\s,،.\-–—_]/g, '')
+  return !meaningfulText || text.includes('�') ? fallback : text
 }
 
 function propertyLocation(property: any) {
   const location = [displayText(property.city, ''), displayText(property.address, '')].filter(Boolean)
-
   return location.length ? location.join(' - ') : t('property.unknown')
 }
 </script>
@@ -202,58 +286,34 @@ function propertyLocation(property: any) {
   gap: var(--space-md);
   margin-bottom: var(--space-xl);
 }
-
+.section-heading h1 {
+  font-size: var(--fs-2xl);
+}
+.section-subtitle {
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
 .owner-kicker {
   color: var(--color-cta);
   font-size: var(--fs-sm);
   font-weight: 800;
 }
-
-.section-heading h1 {
-  font-size: var(--fs-2xl);
+.plan-section {
+  margin-bottom: var(--space-2xl);
 }
-
+.plan-section h2 {
+  margin-bottom: var(--space-md);
+  font-size: var(--fs-lg);
+}
 .manage-list {
   display: grid;
   gap: var(--space-md);
 }
-
-.manage-item,
-.empty-owner {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-}
-
-.manage-item {
-  display: grid;
-  grid-template-columns: clamp(180px, 22vw, 240px) minmax(0, 1fr);
-  overflow: hidden;
-  color: var(--color-text-primary);
-  transition:
-    box-shadow var(--transition-base),
-    transform var(--transition-base);
-}
-
-.manage-item:hover {
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-3px);
-}
-
-.manage-actions {
-  margin-top: var(--space-sm);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-}
-
 .btn-sm {
   padding: 0.4rem 0.8rem;
   font-size: var(--fs-xs);
 }
-
 .manage-units-btn {
   border: 0;
   display: inline-flex;
@@ -267,12 +327,10 @@ function propertyLocation(property: any) {
   font-size: var(--fs-sm);
   font-weight: 800;
 }
-
 .manage-units-btn:hover {
   color: #fff;
   background: var(--color-cta-hover);
 }
-
 .management-plan-note {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -284,7 +342,6 @@ function propertyLocation(property: any) {
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
-
 .management-plan-note.is-free {
   border-color: rgba(245, 158, 11, 0.35);
   background: rgba(245, 158, 11, 0.06);
@@ -308,172 +365,73 @@ function propertyLocation(property: any) {
   color: var(--color-warning);
   font-weight: 700;
 }
-
-.manage-item > .manage-image {
-  width: 100%;
-  height: 100%;
-  min-height: 172px;
-  object-fit: cover;
-  background: #eaf1fb;
-}
-
-.manage-content {
-  padding: var(--space-lg);
-  min-width: 0;
+.empty-section {
   display: flex;
-  flex-direction: column;
-}
-
-.manage-title-row {
-  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+}
+.empty-section p {
+  margin: 0;
+}
+.action-message {
   margin-bottom: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  color: var(--color-success);
+  background: rgba(16, 185, 129, 0.12);
+  font-weight: 700;
 }
-
-.manage-title-row h2 {
-  font-size: var(--fs-lg);
-  line-height: 1.35;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
+.action-message.is-error {
+  color: var(--color-error);
+  background: rgba(239, 68, 68, 0.12);
 }
-
-.manage-title-row p {
-  color: var(--color-text-secondary);
-  font-size: var(--fs-sm);
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-}
-
-.manage-title-copy {
-  min-width: 0;
-}
-
-.status-pill {
-  height: fit-content;
-  border-radius: var(--radius-full);
-  background: var(--color-bg);
-  color: var(--color-text-secondary);
-  padding: 0.25rem 0.75rem;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.status-pill.boosted {
-  background: var(--color-cta-light);
-  color: var(--color-cta);
-}
-
-.status-pill.boosted.is-pro {
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #92400e;
-  background: linear-gradient(135deg, rgba(252, 211, 77, 0.34), rgba(245, 158, 11, 0.18));
-}
-
-[data-theme='dark'] .status-pill.boosted.is-basic {
-  color: #ff8a5c;
-  background: rgba(255, 107, 53, 0.16);
-}
-
-[data-theme='dark'] .status-pill.boosted.is-pro {
-  border-color: rgba(251, 191, 36, 0.36);
-  color: #fcd34d;
-  background: rgba(245, 158, 11, 0.14);
-}
-
-.manage-metrics {
+.confirm-dialog {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-sm);
 }
-
-.manage-metric {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-  padding: var(--space-sm) var(--space-xs);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
+.confirm-dialog p {
   color: var(--color-text-secondary);
-  text-align: center;
+  line-height: 1.7;
 }
-
-.manage-metric strong {
-  color: var(--color-text-primary);
-  font-size: var(--fs-md);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-}
-
-.manage-metric small {
-  overflow: hidden;
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.empty-owner {
-  margin-top: var(--space-md);
-  min-height: 260px;
-  display: grid;
-  place-items: center;
-  text-align: center;
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
   gap: var(--space-sm);
-  padding: var(--space-xl);
 }
-
-.empty-owner p {
-  color: var(--color-text-secondary);
+.btn-danger {
+  background: var(--color-error);
+  color: #fff;
 }
-
 .owner-intro {
   text-align: center;
   display: grid;
   justify-items: center;
   gap: var(--space-md);
 }
-
 .owner-intro p {
   color: var(--color-text-secondary);
 }
-
-.skeleton-block {
+.manage-skeleton {
   min-height: 160px;
+  border-radius: var(--radius-md);
 }
-
 @media (max-width: 720px) {
-  .section-heading,
-  .manage-title-row {
+  .section-heading {
     align-items: flex-start;
     flex-direction: column;
   }
-
   .management-plan-note {
     grid-template-columns: auto 1fr;
   }
   .management-plan-note .btn {
     grid-column: 1 / -1;
     width: 100%;
-  }
-
-  .manage-item {
-    grid-template-columns: 1fr;
-  }
-
-  .manage-item > .manage-image {
-    height: 180px;
-    min-height: 0;
-  }
-
-  .manage-metrics {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 </style>

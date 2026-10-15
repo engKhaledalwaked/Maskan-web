@@ -1,0 +1,141 @@
+/* Shared form styles for the owner's add-listing and edit-listing pages (loaded as scoped styles). */
+.property-form {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.form-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-lg);
+}
+
+.form-panel h2 {
+  font-size: var(--fs-lg);
+  margin-bottom: var(--space-md);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.image-picker {
+  min-height: 150px;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  display: grid;
+  place-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+  padding: var(--space-lg);
+  color: var(--color-text-secondary);
+  background: var(--color-bg);
+}
+
+.image-picker strong {
+  color: var(--color-text-primary);
+}
+
+.hidden-input {
+  display: none;
+}
+
+.image-preview-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.image-preview-row img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+.segmented,
+.rent-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.segmented button,
+.check-chip span {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding: 0.6rem 0.95rem;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-weight: 800;
+}
+
+.segmented button.active {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.check-chip {
+  cursor: pointer;
+}
+
+.check-chip input {
+  position: absolute;
+  opacity: 0;
+}
+
+.check-chip input:checked + span {
+  background: var(--color-cta-light);
+  border-color: var(--color-cta);
+  color: var(--color-cta);
+}
+
+.compact-toggle {
+  margin-bottom: var(--space-md);
+}
+
+.form-row,
+.price-grid,
+.floor-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-md);
+}
+
+.price-grid {
+  margin-top: var(--space-md);
+}
+
+.floor-row {
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-bottom: var(--space-sm);
+}
+
+.state-message {
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  font-weight: 800;
+}
+
+.state-message.error {
+  color: var(--color-error);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.state-message.success {
+  color: var(--color-success);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+@media (max-width: 640px) {
+  .form-row,
+  .price-grid,
+  .floor-row,
+  .image-preview-row {
+    grid-template-columns: 1fr;
+  }
+}
